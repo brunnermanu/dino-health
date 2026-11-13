@@ -1,5 +1,5 @@
 import { toDayKey } from '../domain/date';
-import { createDino, emptyDay, emptyStats } from '../domain/dino';
+import { createDino, emptyDay, emptyStats, noCredit } from '../domain/dino';
 import { emptyProfile } from '../domain/game';
 import { STAGE_STEPS, STAGE_XP } from '../domain/rules';
 import { SPECIES } from '../domain/species';
@@ -65,6 +65,7 @@ function migrateDay(day: Partial<DayLog> & { workouts?: number }, fallbackDate: 
     sleepMinutes: day.sleepMinutes ?? null,
     simulatedSleepMinutes: day.simulatedSleepMinutes ?? null,
     snoozedUntil: day.snoozedUntil ?? {},
+    credited: { ...noCredit(), ...day.credited },
   };
 }
 
@@ -96,7 +97,7 @@ function migrateDino(raw: Partial<DinoState> & Record<string, unknown>, fallback
     equipped: raw.equipped ?? {},
     generation: raw.generation ?? 1,
     mastered: raw.mastered ?? false,
-    restUntil: raw.restUntil ?? null,
+    restDate: raw.restDate ?? null,
     expedition: raw.expedition ?? null,
   } as DinoState;
 }

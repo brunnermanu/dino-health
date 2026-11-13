@@ -1,4 +1,4 @@
-import type { ComponentType, CSSProperties } from 'react';
+import { useId, type ComponentType, type CSSProperties } from 'react';
 import { isSlow, type Activity } from '../../behavior/planner';
 import { isAccessory, isSkin, shopItemById } from '../../domain/catalog/shop';
 import type { Equipped, Mood, Species, Stage } from '../../domain/types';
@@ -108,6 +108,19 @@ function resolveLook(species: Species, equipped: Equipped | undefined) {
   };
 }
 
+/** Flat species need to sit higher in the hammock (viewBox units: x shift, y lift). */
+const HAMMOCK_FIT: Record<Species, { x: number; y: number }> = {
+  trex: { x: 0, y: 0 },
+  para: { x: 0, y: 0 },
+  brachio: { x: -6, y: 0 },
+  triceratops: { x: -12, y: -12 },
+  stego: { x: -12, y: -14 },
+  ankylo: { x: -14, y: -22 },
+};
+
+/** How far the dino leans back in the hammock (degrees, negative = head up). */
+const HAMMOCK_RECLINE = -32;
+
 /** Lowest point of the hammock net (viewBox y) – the dino lies in it. */
 const HAMMOCK_Y = 168;
 
@@ -131,12 +144,20 @@ function HammockBack() {
   );
 }
 
+/** Front cloth of the hammock: wraps around the dino's lower body, so it lies *in* it. */
 function HammockFront() {
+  const bottom = HAMMOCK_Y + 26;
+  const rim = HAMMOCK_Y - 22;
   return (
-    <g fill="none" stroke={INK} strokeWidth={2.5} strokeLinecap="round">
-      <path d={`M 32 118 Q 100 ${HAMMOCK_Y + 26} 168 118`} stroke="#e07a5f" strokeWidth={5} />
-      <path d={`M 32 118 Q 100 ${HAMMOCK_Y + 26} 168 118`} />
-      <path d="M 32 118 L 26 112 M 168 118 L 174 112" />
+    <g stroke={INK} strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round">
+      <path d={`M 32 118 Q 100 ${bottom} 168 118 Q 100 ${rim} 32 118 Z`} fill="#f4d9a6" />
+      <g fill="none" strokeWidth={4} opacity={0.9}>
+        <path d={`M 40 124 Q 100 ${rim + 12} 160 124`} stroke="#e07a5f" />
+        <path d={`M 46 132 Q 100 ${rim + 24} 154 132`} stroke="#4fb3a9" />
+      </g>
+      <path d={`M 32 118 Q 100 ${bottom} 168 118`} fill="none" stroke="#e07a5f" strokeWidth={5} />
+      <path d={`M 32 118 Q 100 ${bottom} 168 118 Q 100 ${rim} 32 118 Z`} fill="none" />
+      <path d="M 32 118 L 26 112 M 168 118 L 174 112" fill="none" />
     </g>
   );
 }
@@ -175,15 +196,18 @@ export function DinoSprite({
   title,
 }: DinoSpriteProps) {
   const { palette, accessories } = resolveLook(species, equipped);
+  const clipId = `hammock-${useId().replace(/:/g, '')}`;
   const egg = stage === 'egg' || stage === 'cracked';
   const hatchling = stage === 'hatchling';
   const hammock = activity === 'relax' && !egg && !hatchling;
   const scale = egg ? 0.82 : STAGE_SCALE[stage as GrownStage];
-  const groundY = hatchling ? HATCHLING_GROUND_Y : hammock ? HAMMOCK_Y : GROUND_Y;
-  const offsetX = egg ? 0 : SPECIES_OFFSET_X[species] * scale;
+  const fit = hammock ? HAMMOCK_FIT[species] : { x: 0, y: 0 };
+  const groundY = (hatchling ? HATCHLING_GROUND_Y : hammock ? HAMMOCK_Y + 14 : GROUND_Y) + fit.y;
+  const offsetX = (egg ? 0 : SPECIES_OFFSET_X[species] * scale) + fit.x;
   const Art = ART[species];
   // The hatchling is stuck in its shell and can only sit.
-  const pose: Pose = hatchling ? 'sit' : POSE_OF[activity];
+  // In the hammock the dino leans back with legs tucked in (face up, not lying on its belly).
+  const pose: Pose = hatchling || hammock ? 'sit' : POSE_OF[activity];
   const flip = facing === -1 && !egg && !hatchling;
   const style = { '--gait': `${gaitSeconds(stage, mood)}s` } as CSSProperties;
 
@@ -200,8 +224,17 @@ export function DinoSprite({
 
       <g className={hammock ? 'hammock-swing' : undefined} transform={flip ? 'translate(200 0) scale(-1 1)' : undefined}>
         {hammock && <HammockBack />}
+        {/* The drink stands behind the dino, so its head is always in front. */}
+        {hammock && <CoolDrink />}
         {hatchling && <ShellBack />}
-        <g transform={`translate(${100 + offsetX} ${groundY}) scale(${scale})`}>
+        {hammock && (
+          <clipPath id={clipId}>
+            {/* Everything above the hammock + the inside of its bowl – tail and feet stay inside the cloth. */}
+            <path d={`M -50 -50 H 250 V 118 H 168 Q 100 ${HAMMOCK_Y + 26} 32 118 H -50 Z`} />
+          </clipPath>
+        )}
+        <g clipPath={hammock ? `url(#${clipId})` : undefined}>
+        <g transform={`translate(${100 + offsetX} ${groundY}) scale(${scale})${hammock ? ` rotate(${HAMMOCK_RECLINE} 0 -45)` : ''}`}>
           <g className={egg ? `egg ${stage === 'cracked' ? 'egg--cracked' : ''}` : 'dino-jump'} stroke={INK} strokeWidth={OUTLINE / scale} strokeLinejoin="round">
             {egg ? (
               <Egg palette={palette} cracked={stage === 'cracked'} progress={hatchProgress} />
@@ -217,13 +250,13 @@ export function DinoSprite({
             )}
           </g>
         </g>
+        </g>
         {hatchling && (
           <g stroke={INK} strokeWidth={OUTLINE}>
             <ShellFront palette={palette} />
           </g>
         )}
         {hammock && <HammockFront />}
-        {hammock && <CoolDrink />}
       </g>
 
       {showEffects && <MoodEffects kind={effectFor(activity, mood)} top={SPRITE_TOP[stage]} facing={flip ? -1 : 1} />}

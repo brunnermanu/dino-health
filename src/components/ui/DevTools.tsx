@@ -106,6 +106,7 @@ export function DevTools({ actions, settings, sleepMinutes, onCelebrate, onShowR
         <button type="button" className="chip" onClick={actions.devResetExpedition}>🧭 Expedition wählen</button>
         <button type="button" className="chip" onClick={actions.devFinishExpedition}>🎒 Expedition schaffen</button>
         <button type="button" className="chip" onClick={actions.devAddRelaxToken}>🌴 +1 Ruhetag-Marke</button>
+        <button type="button" className="chip" onClick={actions.devEndRestDay}>⏹ Ruhetag beenden</button>
         <button type="button" className="chip" onClick={() => actions.devAddGems(10)}>💎 +10 Edelsteine</button>
         <button type="button" className="chip" onClick={actions.devAddMysteryEgg}>🥚 Geheimnisvolles Ei</button>
         <button type="button" className="chip" onClick={actions.devResetLuckyEgg}>🎁 Glücks-Ei zurücksetzen</button>

@@ -41,9 +41,15 @@ describe('rest day (evaluateDinoHealth)', () => {
     app = Game.activateRelaxDay(app, evening);
     expect(app.profile.relaxTokens).toBe(0);
     expect(moodOf(app.dino!, evening)).toBe('relaxed');
-    expect(app.dino!.restUntil).toBe(new Date(2026, 10, 10, 6, 0).toISOString());
+    expect(app.dino!.restDate).toBe(DAY);
+    // The following night until 06:00 (of the *game* day) still belongs to it …
+    const next = rollover(app.dino!, '2026-11-10');
+    expect(moodOf(next, new Date(2026, 10, 10, 5, 0))).toBe('relaxed');
+    // … afterwards it's over – also when the dev profile skips days.
+    expect(moodOf(next, new Date(2026, 10, 10, 9, 0))).not.toBe('relaxed');
+    expect(moodOf(rollover(app.dino!, '2026-11-12'), new Date(2026, 10, 9, 5, 0))).not.toBe('relaxed');
     // Settling the rest day counts it for quests.
-    expect(rollover(app.dino!, '2026-11-10').stats.relaxDays).toBe(1);
+    expect(next.stats.relaxDays).toBe(1);
   });
 
   it('is a premium feature and limited to 2 per week', () => {
@@ -206,20 +212,38 @@ describe('lucky egg & minigame', () => {
 });
 
 describe('roster, master dinos & mystery eggs', () => {
-  it('switching freezes the previous dino; today belongs to the new active dino', () => {
+  it('a new egg starts at 0 – the previous dino keeps what it walked today', () => {
+    let app = Game.hatchDino(withPremium(defaultAppData()), 'trex', 'Rexi', DAY);
+    app = { ...app, dino: addSimulatedSteps(app.dino!, 13_000) };
+    expect(stageOf(app.dino!)).toBe('toddler');
+    app = Game.hatchDino(app, 'brachio', 'Longi', DAY);
+    // The new egg: still an egg, but it's still *your* day (step goal, lucky egg).
+    expect(stageOf(app.dino!)).toBe('egg');
+    expect(lifetimeSteps(app.dino!)).toBe(0);
+    expect(daySteps(app.dino!.today)).toBe(13_000);
+    expect(Game.luckyEggAvailable(app)).toBe(true);
+    // Rexi keeps the 13,000 steps and stays a toddler.
+    const rexi = app.profile.roster[0];
+    expect(lifetimeSteps(rexi)).toBe(13_000);
+    expect(stageOf(rexi)).toBe('toddler');
+    // Only new steps count for the egg, and coins are not paid twice.
+    const coins = Game.coinBalance(app);
+    app = { ...app, dino: addSimulatedSteps(app.dino!, 2_500) };
+    expect(lifetimeSteps(app.dino!)).toBe(2_500);
+    expect(Game.coinBalance(app) - coins).toBe(5);
+  });
+
+  it('switching back: the paused dino stays frozen exactly, no penalties', () => {
     let app = Game.hatchDino(withPremium(defaultAppData()), 'trex', 'Rexi', DAY);
     app = Game.hatchDino({ ...app, dino: addSimulatedSteps(app.dino!, 3_000) }, 'brachio', 'Longi', DAY);
-    expect(app.dino!.species).toBe('brachio');
-    expect(daySteps(app.dino!.today)).toBe(3_000);
     const rexi = app.profile.roster[0];
-    expect(lifetimeSteps(rexi)).toBe(0);
-
     // Days pass – only the active dino is settled, Rexi stays frozen.
     app = Game.syncDay(app, '2026-11-14');
     app = Game.switchDino(app, rexi.id, '2026-11-14');
     expect(app.dino!.name).toBe('Rexi');
     expect(app.dino!.health).toBe(rexi.health);
     expect(app.dino!.missedDays).toBe(0);
+    expect(lifetimeSteps(app.dino!)).toBe(3_000);
     expect(app.profile.roster.map((d) => d.name)).toEqual(['Longi']);
   });
 
@@ -269,6 +293,27 @@ describe('roster, master dinos & mystery eggs', () => {
     app = Game.syncDay(app, DAY);
     expect(app.profile.mysteryEggs).toBe(1);
     expect(Game.revealMysterySpecies(app, () => 0)).toBe('stego');
+  });
+
+  it('every further 120,000 steps brings another egg – also after all secret species', () => {
+    let app: AppData = adultApp();
+    app = { ...app, dino: { ...app.dino!, settledSteps: MYSTERY.stepsPerEgg - 1_000 } };
+    app = Game.syncDay(app, DAY);
+    expect(app.profile.mysteryEggs).toBe(0);
+    app = { ...app, dino: addSimulatedSteps(app.dino!, 1_000) };
+    app = Game.syncDay(app, DAY);
+    expect(app.profile.mysteryEggs).toBe(1);
+
+    // All three secret species are already in the enclosure.
+    const secrets = (['stego', 'para', 'ankylo'] as const).map((s, i) => ({ ...createDino(s, s, DAY, `s${i}`), settledSteps: 45_000 }));
+    app = { ...app, profile: { ...app.profile, roster: secrets } };
+    app = Game.syncDay(app, DAY); // 240k+ total → second egg
+    expect(app.profile.mysteryEggs).toBe(2);
+    // The egg now contains any species – duplicates are fine.
+    expect(Game.revealMysterySpecies(app, () => 0)).toBe('trex');
+    const hatched = Game.hatchDino(app, 'stego', 'Steggi 2', DAY, true);
+    expect(hatched.dino!.species).toBe('stego');
+    expect(Game.allDinos(hatched).filter((d) => d.species === 'stego')).toHaveLength(2);
   });
 
   it('master dinos can be restyled from the roster (full version)', () => {

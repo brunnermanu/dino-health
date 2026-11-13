@@ -10,7 +10,6 @@ import {
   isResting,
   lifetimeSteps,
   logStretch,
-  nextMorning,
   setWorkout,
   stretchCount,
   thaw,
@@ -146,7 +145,8 @@ describe('freezing', () => {
   it('a paused dino keeps its state – no days are settled while frozen', () => {
     const dino = { ...addSimulatedSteps(createDino('trex', 'Rexi', DAY), 3_000), health: 70, energy: 60 };
     const frozen = freeze(dino);
-    expect(lifetimeSteps(frozen)).toBe(0);
+    // Today's steps are booked for the paused dino right away.
+    expect(lifetimeSteps(frozen)).toBe(3_000);
     const back = thaw(frozen, emptyDay('2026-11-20'));
     expect(back.health).toBe(70);
     expect(back.missedDays).toBe(0);
@@ -155,13 +155,12 @@ describe('freezing', () => {
 });
 
 describe('rest days', () => {
-  it('lasts until the next morning 06:00', () => {
-    const evening = new Date(2026, 10, 9, 18, 0);
-    expect(nextMorning(evening)).toEqual(new Date(2026, 10, 10, 6, 0));
-    expect(nextMorning(new Date(2026, 10, 10, 2, 0))).toEqual(new Date(2026, 10, 10, 6, 0));
-    const dino = { ...createDino('trex', 'Rexi', '2026-11-10'), restUntil: new Date(2026, 10, 10, 6, 0).toISOString() };
+  it('lasts until 06:00 of the next game day', () => {
+    const dino = { ...createDino('trex', 'Rexi', '2026-11-10'), restDate: '2026-11-09' };
     expect(isResting(dino, new Date(2026, 10, 10, 5, 59))).toBe(true);
     expect(isResting(dino, new Date(2026, 10, 10, 6, 0))).toBe(false);
+    // Two game days later (e.g. dev profile day skip) it's over, whatever the clock says.
+    expect(isResting({ ...dino, today: emptyDay('2026-11-11') }, new Date(2026, 10, 10, 5, 0))).toBe(false);
   });
 });
 

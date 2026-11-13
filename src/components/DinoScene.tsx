@@ -79,17 +79,18 @@ export function DinoScene({
           <div className="scene__cloud scene__cloud--b" />
         </div>
       )}
-      {expedition ? (
-        <ExpeditionBackgroundDinos dinos={backgroundDinos} scene={expedition.scene} night={night} />
-      ) : (
-        <HomeBackgroundDinos dinos={backgroundDinos} now={now} night={night} />
-      )}
       {expedition && (
         <span className="scene__chip">
           🎒 {expedition.emoji} {expedition.name}
         </span>
       )}
       <div className="scene__ground" aria-hidden />
+      {/* Background dinos stand ON the meadow: drawn after the ground, before the active dino. */}
+      {expedition ? (
+        <ExpeditionBackgroundDinos dinos={backgroundDinos} scene={expedition.scene} night={night} />
+      ) : (
+        <HomeBackgroundDinos dinos={backgroundDinos} now={now} night={night} />
+      )}
       <div
         ref={spriteRef}
         className="scene__sprite"

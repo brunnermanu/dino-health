@@ -44,8 +44,11 @@ export function emptyDay(date: string, healthSteps = 0, sleepMinutes: number | n
     minigameCoins: 0,
     foodEnergy: 0,
     foodHealth: 0,
+    credited: noCredit(),
   };
 }
+
+export const noCredit = (): DayLog['credited'] => ({ steps: 0, syncedWorkoutMinutes: 0, syncedStretches: 0, minigameCoins: 0, goalBonus: false });
 
 const newId = () =>
   typeof crypto !== 'undefined' && 'randomUUID' in crypto
@@ -73,7 +76,7 @@ export function createDino(species: Species, name: string, todayKey: string, id 
     equipped: {},
     generation: 1,
     mastered: false,
-    restUntil: null,
+    restDate: null,
     expedition: null,
   };
 }
@@ -82,7 +85,11 @@ export function createDino(species: Species, name: string, todayKey: string, id 
 // Derived values
 // ---------------------------------------------------------------------------
 
+/** Your steps today (the user's day – step goal, lucky egg, reminders, milestones). */
 export const daySteps = (day: DayLog) => day.healthSteps + day.simulatedSteps;
+
+/** Steps that count for *this* dino today: those walked since it became the active dino. */
+export const creditedSteps = (day: DayLog) => Math.max(0, daySteps(day) - day.credited.steps);
 
 export const daySleep = (day: DayLog): number | null => day.simulatedSleepMinutes ?? day.sleepMinutes;
 
@@ -90,7 +97,8 @@ export const daySleep = (day: DayLog): number | null => day.simulatedSleepMinute
 export const goalReached = (day: DayLog) => daySteps(day) >= DAILY_STEP_GOAL;
 
 /** Workout minutes that count today: the higher of manual and synced – never the sum. */
-export const workoutMinutes = (day: DayLog) => Math.max(day.workoutMinutes, day.syncedWorkoutMinutes);
+const syncedMinutes = (day: DayLog) => Math.max(0, day.syncedWorkoutMinutes - day.credited.syncedWorkoutMinutes);
+export const workoutMinutes = (day: DayLog) => Math.max(day.workoutMinutes, syncedMinutes(day));
 
 /** Highest reached workout tier (0 = none). */
 export function workoutTier(day: DayLog): WorkoutTier {
@@ -100,10 +108,10 @@ export function workoutTier(day: DayLog): WorkoutTier {
 
 /** Tier verified by Health Connect (gets the sync bonus). */
 export function syncedTier(day: DayLog): WorkoutTier {
-  return ([...WORKOUT.tiers].reverse().find((t) => day.syncedWorkoutMinutes >= t) ?? 0) as WorkoutTier;
+  return ([...WORKOUT.tiers].reverse().find((t) => syncedMinutes(day) >= t) ?? 0) as WorkoutTier;
 }
 
-export const stretchCount = (day: DayLog) => Math.max(day.stretches, day.syncedStretches);
+export const stretchCount = (day: DayLog) => Math.max(day.stretches, day.syncedStretches - day.credited.syncedStretches);
 
 /**
  * Daily activity goal of the dino: the step goal OR a 60-minute workout
@@ -117,8 +125,8 @@ const extraFruit = (day: DayLog) => rewardedFruit(day) - goalFruit(day);
 export const fruitGoalReached = (day: DayLog) => day.fruit >= FRUIT_GOAL;
 
 export function dayXp(day: DayLog): number {
-  const stepXp = Math.min(XP.maxStepXpPerDay, Math.floor(daySteps(day) / 100) * XP.per100Steps);
-  const bonus = activityGoalReached(day) ? XP.goalBonus : 0;
+  const stepXp = Math.min(XP.maxStepXpPerDay, Math.floor(creditedSteps(day) / 100) * XP.per100Steps);
+  const bonus = activityGoalReached(day) && !day.credited.goalBonus ? XP.goalBonus : 0;
   const fruit = goalFruit(day) * XP.fruit + (fruitGoalReached(day) ? XP.fruitGoalBonus : 0) + extraFruit(day) * XP.extraFruit;
   const tier = workoutTier(day);
   const workout = tier ? WORKOUT.xp[tier] : 0;
@@ -128,15 +136,14 @@ export function dayXp(day: DayLog): number {
 
 /** Coins earned on a day (steps, goals, healthy habits, sync bonus, minigame). */
 export function dayCoins(day: DayLog): number {
-  const steps = daySteps(day);
-  const stepCoins = Math.min(COINS.maxStepCoinsPerDay, Math.floor(steps / 500) * COINS.per500Steps);
-  const goal = activityGoalReached(day) ? COINS.goalBonus : 0;
+  const stepCoins = Math.min(COINS.maxStepCoinsPerDay, Math.floor(creditedSteps(day) / 500) * COINS.per500Steps);
+  const goal = activityGoalReached(day) && !day.credited.goalBonus ? COINS.goalBonus : 0;
   const fruit = goalFruit(day) * COINS.fruit + (fruitGoalReached(day) ? COINS.fruitGoalBonus : 0) + extraFruit(day) * COINS.extraFruit;
   const tier = workoutTier(day);
   const synced = syncedTier(day);
   const workout = (tier ? WORKOUT.coins[tier] : 0) + (synced ? WORKOUT.syncBonusCoins[synced] : 0);
   const stretch = Math.min(stretchCount(day), DAILY_LIMITS.stretches) * COINS.stretch;
-  return stepCoins + goal + fruit + workout + stretch + Math.min(day.minigameCoins, MINIGAME.maxCoinsPerDay);
+  return stepCoins + goal + fruit + workout + stretch + Math.max(0, Math.min(day.minigameCoins, MINIGAME.maxCoinsPerDay) - day.credited.minigameCoins);
 }
 
 /** Health gained from today's habits (applied at the end of the day, shown live). */
@@ -156,7 +163,7 @@ export const displayHealth = (dino: DinoState) => Math.round(clamp(dino.health +
 
 export const totalXp = (dino: DinoState) => dino.xp + dayXp(dino.today);
 
-export const lifetimeSteps = (dino: DinoState) => dino.settledSteps + daySteps(dino.today);
+export const lifetimeSteps = (dino: DinoState) => dino.settledSteps + creditedSteps(dino.today);
 
 export const level = (dino: DinoState) => Math.floor(totalXp(dino) / XP.perLevel) + 1;
 
@@ -247,15 +254,8 @@ export function isGroggy(dino: DinoState): boolean {
 /** Rest day active right now (from activation until the next morning 06:00). */
 export function isResting(dino: DinoState, now = new Date()): boolean {
   if (dino.today.relaxDay) return true;
-  return !!dino.restUntil && now.getTime() < new Date(dino.restUntil).getTime();
-}
-
-/** Next 06:00 after `from` – the end of a rest day. */
-export function nextMorning(from: Date): Date {
-  const next = new Date(from);
-  next.setHours(MORNING_HOUR, 0, 0, 0);
-  if (next.getTime() <= from.getTime()) next.setDate(next.getDate() + 1);
-  return next;
+  // The night after the rest day (game day + 1) until 06:00 still belongs to it.
+  return !!dino.restDate && dino.today.date === addDays(dino.restDate, 1) && now.getHours() < MORNING_HOUR;
 }
 
 export function moodOf(dino: DinoState, now = new Date()): Mood {
@@ -447,7 +447,7 @@ function settleDay(dino: DinoState): DinoState {
     ...dino,
     ...evaluation,
     xp: dino.xp + xpEarned,
-    settledSteps: dino.settledSteps + steps,
+    settledSteps: dino.settledSteps + creditedSteps(day),
     pendingCoins: dino.pendingCoins + coinsEarned,
     stats: addDayToStats(dino.stats, day, evaluation.streak),
     history: [...dino.history, record].slice(-MAX_HISTORY_DAYS),
@@ -513,15 +513,49 @@ export function applyHealthSync(dino: DinoState, data: HealthData, todayKey: str
 // ---------------------------------------------------------------------------
 
 /**
- * Takes the dino off duty: its state is kept exactly (no energy loss, no
- * sickness while paused). Today's log moves on to the next active dino, so
- * the frozen dino keeps an empty day. A running expedition pauses.
+ * Takes the dino off duty. What it earned today (steps, XP, coins, health from
+ * habits) is booked for it right away – without a day evaluation, so it never
+ * loses energy or gets sick while paused. A running expedition pauses.
  */
 export function freeze(dino: DinoState): DinoState {
+  const day = dino.today;
   const exp = dino.expedition;
   const expedition =
     exp && exp.status === 'active' ? { ...exp, carried: exp.carried + Math.max(0, lifetimeSteps(dino) - exp.baseline) } : exp;
-  return { ...dino, today: emptyDay(dino.today.date), restUntil: null, expedition };
+  return {
+    ...dino,
+    xp: dino.xp + dayXp(day),
+    settledSteps: dino.settledSteps + creditedSteps(day),
+    pendingCoins: dino.pendingCoins + dayCoins(day),
+    health: clamp(dino.health + dayHabitHealth(day)),
+    today: emptyDay(day.date),
+    restDate: null,
+    expedition,
+  };
+}
+
+/**
+ * Today's log for the next active dino: your steps, sleep, rest day, lucky egg
+ * etc. stay (it's still your day), but everything already credited to the
+ * previous dino is marked, so nothing counts twice.
+ */
+export function continueDay(day: DayLog): DayLog {
+  return {
+    ...day,
+    fruit: 0,
+    workoutMinutes: 0,
+    stretches: 0,
+    foodEnergy: 0,
+    foodHealth: 0,
+    goalCelebrated: activityGoalReached(day) || day.goalCelebrated,
+    credited: {
+      steps: daySteps(day),
+      syncedWorkoutMinutes: day.syncedWorkoutMinutes,
+      syncedStretches: day.syncedStretches,
+      minigameCoins: Math.min(day.minigameCoins, MINIGAME.maxCoinsPerDay),
+      goalBonus: day.credited.goalBonus || activityGoalReached(day),
+    },
+  };
 }
 
 /** Puts a frozen dino back on duty with today's log – no days are settled in between. */

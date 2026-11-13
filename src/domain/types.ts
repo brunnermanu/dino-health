@@ -71,6 +71,20 @@ export interface DayLog {
   /** Energy / health from feeding snacks today. */
   foodEnergy: number;
   foodHealth: number;
+  /**
+   * Already credited to a previous active dino today (dino switch / new egg):
+   * only what happens *after* the switch counts for this dino's growth, XP and coins.
+   */
+  credited: CreditedToday;
+}
+
+export interface CreditedToday {
+  steps: number;
+  syncedWorkoutMinutes: number;
+  syncedStretches: number;
+  minigameCoins: number;
+  /** The goal bonus (XP + coins) was already paid out today. */
+  goalBonus: boolean;
 }
 
 /** A finished (settled) day kept for the history view. */
@@ -158,8 +172,8 @@ export interface DinoState {
   /** 100 % completed – master dino: no longer playable, only restyled. */
   mastered: boolean;
   masteredAt?: string;
-  /** Active rest day lasts until this time (ISO, next morning 06:00). */
-  restUntil: string | null;
+  /** Game day the rest day was activated – it lasts until 06:00 of the next game day. */
+  restDate: string | null;
   expedition: DinoExpedition | null;
 }
 

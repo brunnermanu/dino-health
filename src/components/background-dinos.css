@@ -25,7 +25,7 @@
 
 /* Expedition: a friend wanders along far away */
 .bg-dino--far {
-  bottom: 27%;
+  bottom: calc(27% - 19px);
   width: 13%;
   opacity: 0.9;
   animation: bg-far-wander 70s linear infinite;
@@ -69,4 +69,23 @@
     animation: none !important;
     transition: none !important;
   }
+}
+
+/* Home scene: a wider meadow with a flatter horizon, so the dinos in the
+   background have room to roam (expedition grounds keep their own size). */
+.scene:not(.scene--exp) .scene__ground {
+  height: 44%;
+  border-radius: 50% 50% 0 0 / 12% 12% 0 0;
+  background: linear-gradient(180deg, #b9e596 0%, #a3d87e 30%, #8cc96a 100%);
+}
+/* A soft far hill line behind the meadow for depth */
+.scene:not(.scene--exp) .scene__ground::before {
+  content: '';
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  top: -8%;
+  height: 14%;
+  border-radius: 50% 50% 0 0;
+  background: linear-gradient(180deg, #c8eba3, #b9e596);
 }

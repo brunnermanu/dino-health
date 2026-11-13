@@ -27,7 +27,7 @@ import {
 } from './catalog/shop';
 import { EXPEDITION, LUCKY_EGG, MASTER_BONUS, MINIGAME, MYSTERY, RELAX } from './rules';
 import * as Dino from './dino';
-import { SECRET_SPECIES, speciesInfo } from './species';
+import { SECRET_SPECIES, SPECIES, speciesInfo } from './species';
 import type { AppData, DinoState, Profile, Settings, Species } from './types';
 
 export const emptyProfile = (): Profile => ({
@@ -109,10 +109,12 @@ function undiscoveredSecrets(data: AppData): Species[] {
   return SECRET_SPECIES.map((s) => s.id).filter((id) => !owned.has(id));
 }
 
-const eggSlotsLeft = (data: AppData) => Math.max(0, undiscoveredSecrets(data).length - data.profile.mysteryEggs);
 
-/** Is there still a secret species left that a new mystery egg could contain? */
-export const mysteryEggPossible = (data: AppData) => eggSlotsLeft(data) > 0;
+/**
+ * Mystery eggs never run out: first they contain the 3 secret species, after
+ * that any species – then you simply have several dinos of the same kind.
+ */
+export const mysteryEggPossible = (_data: AppData) => true;
 
 // ---------------------------------------------------------------------------
 // Wallet
@@ -336,7 +338,7 @@ export function syncDay(data: AppData, todayKey: string, health?: Dino.HealthDat
   // Every 120,000 steps (all dinos together) a mystery egg appears.
   const milestones = Math.floor(totalSteps(next) / MYSTERY.stepsPerEgg);
   if (milestones > profile.mysteryMilestones) {
-    const eggs = Math.min(milestones - profile.mysteryMilestones, eggSlotsLeft(next));
+    const eggs = milestones - profile.mysteryMilestones;
     next = withProfile(next, { mysteryMilestones: milestones, mysteryEggs: profile.mysteryEggs + eggs });
   }
 
@@ -419,7 +421,7 @@ export function activateRelaxDay(data: AppData, now = new Date()): AppData {
   const used = profile.restWeek.week === week ? profile.restWeek.used : 0;
   return {
     ...data,
-    dino: { ...Dino.withToday(dino, { relaxDay: true }), restUntil: Dino.nextMorning(now).toISOString() },
+    dino: { ...Dino.withToday(dino, { relaxDay: true }), restDate: dino.today.date },
     profile: {
       ...profile,
       relaxTokens: profile.relaxTokens - 1,
@@ -582,26 +584,41 @@ export function claimMastery(data: AppData, now = new Date()): AppData {
   return withProfile(next, {
     coins: data.profile.coins + MASTER_BONUS.coins,
     gems: data.profile.gems + MASTER_BONUS.gems,
-    mysteryEggs: data.profile.mysteryEggs + (eggSlotsLeft(next) > 0 ? 1 : 0),
+    mysteryEggs: data.profile.mysteryEggs + 1,
   });
 }
 
-/** Today's log of the current dino moves on to the next active dino. */
-function handOver(data: AppData, todayKey: string): { roster: DinoState[]; today: DinoState['today']; restUntil: string | null } {
+/**
+ * The current dino goes off duty (its today is booked for it, coins go to the
+ * wallet); the next dino continues *your* day, counting only from now on.
+ */
+function handOver(data: AppData, todayKey: string): { data: AppData; today: DinoState['today']; restDate: string | null } {
   const synced = syncDay(data, todayKey);
   const current = synced.dino;
-  if (!current) return { roster: synced.profile.roster, today: Dino.emptyDay(todayKey), restUntil: null };
-  return { roster: [...synced.profile.roster, Dino.freeze(current)], today: current.today, restUntil: current.restUntil };
+  if (!current) return { data: synced, today: Dino.emptyDay(todayKey), restDate: null };
+  const frozen = Dino.freeze(current);
+  return {
+    data: {
+      ...synced,
+      dino: null,
+      profile: {
+        ...synced.profile,
+        coins: synced.profile.coins + frozen.pendingCoins,
+        roster: [...synced.profile.roster, { ...frozen, pendingCoins: 0 }],
+      },
+    },
+    today: Dino.continueDay(current.today),
+    restDate: current.restDate,
+  };
 }
 
 /** Picks a paused dino as the active dino of the day. The previous one freezes exactly as it is. */
 export function switchDino(data: AppData, id: string, todayKey: string): AppData {
   const target = data.profile.roster.find((d) => d.id === id);
   if (!target || target.mastered || id === data.dino?.id) return data;
-  const synced = syncDay(data, todayKey);
-  const { roster, today, restUntil } = handOver(synced, todayKey);
-  const active = { ...Dino.thaw(target, today), restUntil };
-  return { ...synced, dino: active, profile: { ...synced.profile, roster: roster.filter((d) => d.id !== id) } };
+  const { data: next, today, restDate } = handOver(data, todayKey);
+  const active = { ...Dino.thaw(target, today), restDate };
+  return { ...next, dino: active, profile: { ...next.profile, roster: next.profile.roster.filter((d) => d.id !== id) } };
 }
 
 export type HatchCheck = StartCheck;
@@ -621,29 +638,26 @@ export function canHatch(data: AppData, species: Species, mystery = false): Hatc
 
 /** Which secret species sleeps in the mystery egg (random among the undiscovered ones). */
 export function revealMysterySpecies(data: AppData, rng: Rng = Math.random): Species | null {
-  const pool = undiscoveredSecrets(data);
+  // Secret species first; once all are discovered, any species can hatch (duplicates welcome).
+  const secrets = undiscoveredSecrets(data);
+  const pool = secrets.length ? secrets : SPECIES.map((s) => s.id);
   return pool.length ? pool[Math.floor(rng() * pool.length) % pool.length] : null;
 }
 
 /** A new egg becomes the active dino; the previous one is frozen in the roster. */
 export function hatchDino(data: AppData, species: Species, name: string, todayKey: string, mystery = false): AppData {
   if (!canHatch(data, species, mystery).ok) return data;
-  const { roster, today, restUntil } = handOver(data, todayKey);
-  const synced = syncDay(data, todayKey);
-  const fresh: DinoState = {
-    ...Dino.createDino(species, name, todayKey),
-    generation: allDinos(data).length + 1,
-    today: { ...today, goalCelebrated: false },
-    restUntil,
-  };
+  const generation = allDinos(data).length + 1;
+  const { data: next, today, restDate } = handOver(data, todayKey);
+  // The egg starts at 0 – only steps walked after hatching count for it.
+  const fresh: DinoState = { ...Dino.createDino(species, name, todayKey), generation, today, restDate };
   return {
-    ...synced,
+    ...next,
     dino: fresh,
     profile: {
-      ...synced.profile,
-      roster,
-      freeSpecies: synced.profile.freeSpecies ?? species,
-      mysteryEggs: synced.profile.mysteryEggs - (mystery ? 1 : 0),
+      ...next.profile,
+      freeSpecies: next.profile.freeSpecies ?? species,
+      mysteryEggs: next.profile.mysteryEggs - (mystery ? 1 : 0),
     },
   };
 }
@@ -659,7 +673,10 @@ export const dev = {
 
   addRelaxToken: (data: AppData) => withProfile(data, { relaxTokens: data.profile.relaxTokens + 1 }),
 
-  addMysteryEgg: (data: AppData) => withProfile(data, { mysteryEggs: data.profile.mysteryEggs + (eggSlotsLeft(data) > 0 ? 1 : 0) }),
+  addMysteryEgg: (data: AppData) => withProfile(data, { mysteryEggs: data.profile.mysteryEggs + 1 }),
+
+  /** Ends an active rest day right away. */
+  endRestDay: (data: AppData) => (data.dino ? withDino(data, { ...Dino.withToday(data.dino, { relaxDay: false }), restDate: null }) : data),
 
   resetLuckyEgg: (data: AppData) => (data.dino ? withDino(data, Dino.withToday(data.dino, { luckyEggOpened: false })) : data),
 

@@ -317,6 +317,7 @@ export function useAppStore() {
       devAddRelaxToken: () => updateGame(Game.dev.addRelaxToken),
       devAddMysteryEgg: () => updateGame(Game.dev.addMysteryEgg),
       devResetLuckyEgg: () => updateGame(Game.dev.resetLuckyEgg),
+      devEndRestDay: () => updateGame(Game.dev.endRestDay),
       devUnlockMinigame: () => updateGame(Game.dev.unlockMinigame),
       devFindTreasure: () => updateGame((d) => Game.dev.findTreasure(d)),
       devCollectAll: () => updateGame(Game.dev.collectAll),

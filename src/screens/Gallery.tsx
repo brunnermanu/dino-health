@@ -15,6 +15,7 @@ const COLUMNS: { label: string; activity: Activity; mood: Mood }[] = [
   { label: 'Schläft', activity: 'sleep', mood: 'normal' },
   { label: 'Jubelt', activity: 'celebrate', mood: 'happy' },
   { label: 'Krank', activity: 'lie', mood: 'sick' },
+  { label: 'Hängematte', activity: 'relax', mood: 'relaxed' },
 ];
 
 const EGGS: { label: string; stage: Stage; progress: number }[] = [
