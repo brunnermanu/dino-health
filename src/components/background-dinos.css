@@ -1,0 +1,72 @@
+.bg-dinos {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.bg-dino {
+  position: absolute;
+  aspect-ratio: 1;
+  transition-property: left;
+  transition-timing-function: linear;
+  filter: saturate(0.85);
+}
+.scene--night .bg-dino {
+  filter: brightness(0.6) saturate(0.6);
+}
+/* Running & hopping together */
+.bg-dino--hop > svg {
+  animation: bg-hop 0.45s ease-in-out infinite alternate;
+}
+@keyframes bg-hop {
+  from { transform: translateY(0); }
+  to { transform: translateY(-14%); }
+}
+
+/* Expedition: a friend wanders along far away */
+.bg-dino--far {
+  bottom: 27%;
+  width: 13%;
+  opacity: 0.9;
+  animation: bg-far-wander 70s linear infinite;
+}
+.bg-dino--far .bg-dino__flip {
+  width: 100%;
+  height: 100%;
+  animation: bg-far-flip 70s step-end infinite;
+}
+.bg-dino--still,
+.bg-dino--still .bg-dino__flip {
+  animation-play-state: paused;
+}
+@keyframes bg-far-wander {
+  0%, 100% { left: -14%; }
+  50% { left: 100%; }
+}
+@keyframes bg-far-flip {
+  0% { transform: scaleX(1); }
+  50% { transform: scaleX(-1); }
+}
+
+/* Expedition: a friend peeks out from behind a foreground element.
+   Above the ground, below .foreground (same z-index, but later in the DOM). */
+.bg-dino--peek {
+  width: 22%;
+  z-index: 1 !important;
+  animation: bg-peek 11s ease-in-out infinite;
+}
+@keyframes bg-peek {
+  0%, 30%, 100% { transform: translateY(70%); }
+  40%, 62% { transform: translateY(8%); }
+  48% { transform: translateY(4%) rotate(-3deg); }
+  55% { transform: translateY(6%) rotate(3deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bg-dino,
+  .bg-dino > svg,
+  .bg-dino__flip {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -1,0 +1,119 @@
+.runner-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(20, 18, 28, 0.82);
+}
+
+.runner-panel {
+  width: 100%;
+  max-width: 504px;
+  padding: 12px;
+  border: 3px solid #2b2836;
+  border-radius: 14px;
+  background: #fff8e8;
+  box-shadow: 0 6px 0 #2b2836;
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  color: #2b2836;
+}
+
+.runner-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.runner-title {
+  margin: 0;
+  font-size: 1.1rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.runner-close {
+  width: 36px;
+  height: 36px;
+  border: 2px solid #2b2836;
+  border-radius: 8px;
+  background: #fff;
+  color: #2b2836;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.runner-stage {
+  position: relative;
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+.runner-canvas {
+  display: block;
+  border: 2px solid #2b2836;
+  border-radius: 6px;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  image-rendering: pixelated;
+  cursor: pointer;
+}
+
+.runner-screen {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  background: rgba(255, 248, 232, 0.82);
+  border-radius: 6px;
+  text-align: center;
+}
+
+.runner-screen p {
+  margin: 0;
+}
+
+.runner-screen--ready {
+  pointer-events: none;
+  background: rgba(255, 248, 232, 0.55);
+}
+
+.runner-big {
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.runner-hint {
+  font-size: 0.72rem;
+  opacity: 0.75;
+  padding: 0 8px;
+}
+
+.runner-again {
+  margin-top: 6px;
+  padding: 8px 22px;
+  border: 2px solid #2b2836;
+  border-radius: 8px;
+  background: #74c76f;
+  color: #2b2836;
+  font: inherit;
+  font-weight: 800;
+  box-shadow: 0 3px 0 #2b2836;
+  cursor: pointer;
+}
+
+.runner-again:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #2b2836;
+}
+

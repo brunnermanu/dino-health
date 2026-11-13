@@ -1,0 +1,123 @@
+/* =====================================================================
+   Expedition landscapes: extra grounds, foreground layer and animations
+   (base rules for .backdrop / .bd-* live in index.css)
+   ===================================================================== */
+
+/* ---------- Grounds ---------- */
+.scene--exp-volcano .scene__ground {
+  background:
+    radial-gradient(ellipse 14% 9% at 32% 38%, rgba(255, 130, 50, 0.6), transparent 70%),
+    radial-gradient(ellipse 10% 6% at 70% 62%, rgba(255, 110, 40, 0.5), transparent 70%),
+    linear-gradient(180deg, #3d2c33 0%, #1f161c 100%);
+}
+.scene--exp-glacier .scene__ground {
+  background:
+    radial-gradient(ellipse 22% 10% at 30% 45%, rgba(170, 215, 245, 0.7), transparent 70%),
+    radial-gradient(ellipse 16% 8% at 74% 65%, rgba(170, 215, 245, 0.6), transparent 70%),
+    linear-gradient(180deg, #f2faff 0%, #c4e0f4 100%);
+}
+.scene--exp-lagoon .scene__ground {
+  background:
+    radial-gradient(ellipse 3% 2% at 40% 50%, rgba(255, 255, 255, 0.6), transparent 70%),
+    radial-gradient(ellipse 3% 2% at 64% 70%, rgba(255, 255, 255, 0.5), transparent 70%),
+    linear-gradient(180deg, #f6e2a8 0%, #e6c582 100%);
+}
+.scene--exp-canyon .scene__ground {
+  background:
+    repeating-linear-gradient(176deg, transparent 0 14px, rgba(120, 50, 20, 0.12) 14px 18px),
+    linear-gradient(180deg, #e0875a 0%, #b4552f 100%);
+}
+.scene--exp-volcano .scene__sprite {
+  filter: drop-shadow(0 0 10px rgba(255, 140, 60, 0.35));
+}
+
+/* ---------- Foreground (in front of the dino) ---------- */
+.foreground {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  /* above .scene__sprite (auto) and a peeking dino, below .scene__bubble (2) / .reveal (3) */
+  z-index: 1;
+  transition: filter 1.2s;
+}
+.scene--night .foreground {
+  filter: brightness(0.5) saturate(0.75);
+}
+
+/* ---------- Animations ---------- */
+.bd-ember {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: bd-ember 3.6s ease-out infinite;
+}
+.bd-flow {
+  animation: bd-flow 1.6s linear infinite;
+}
+.bd-fall {
+  animation: bd-flow 0.7s linear infinite;
+}
+.bd-snow {
+  animation: bd-snow 8s linear infinite;
+}
+.bd-aurora {
+  animation: bd-aurora 9s ease-in-out infinite;
+}
+.bd-wave {
+  animation: bd-wave 3.4s ease-in-out infinite;
+}
+.bd-shimmer {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: bd-shimmer 2.6s ease-in-out infinite;
+}
+.bd-tumble {
+  animation: bd-tumble 12s linear infinite;
+}
+.bd-roll {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: bd-roll 1.2s linear infinite;
+}
+
+@keyframes bd-ember {
+  0% { transform: translate(0, 0); opacity: 0; }
+  15% { opacity: 1; }
+  100% { transform: translate(10px, -70px); opacity: 0; }
+}
+@keyframes bd-flow {
+  to { stroke-dashoffset: -32; }
+}
+@keyframes bd-snow {
+  0% { transform: translate(0, 0); }
+  50% { transform: translate(8px, 160px); }
+  100% { transform: translate(-4px, 320px); }
+}
+@keyframes bd-aurora {
+  0%, 100% { transform: translateX(0) skewX(0deg); opacity: 0.6; }
+  50% { transform: translateX(-14px) skewX(-6deg); opacity: 1; }
+}
+@keyframes bd-wave {
+  0%, 100% { transform: translateX(0); opacity: 0.9; }
+  50% { transform: translateX(10px); opacity: 0.45; }
+}
+@keyframes bd-shimmer {
+  0%, 100% { transform: translateY(0) scaleY(1); opacity: 0.15; }
+  50% { transform: translateY(-3px) scaleY(1.6); opacity: 0.55; }
+}
+@keyframes bd-tumble {
+  0% { transform: translateX(-30px); }
+  100% { transform: translateX(440px); }
+}
+@keyframes bd-roll {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .foreground * {
+    animation-duration: 0.01s !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+  }
+}
