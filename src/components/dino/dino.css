@@ -327,3 +327,35 @@
     opacity: 1;
   }
 }
+
+/* Rest day: the drink slowly bobs, bubbles rise through the straw */
+.cool-drink {
+  animation: drink-bob 3.2s ease-in-out infinite;
+  transform-origin: 160px 156px;
+}
+.cool-drink__bubbles {
+  animation: drink-bubbles 1.6s ease-in infinite;
+}
+@keyframes drink-bob {
+  0%, 100% { transform: rotate(-3deg); }
+  50% { transform: rotate(3deg) translateY(-1px); }
+}
+@keyframes drink-bubbles {
+  from { transform: translateY(0); opacity: 1; }
+  to { transform: translateY(-14px); opacity: 0; }
+}
+/* Capes flutter a little */
+.cape-flutter {
+  animation: cape-flutter 2.4s ease-in-out infinite;
+}
+@keyframes cape-flutter {
+  0%, 100% { transform: rotate(0deg) skewX(0deg); }
+  50% { transform: rotate(-4deg) skewX(-4deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cool-drink,
+  .cool-drink__bubbles,
+  .cape-flutter {
+    animation: none;
+  }
+}

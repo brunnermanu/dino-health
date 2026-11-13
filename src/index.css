@@ -733,7 +733,7 @@ input[type='text']:focus {
   width: 100%;
   max-width: 480px;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   background: rgba(255, 255, 255, 0.95);
   backdrop-filter: blur(8px);
   border-top: 1px solid var(--line);
@@ -1589,5 +1589,378 @@ input[type='text']:focus {
   .reveal__coin,
   .reveal__plus {
     display: none;
+  }
+}
+
+/* =====================================================================
+   Gehege, Paywall, lucky egg, goals (v2)
+   ===================================================================== */
+.badge--gems {
+  background: #eef0ff;
+  color: #4a3fb0;
+}
+.pill--gold {
+  background: linear-gradient(135deg, #ffe27a, #ffb000);
+  color: #5a3a00;
+}
+.pill--synced {
+  margin-left: 0.4rem;
+  background: #e3f6e8;
+  color: var(--primary-dark);
+}
+.lock {
+  display: inline-block;
+  font-size: 0.9em;
+  line-height: 1;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.2));
+}
+.modal__close {
+  position: absolute;
+  top: 0.6rem;
+  right: 0.7rem;
+  z-index: 2;
+  width: 2.2rem;
+  height: 2.2rem;
+  border-radius: 50%;
+  border: 0;
+  background: #f1f1f4;
+  font-weight: 900;
+}
+
+/* ---------- Gehege (tile grid) ---------- */
+.enclosure header p {
+  margin-top: 0.4rem;
+}
+.dino-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.75rem;
+}
+.dino-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.7rem 0.6rem 0.8rem;
+  border: 3px solid transparent;
+  border-radius: var(--radius);
+  background: var(--card);
+  box-shadow: var(--shadow);
+  text-align: center;
+  font: inherit;
+  color: inherit;
+}
+.dino-tile:active {
+  transform: scale(0.97);
+}
+.dino-tile > .lock {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.6rem;
+  font-size: 1.1rem;
+}
+.dino-tile .muted {
+  font-size: 0.78rem;
+}
+.dino-tile__art {
+  width: 100%;
+  aspect-ratio: 1;
+  max-width: 150px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #e8f4ff 0%, #f6fbef 70%, #d8ecc3 70%);
+}
+.dino-tile__art--egg {
+  background: linear-gradient(180deg, #fff7e6 0%, #fdf0d8 70%, #ecdcb8 70%);
+}
+.dino-tile--active {
+  border-color: var(--primary);
+}
+.dino-tile--master {
+  border-color: #f2b72c;
+  background: linear-gradient(180deg, #fffaf0, #fff3d6);
+}
+.dino-tile--master .dino-tile__art {
+  background: radial-gradient(circle at 50% 40%, #fff3b0 0%, #ffe9a6 45%, #f5d27a 100%);
+}
+.dino-tile__trophy {
+  position: absolute;
+  top: 0.35rem;
+  right: 0.45rem;
+  font-size: 1.6rem;
+  filter: drop-shadow(0 2px 2px rgba(150, 100, 0, 0.35));
+  animation: trophy-shine 2.6s ease-in-out infinite;
+}
+@keyframes trophy-shine {
+  0%, 100% { transform: rotate(-6deg) scale(1); }
+  50% { transform: rotate(6deg) scale(1.08); }
+}
+.dino-tile--mystery {
+  border-color: #b9a6ff;
+  background: linear-gradient(180deg, #f6f1ff, #ece4ff);
+}
+.mystery-egg {
+  width: 100%;
+  height: 100%;
+  animation: mystery-wobble 2.2s ease-in-out infinite;
+  transform-origin: 50% 90%;
+}
+@keyframes mystery-wobble {
+  0%, 60%, 100% { transform: rotate(0); }
+  70% { transform: rotate(-7deg); }
+  80% { transform: rotate(6deg); }
+  90% { transform: rotate(-3deg); }
+}
+.enclosure__hint {
+  margin-top: 1rem;
+  font-size: 0.85rem;
+}
+.hatch .field {
+  text-align: left;
+  margin: 0.8rem 0;
+}
+.mastery__bonus {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.8rem 0 1rem;
+}
+.mastery__bonus span {
+  background: #fff3d6;
+  border-radius: 999px;
+  padding: 0.35rem 0.8rem;
+  font-weight: 900;
+}
+
+/* ---------- Wardrobe ---------- */
+.wardrobe {
+  max-height: 90dvh;
+  overflow-y: auto;
+}
+.wardrobe__grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+  margin: 0.8rem 0 1rem;
+}
+.wardrobe__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.4rem;
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+  font: inherit;
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+.wardrobe__item--worn {
+  border-color: var(--primary);
+  background: #eaf7ec;
+}
+.wardrobe__preview {
+  width: 56px;
+  height: 56px;
+}
+
+/* ---------- Paywall ---------- */
+.paywall {
+  max-height: 92dvh;
+  overflow-y: auto;
+  background: linear-gradient(180deg, #fff8e6 0%, #fff 35%);
+}
+.paywall__art {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 0.4rem -0.4rem 0.2rem;
+}
+.paywall__art > div {
+  aspect-ratio: 1;
+}
+.paywall h2 {
+  margin: 0.5rem 0 0.3rem;
+}
+.paywall__feature {
+  font-weight: 900;
+  color: #5a3fb0;
+  margin: 0 0 0.6rem;
+}
+.paywall__list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 0.8rem;
+  text-align: left;
+  display: grid;
+  gap: 0.4rem;
+}
+.paywall__list li {
+  background: #f6f4ff;
+  border-radius: 12px;
+  padding: 0.45rem 0.7rem;
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+.paywall__note {
+  font-size: 0.8rem;
+  margin-bottom: 0.9rem;
+}
+.paywall__restore {
+  display: block;
+  margin: 0.8rem auto 0;
+  padding: 0;
+}
+.paywall__legal {
+  font-size: 0.7rem;
+  color: var(--muted);
+  margin: 0.8rem 0 0;
+}
+
+/* ---------- Lucky egg (in the scene) ---------- */
+.lucky-egg {
+  position: absolute;
+  right: 6%;
+  bottom: 6%;
+  z-index: 2;
+  width: 17%;
+  border: 0;
+  background: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: lucky-bounce 1.6s ease-in-out infinite;
+  filter: drop-shadow(0 4px 8px rgba(255, 180, 0, 0.55));
+}
+.lucky-egg svg {
+  width: 100%;
+}
+.lucky-egg__label {
+  margin-top: -0.2rem;
+  background: #fff;
+  border-radius: 999px;
+  padding: 0.05rem 0.45rem;
+  font-size: 0.65rem;
+  font-weight: 900;
+  box-shadow: var(--shadow);
+}
+@keyframes lucky-bounce {
+  0%, 100% { transform: translateY(0) rotate(-4deg); }
+  50% { transform: translateY(-8%) rotate(4deg); }
+}
+.lucky__prize {
+  font-size: 4.5rem;
+  margin: 0.4rem auto;
+  width: 120px;
+  height: 120px;
+  display: grid;
+  place-items: center;
+  animation: pop-in 0.7s 0.1s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+.lucky__prize .accessory-preview {
+  width: 110px;
+  height: 110px;
+}
+
+/* ---------- Treasure chest on other screens ---------- */
+.reveal-modal {
+  z-index: 40;
+}
+.reveal-modal__scene {
+  position: relative;
+  width: 100%;
+  max-width: 440px;
+  aspect-ratio: 10 / 8.2;
+  border-radius: 28px;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 60%, #fff3b0 0%, #ffcf6b 45%, #c9853a 100%);
+}
+
+/* ---------- Daily goals ---------- */
+.goals h2 {
+  margin-bottom: 0.6rem;
+}
+.goal-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+}
+.goals__undo {
+  font-size: 0.8rem;
+  margin-top: 0.4rem;
+  padding: 0;
+}
+.workout {
+  margin-top: 0.9rem;
+}
+.workout__label {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.2rem;
+  font-weight: 700;
+}
+.workout__tiers {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+.workout__tiers .chip {
+  flex: 1;
+}
+.workout__tiers .chip:disabled {
+  opacity: 1;
+}
+.extras {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+/* ---------- Shop v2 ---------- */
+.shop__header {
+  flex-wrap: wrap;
+}
+.shop__wallet {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.shop__hint {
+  font-size: 0.85rem;
+}
+.shop-item {
+  position: relative;
+}
+.shop-item > .lock {
+  position: absolute;
+  top: 0.45rem;
+  right: 0.5rem;
+  font-size: 1.1rem;
+}
+.shop-item--locked .shop-item__preview {
+  filter: grayscale(0.6);
+  opacity: 0.75;
+}
+.shop-item__prices {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  width: 100%;
+}
+.onboarding__note {
+  text-align: center;
+  font-size: 0.85rem;
+}
+.picker__option--locked {
+  filter: saturate(0.5);
+}
+@media (prefers-reduced-motion: reduce) {
+  .dino-tile__trophy,
+  .mystery-egg,
+  .lucky-egg {
+    animation: none;
   }
 }

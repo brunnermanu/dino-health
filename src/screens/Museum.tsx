@@ -1,8 +1,8 @@
-import { DinoSprite } from '../components/dino/DinoSprite';
 import { RelaxButton } from '../components/RelaxButton';
 import { TreasureIcon } from '../components/TreasureIcon';
 import { ProgressBar } from '../components/ui/ProgressBar';
-import { ALL_TREASURES, expeditionsFor, RARITY_LABEL } from '../domain/catalog/expeditions';
+import { expeditionsFor, isFreeExpedition, RARITY_LABEL, treasuresFor } from '../domain/catalog/expeditions';
+import { Lock } from '../components/ui/Paywall';
 import { BERRY_COST_DUPLICATES } from '../domain/catalog/shop';
 import * as Game from '../domain/game';
 import { SPECIES, speciesInfo } from '../domain/species';
@@ -13,25 +13,26 @@ interface MuseumProps {
   data: AppData;
   actions: AppActions;
   onToast: (message: string) => void;
-  onRebirth: () => void;
 }
 
 const fmt = (n: number) => n.toLocaleString('de-CH');
 
-export function Museum({ data, actions, onToast, onRebirth }: MuseumProps) {
+export function Museum({ data, actions, onToast }: MuseumProps) {
   const { dino, profile } = data;
   if (!dino) return null;
 
-  const found = ALL_TREASURES.filter((t) => profile.treasures[t.id]).length;
   const duplicates = Game.duplicateCount(profile);
   const quests = Game.questViews(dino);
-  const potential = Game.potentialReached(data);
-  // Current species first, then the others.
-  const order: Species[] = [dino.species, ...SPECIES.map((s) => s.id).filter((id) => id !== dino.species)];
+  const premium = Game.isPremium(data.settings);
+  // Only the active dino's world and worlds of master dinos are visible.
+  const visible = Game.visibleSpecies(data);
+  const order: Species[] = [dino.species, ...SPECIES.map((s) => s.id).filter((id) => id !== dino.species && visible.has(id))];
+  const shown = order.flatMap((s) => treasuresFor(s));
+  const found = shown.filter((t) => profile.treasures[t.id]).length;
 
   const exchange = () => {
     actions.exchangeBerry();
-    onToast(`🫐 ${BERRY_COST_DUPLICATES} doppelte Schätze gegen eine Relax-Beere getauscht!`);
+    onToast(`🌴 ${BERRY_COST_DUPLICATES} doppelte Schätze zu einer Ruhetag-Marke kombiniert!`);
   };
 
   return (
@@ -39,19 +40,9 @@ export function Museum({ data, actions, onToast, onRebirth }: MuseumProps) {
       <header className="museum__header">
         <h1>🏛️ Schatz-Museum</h1>
         <p className="muted">
-          {found} von {ALL_TREASURES.length} Urzeit-Schätzen ausgestellt · Generation {dino.generation}
+          {found} von {shown.length} Urzeit-Schätzen ausgestellt · {Game.masteredDinos(data).length} 🏆 Meister-Dinos
         </p>
       </header>
-
-      {potential && (
-        <section className="card card--potential">
-          <h2>🌟 {dino.name} hat das volle Potenzial erreicht</h2>
-          <p className="muted">Alle Sidequests erledigt und die Sammlung komplett. Du kannst jederzeit eine neue Generation beginnen.</p>
-          <button type="button" className="btn btn--primary" onClick={onRebirth}>
-            🥚 Neue Generation starten
-          </button>
-        </section>
-      )}
 
       <section className="card">
         <h2>🧭 Sidequests von {dino.name}</h2>
@@ -94,24 +85,25 @@ export function Museum({ data, actions, onToast, onRebirth }: MuseumProps) {
       </section>
 
       <section className="card relax-card">
-        <h2>🌴 Relax-Beeren</h2>
+        <h2>♻️ Schätze kombinieren</h2>
         <p className="muted">
-          Tausche {BERRY_COST_DUPLICATES} doppelte Schätze gegen eine Relax-Beere. Deine Ausstellungsstücke bleiben im Museum.
+          Kombiniere {BERRY_COST_DUPLICATES} doppelte Schätze zu einer Ruhetag-Marke. Deine Ausstellungsstücke bleiben im Museum. Doppelte
+          Schätze kannst du auch im Shop gegen Futter und Gadgets eintauschen.
         </p>
         <div className="relax-card__row">
-          <span className="pill">🫐 {profile.relaxTokens} verfügbar</span>
+          <span className="pill">🌴 {profile.relaxTokens} Marken</span>
           <span className="pill">♻️ {duplicates} doppelt</span>
         </div>
         <div className="row">
           <button type="button" className="btn" disabled={duplicates < BERRY_COST_DUPLICATES} onClick={exchange}>
-            Beere eintauschen
+            Kombinieren
           </button>
           <RelaxButton data={data} actions={actions} onToast={onToast} />
         </div>
       </section>
 
       {order.map((species) => {
-        const progress = Game.collectionProgress(profile, species);
+        const progress = Game.collectionProgress(data, species);
         const current = species === dino.species;
         return (
           <section key={species} className={`card collection ${current ? 'collection--current' : ''}`}>
@@ -121,13 +113,11 @@ export function Museum({ data, actions, onToast, onRebirth }: MuseumProps) {
                 {progress.found}/{progress.total} {progress.complete && '✓'}
               </span>
             </h2>
-            {!current && progress.found === 0 && (
-              <p className="muted">Diese Welt erkundet nur ein {speciesInfo(species).label} – vielleicht in deiner nächsten Generation?</p>
-            )}
+            {!current && <p className="muted">🏆 Welt deines Meister-Dinos.</p>}
             {expeditionsFor(species).map((exp) => (
               <div key={exp.id} className="collection__group">
                 <span className="collection__label">
-                  {exp.emoji} {exp.name}
+                  {exp.emoji} {exp.name} {!premium && !isFreeExpedition(exp) && <Lock />}
                 </span>
                 <div className="vitrines">
                   {exp.treasures.map((t) => {
@@ -153,26 +143,6 @@ export function Museum({ data, actions, onToast, onRebirth }: MuseumProps) {
         );
       })}
 
-      {profile.ancestors.length > 0 && (
-        <section className="card">
-          <h2>👑 Ahnengalerie</h2>
-          <div className="ancestors">
-            {profile.ancestors.map((a) => (
-              <figure key={a.retiredAt} className="ancestor">
-                <div className="ancestor__art">
-                  <DinoSprite species={a.species} stage="adult" mood="happy" equipped={a.equipped} showEffects={false} />
-                </div>
-                <figcaption>
-                  <strong>{a.name}</strong>
-                  <span className="muted">
-                    {speciesInfo(a.species).label} · Gen. {a.generation}
-                  </span>
-                </figcaption>
-              </figure>
-            ))}
-          </div>
-        </section>
-      )}
     </main>
   );
 }

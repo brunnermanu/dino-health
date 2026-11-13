@@ -7,6 +7,9 @@ export const PALETTES: Record<Species, DinoPalette> = {
   trex: { body: '#74c76f', belly: '#f6e7a8', dark: '#3f8f4a', accent: '#f08a4b', spot: '#58ad5a' },
   triceratops: { body: '#f2a65a', belly: '#fde6bd', dark: '#c46f35', accent: '#4fb3a9', spot: '#e08a3e' },
   brachio: { body: '#72a9df', belly: '#dbeefc', dark: '#3f72a8', accent: '#a585dc', spot: '#5a92cb' },
+  stego: { body: '#4cc3b6', belly: '#d8f5ee', dark: '#2a8c84', accent: '#ff8a65', spot: '#3aab9f' },
+  para: { body: '#b58ad9', belly: '#f2e6fb', dark: '#7d59a9', accent: '#ffd24d', spot: '#9f74c8' },
+  ankylo: { body: '#dcb46c', belly: '#f7e8c6', dark: '#9a6b3a', accent: '#e0574a', spot: '#c49652' },
 };
 
 export const INK = '#2b2836';
@@ -24,6 +27,9 @@ export const SPECIES_OFFSET_X: Record<Species, number> = {
   trex: 0,
   triceratops: 4,
   brachio: 22,
+  stego: 6,
+  para: 8,
+  ankylo: 10,
 };
 
 /** Babies get oversized heads – it's the law of cuteness. */

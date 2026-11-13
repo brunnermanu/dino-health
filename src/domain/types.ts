@@ -1,4 +1,5 @@
-export type Species = 'trex' | 'triceratops' | 'brachio';
+/** Starter species (selectable from the start) + 3 secret species from mystery eggs. */
+export type Species = 'trex' | 'triceratops' | 'brachio' | 'stego' | 'para' | 'ankylo';
 
 /** Colours of a dino (default look or a shop skin). */
 export interface DinoPalette {
@@ -19,12 +20,15 @@ export const STAGE_ORDER: Stage[] = ['egg', 'cracked', 'hatchling', 'toddler', '
 
 /**
  * Long-term condition of the dino. `sleepy` = slept badly and is not fully awake yet,
- * `relaxed` = enjoys an active relax day (never sad or sick on that day).
+ * `relaxed` = enjoys an active rest day (never sad or sick on that day).
  */
 export type Mood = 'happy' | 'normal' | 'sleepy' | 'tired' | 'sick' | 'relaxed';
 
 /** The three reminder types (in-app speech bubble + Android notification). */
 export type ReminderKind = 'fruit' | 'desk' | 'walk';
+
+/** Manual workout choices in minutes (30 = base, 45 = medium bonus, 60 = max bonus). */
+export type WorkoutTier = 0 | 30 | 45 | 60;
 
 /** Activity of a single calendar day (local time). */
 export interface DayLog {
@@ -38,8 +42,16 @@ export interface DayLog {
   sleepMinutes: number | null;
   /** Dev mode override for sleepMinutes. */
   simulatedSleepMinutes: number | null;
+  /** Portions of fruit / vegetables. */
   fruit: number;
-  workouts: number;
+  /** Workout minutes clicked manually (0 / 30 / 45 / 60). */
+  workoutMinutes: WorkoutTier;
+  /** Workout minutes read from Health Connect (sum of sessions, stretching excluded). */
+  syncedWorkoutMinutes: number;
+  /** Stretching breaks logged manually. */
+  stretches: number;
+  /** Stretching sessions read from Health Connect. */
+  syncedStretches: number;
   /** The celebration for reaching today's goal has been played. */
   goalCelebrated: boolean;
   /** Last time new steps (or a workout) were detected – basis for the desk reminder. ISO string. */
@@ -48,8 +60,17 @@ export interface DayLog {
   activeStepsMark: number;
   /** Reminders the user postponed, with the time until they stay quiet (ISO). */
   snoozedUntil: Partial<Record<ReminderKind, string>>;
-  /** A relax day is active – missing the step goal has no consequences today. */
+  /** A rest day is active – missing the step goal has no consequences today. */
   relaxDay: boolean;
+  /** The 5,000-steps lucky egg was opened today. */
+  luckyEggOpened: boolean;
+  /** A rest-day token was earned today (step milestone). */
+  restTokenEarned: boolean;
+  /** Coins won in the minigame today (capped). */
+  minigameCoins: number;
+  /** Energy / health from feeding snacks today. */
+  foodEnergy: number;
+  foodHealth: number;
 }
 
 /** A finished (settled) day kept for the history view. */
@@ -57,7 +78,7 @@ export interface DayRecord {
   date: string;
   steps: number;
   fruit: number;
-  workouts: number;
+  workoutMinutes: number;
   sleepMinutes: number | null;
   goalReached: boolean;
   xpEarned: number;
@@ -65,9 +86,10 @@ export interface DayRecord {
   relaxDay: boolean;
 }
 
-/** Lifetime counters of one dino (generation) – used for side quests. */
+/** Lifetime counters of one dino – used for side quests. */
 export interface DinoStats {
   fruit: number;
+  /** Workout days + stretching breaks */
   workouts: number;
   goalDays: number;
   bestSteps: number;
@@ -87,7 +109,25 @@ export interface Equipped {
   skin?: string;
 }
 
+/**
+ * Expedition of one dino. Steps accumulate over several days until the goal
+ * is reached: progress = carried + (lifetime steps − baseline).
+ */
+export interface DinoExpedition {
+  id: string;
+  startDate: string;
+  status: 'active' | 'claimed';
+  /** Steps collected while the dino was active before the last (re)activation. */
+  carried: number;
+  /** Lifetime steps of the dino when it (re)started walking this expedition. */
+  baseline: number;
+  /** Day the treasure was found. */
+  claimedDate?: string;
+  treasureId?: string;
+}
+
 export interface DinoState {
+  id: string;
   species: Species;
   name: string;
   createdAt: string;
@@ -95,13 +135,13 @@ export interface DinoState {
   xp: number;
   /** Steps of all settled days (today's steps are derived live). */
   settledSteps: number;
-  /** 0..100 – energy carried over from yesterday (used when no sleep data is known). */
+  /** 0..100 – energy at the end of the last settled day (informational). */
   energy: number;
   /** 0..100 */
   health: number;
-  /** Consecutive settled days below the step goal. */
+  /** Consecutive settled days below the activity goal. */
   missedDays: number;
-  /** Consecutive settled days with the step goal reached. */
+  /** Consecutive settled days with the activity goal reached. */
   streak: number;
   today: DayLog;
   history: DayRecord[];
@@ -113,13 +153,17 @@ export interface DinoState {
   /** Ids of side quests whose reward was collected. */
   questsClaimed: string[];
   equipped: Equipped;
-  /** 1 = first dino, 2 = first rebirth, … */
+  /** 1 = first dino, 2 = second … */
   generation: number;
-  /** The user answered the "full potential reached" question (kept the dino). */
-  potentialAnswered: boolean;
+  /** 100 % completed – master dino: no longer playable, only restyled. */
+  mastered: boolean;
+  masteredAt?: string;
+  /** Active rest day lasts until this time (ISO, next morning 06:00). */
+  restUntil: string | null;
+  expedition: DinoExpedition | null;
 }
 
-/** A previous generation – still strolls around in the background. */
+/** Legacy (v1): a previous generation. Migrated into the roster. */
 export interface Ancestor {
   species: Species;
   name: string;
@@ -128,49 +172,77 @@ export interface Ancestor {
   retiredAt: string;
 }
 
-export interface ActiveExpedition {
-  id: string;
-  /** Day the expedition takes place (YYYY-MM-DD) */
-  date: string;
-  status: 'active' | 'claimed' | 'failed';
-  /** Treasure brought home (set when claimed) */
-  treasureId?: string;
+/** Rest-day bookkeeping of the current week (Monday–Sunday). */
+export interface RestWeek {
+  /** Monday of the week (YYYY-MM-DD) */
+  week: string;
+  earned: number;
+  used: number;
 }
 
-/** Everything that survives a new dino generation. */
+/** A treasure found while the user was not looking – shown on the next app start. */
+export interface PendingReveal {
+  treasureId: string;
+  coins: number;
+  duplicate: boolean;
+  expeditionName: string;
+}
+
+/** Everything that survives a change of the active dino. */
 export interface Profile {
   coins: number;
-  /** Treasure id → how many were found (≥ 2 = duplicates, tradeable for relax berries) */
+  /** Edelsteine – rare currency (master bonus, mystery eggs). */
+  gems: number;
+  /** Treasure id → how many were found (≥ 2 = duplicates, tradeable) */
   treasures: Record<string, number>;
-  /** Shop item ids that were bought */
+  /** Shop item ids that were bought / found */
   owned: string[];
+  /** Consumables (snacks) id → count */
+  inventory: Record<string, number>;
+  /** Rest-day tokens ("Ruhetag-Marken") */
   relaxTokens: number;
-  ancestors: Ancestor[];
-  expedition: ActiveExpedition | null;
+  restWeek: RestWeek;
+  /** All dinos that are not the active one (paused or mastered). */
+  roster: DinoState[];
+  /** Mystery eggs waiting to be hatched. */
+  mysteryEggs: number;
+  /** How many 120k-step milestones already produced a mystery egg. */
+  mysteryMilestones: number;
+  /** Free tier: the species of the first dino (the free starter dino). */
+  freeSpecies: Species | null;
+  minigameUnlocked: boolean;
+  minigameHighScore: number;
   /** Day (YYYY-MM-DD) on which the morning expedition question was answered. */
   expeditionPromptDate: string | null;
+  pendingReveal: PendingReveal | null;
 }
 
 export type TimeOfDayOverride = 'auto' | 'day' | 'night';
 
 export interface Settings {
-  devMode: boolean;
   /** Steps permission granted */
   healthConnected: boolean;
   /** Sleep permission granted */
   healthSleep: boolean;
-  /** Dev mode only: shifts "today" by n days to simulate day changes. */
+  /** Exercise (workouts) permission granted */
+  healthWorkouts: boolean;
+  /** Dev profile only: shifts "today" by n days to simulate day changes. */
   devDayOffset: number;
-  /** Dev mode only: force day or night. */
+  /** Dev profile only: force day or night. */
   devTimeOfDay: TimeOfDayOverride;
   /** Android notifications for the reminders (speech bubbles are always on). */
   remindersEnabled: boolean;
   /** Desk/inactivity reminders during work hours (bubble + notification). */
   officeReminders: boolean;
+  /** Lifetime unlock bought via Google Play (cached, re-checked on start). */
+  premium: boolean;
+  /** Dev builds only: overrides `premium` (null = use the real purchase). */
+  devPremium: boolean | null;
 }
 
 export interface AppData {
-  version: 1;
+  version: 2;
+  /** The active dino of the day (null = none chosen yet). */
   dino: DinoState | null;
   settings: Settings;
   profile: Profile;

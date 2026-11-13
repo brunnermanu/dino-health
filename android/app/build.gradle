@@ -17,9 +17,18 @@ android {
         }
     }
     buildTypes {
+        // Dev build: separate app (own package id, own data, own launcher entry) next to the release app.
+        debug {
+            applicationIdSuffix ".dev"
+            versionNameSuffix "-dev"
+            resValue "string", "app_name", "Health Dino DEV"
+            resValue "string", "title_activity_main", "Health Dino DEV"
+        }
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            resValue "string", "app_name", "Health Dino"
+            resValue "string", "title_activity_main", "Health Dino"
         }
     }
 }

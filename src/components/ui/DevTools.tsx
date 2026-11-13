@@ -29,13 +29,19 @@ const TIME_OPTIONS: { label: string; value: TimeOfDayOverride }[] = [
   { label: '🌙 Nacht', value: 'night' },
 ];
 
+const PREMIUM_OPTIONS: { label: string; value: boolean | null }[] = [
+  { label: '🆓 Free', value: false },
+  { label: '⭐ Premium', value: true },
+  { label: 'Echter Kauf', value: null },
+];
+
 const REMINDER_OPTIONS: { label: string; kind: ReminderKind }[] = [
   { label: '🍎 Snack', kind: 'fruit' },
   { label: '🧘 Büro', kind: 'desk' },
   { label: '👟 Spaziergang', kind: 'walk' },
 ];
 
-/** Simulation buttons for testing in the browser. Only rendered in dev mode. */
+/** Simulation buttons for testing. Only rendered in dev builds, in the dev profile. */
 export function DevTools({ actions, settings, sleepMinutes, onCelebrate, onShowReminder, dinoName = 'Dein Dino', compact = false }: DevToolsProps) {
   const testNotification = () => {
     const text = reminderText('desk', dinoName);
@@ -54,6 +60,11 @@ export function DevTools({ actions, settings, sleepMinutes, onCelebrate, onShowR
         <button type="button" className="chip" onClick={actions.skipDay}>
           ⏭ Nächster Tag{settings.devDayOffset > 0 ? ` (+${settings.devDayOffset})` : ''}
         </button>
+        {settings.devDayOffset > 0 && (
+          <button type="button" className="chip" onClick={actions.resetDayOffset}>
+            ↩︎ Heute (echt)
+          </button>
+        )}
         {onCelebrate && <button type="button" className="chip" onClick={onCelebrate}>🎉 Jubel testen</button>}
       </div>
 
@@ -94,7 +105,25 @@ export function DevTools({ actions, settings, sleepMinutes, onCelebrate, onShowR
         <button type="button" className="chip" onClick={actions.devCompleteQuests}>🧭 Quests erfüllen</button>
         <button type="button" className="chip" onClick={actions.devResetExpedition}>🧭 Expedition wählen</button>
         <button type="button" className="chip" onClick={actions.devFinishExpedition}>🎒 Expedition schaffen</button>
-        <button type="button" className="chip" onClick={actions.devAddRelaxToken}>🫐 +1 Relax-Day</button>
+        <button type="button" className="chip" onClick={actions.devAddRelaxToken}>🌴 +1 Ruhetag-Marke</button>
+        <button type="button" className="chip" onClick={() => actions.devAddGems(10)}>💎 +10 Edelsteine</button>
+        <button type="button" className="chip" onClick={actions.devAddMysteryEgg}>🥚 Geheimnisvolles Ei</button>
+        <button type="button" className="chip" onClick={actions.devResetLuckyEgg}>🎁 Glücks-Ei zurücksetzen</button>
+        <button type="button" className="chip" onClick={actions.devUnlockMinigame}>🕹️ Minigame freischalten</button>
+      </div>
+
+      <span className="devtools__label">Vollversion (isPremium)</span>
+      <div className="devtools__buttons" role="group" aria-label="Premium simulieren">
+        {PREMIUM_OPTIONS.map((o) => (
+          <button
+            key={o.label}
+            type="button"
+            className={`chip ${settings.devPremium === o.value ? 'chip--active' : ''}`}
+            onClick={() => actions.setDevPremium(o.value)}
+          >
+            {o.label}
+          </button>
+        ))}
       </div>
 
       <span className="devtools__label">Tageszeit</span>

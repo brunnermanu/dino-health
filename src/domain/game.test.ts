@@ -1,20 +1,23 @@
 import { describe, expect, it } from 'vitest';
 import { treasuresFor } from './catalog/expeditions';
 import { questsFor } from './catalog/quests';
-import { addSimulatedSteps, createDino, evaluateDinoHealth, moodOf, rollover } from './dino';
+import { addSimulatedSteps, createDino, daySteps, evaluateDinoHealth, lifetimeSteps, moodOf, rollover, stageOf, withToday } from './dino';
 import * as Game from './game';
-import { defaultAppData } from '../persistence/storage';
+import { defaultAppData, parseAppData } from '../persistence/storage';
+import { LUCKY_EGG, MASTER_BONUS, MYSTERY, RELAX } from './rules';
 import type { AppData } from './types';
 
-const DAY = '2026-11-09';
+const DAY = '2026-11-09'; // a Monday
 const morning = new Date(2026, 10, 9, 8, 0);
 
-function adultApp(): AppData {
-  const dino = { ...addSimulatedSteps(createDino('trex', 'Rexi', DAY), 0), settledSteps: 20_000, xp: 2_000 };
-  return { ...defaultAppData(), dino };
+const withPremium = (app: AppData, premium = true): AppData => ({ ...app, settings: { ...app.settings, premium } });
+
+function adultApp(premium = true): AppData {
+  const dino = { ...createDino('trex', 'Rexi', DAY, 'rexi'), settledSteps: 20_000, xp: 2_000 };
+  return withPremium({ ...defaultAppData(), dino, profile: { ...defaultAppData().profile, freeSpecies: 'trex' } }, premium);
 }
 
-describe('relax day (evaluateDinoHealth)', () => {
+describe('rest day (evaluateDinoHealth)', () => {
   it('ignores an inactive day: no penalty, streak kept', () => {
     const dino = { ...createDino('trex', 'Rexi', DAY), streak: 4, missedDays: 1, energy: 60, health: 70 };
     const lazy = { ...dino.today, simulatedSteps: 2_000 };
@@ -31,18 +34,40 @@ describe('relax day (evaluateDinoHealth)', () => {
     expect(relaxed.energy).toBeGreaterThanOrEqual(60);
   });
 
-  it('keeps the dino relaxed instead of sick during the relax day', () => {
-    let app = Game.dev.addRelaxToken({ ...defaultAppData(), dino: { ...createDino('trex', 'Rexi', DAY), health: 10 } });
-    expect(moodOf(app.dino!)).toBe('sick');
-    app = Game.activateRelaxDay(app);
+  it('keeps the dino relaxed instead of sick and lasts until 06:00', () => {
+    const evening = new Date(2026, 10, 9, 17, 0);
+    let app = Game.dev.addRelaxToken(withPremium({ ...defaultAppData(), dino: { ...createDino('trex', 'Rexi', DAY), health: 10 } }));
+    expect(moodOf(app.dino!, evening)).toBe('sick');
+    app = Game.activateRelaxDay(app, evening);
     expect(app.profile.relaxTokens).toBe(0);
-    expect(moodOf(app.dino!)).toBe('relaxed');
-    // Settling the relax day counts it for quests.
+    expect(moodOf(app.dino!, evening)).toBe('relaxed');
+    expect(app.dino!.restUntil).toBe(new Date(2026, 10, 10, 6, 0).toISOString());
+    // Settling the rest day counts it for quests.
     expect(rollover(app.dino!, '2026-11-10').stats.relaxDays).toBe(1);
+  });
+
+  it('is a premium feature and limited to 2 per week', () => {
+    const free = Game.dev.addRelaxToken({ ...defaultAppData(), dino: createDino('trex', 'Rexi', DAY) });
+    expect(Game.canActivateRestDay(free).ok).toBe(false);
+    let app = withPremium({ ...free, profile: { ...free.profile, relaxTokens: 5, restWeek: { week: DAY, earned: 0, used: RELAX.maxUsedPerWeek } } });
+    expect(Game.canActivateRestDay(app, morning).ok).toBe(false);
+    // Next Monday the allowance is back.
+    app = Game.syncDay(app, '2026-11-16');
+    expect(Game.canActivateRestDay(app, new Date(2026, 10, 16, 9)).ok).toBe(true);
+  });
+
+  it('earns a token on a step milestone day, max 2 per week', () => {
+    let app: AppData = { ...defaultAppData(), dino: createDino('trex', 'Rexi', DAY) };
+    for (let i = 0; i < 3; i++) {
+      app = { ...app, dino: addSimulatedSteps(app.dino!, RELAX.milestoneSteps) };
+      app = Game.syncDay(app, DAY);
+      app = Game.syncDay(app, `2026-11-${10 + i}`);
+    }
+    expect(app.profile.relaxTokens).toBe(RELAX.maxEarnedPerWeek);
   });
 });
 
-describe('coins', () => {
+describe('coins & shop', () => {
   it('earns coins for steps and moves them to the wallet at day change', () => {
     let app: AppData = { ...defaultAppData(), dino: addSimulatedSteps(createDino('trex', 'Rexi', DAY), 10_000) };
     expect(Game.coinBalance(app)).toBe(30); // 20 step coins + 10 goal bonus
@@ -51,45 +76,82 @@ describe('coins', () => {
     expect(app.dino!.pendingCoins).toBe(0);
   });
 
-  it('buys items only with enough coins', () => {
-    const poor = Game.buyItem(adultApp(), 'acc-sunglasses');
-    expect(poor.ok).toBe(false);
+  it('buys with coins and equips only on adult dinos', () => {
+    expect(Game.buyItem(adultApp(), 'acc-sunglasses').ok).toBe(false);
     const rich = Game.buyItem(Game.dev.addCoins(adultApp(), 500), 'acc-sunglasses');
     expect(rich.ok).toBe(true);
     if (!rich.ok) return;
     expect(rich.data.profile.coins).toBe(380);
-    const worn = Game.toggleEquip(rich.data, 'acc-sunglasses');
-    expect(worn.dino!.equipped.face).toBe('acc-sunglasses');
+    expect(Game.toggleEquip(rich.data, 'acc-sunglasses').dino!.equipped.face).toBe('acc-sunglasses');
+    const baby = { ...rich.data, dino: { ...rich.data.dino!, xp: 0 } };
+    expect(Game.toggleEquip(baby, 'acc-sunglasses').dino!.equipped.face).toBeUndefined();
+  });
+
+  it('can pay by trading in duplicate treasures – museum pieces stay', () => {
+    const app = adultApp();
+    const withDupes = { ...app, profile: { ...app.profile, treasures: { 'glow-crystal': 3, 'fire-opal': 2 } } };
+    const bought = Game.buyItem(withDupes, 'acc-sunglasses', 1); // 3 duplicates
+    expect(bought.ok).toBe(true);
+    if (!bought.ok) return;
+    expect(bought.data.profile.treasures).toEqual({ 'glow-crystal': 1, 'fire-opal': 1 });
+    expect(bought.data.profile.coins).toBe(0);
+  });
+
+  it('locks premium items in the free tier and hides items of other species', () => {
+    const free = Game.dev.addCoins(adultApp(false), 1_000);
+    expect(Game.buyItem(free, 'acc-wizard').ok).toBe(false);
+    expect(Game.buyItem(withPremium(free), 'acc-wizard').ok).toBe(true);
+    expect(Game.buyItem(withPremium(free), 'skin-tri-ice').ok).toBe(false); // no triceratops (master) yet
+  });
+
+  it('feeds snacks from the inventory', () => {
+    const bought = Game.buyItem(Game.dev.addCoins(adultApp(), 100), 'food-fern');
+    if (!bought.ok) throw new Error('buy failed');
+    expect(bought.data.profile.inventory['food-fern']).toBe(1);
+    const fed = Game.feed(bought.data, 'food-fern');
+    expect(fed.ok).toBe(true);
+    if (!fed.ok) return;
+    expect(fed.data.dino!.today.foodEnergy).toBe(10);
+    expect(fed.data.profile.inventory['food-fern']).toBe(0);
   });
 });
 
 describe('expeditions & museum', () => {
-  it('only adults go on expeditions, only in the morning', () => {
+  it('only adults go on expeditions', () => {
     const egg: AppData = { ...defaultAppData(), dino: createDino('trex', 'Rexi', DAY) };
-    expect(Game.canStartExpedition(egg, morning).ok).toBe(false);
-    expect(Game.canStartExpedition(adultApp(), morning).ok).toBe(true);
-    expect(Game.canStartExpedition(adultApp(), new Date(2026, 10, 9, 15, 0)).ok).toBe(false);
+    expect(Game.canStartExpedition(egg).ok).toBe(false);
+    expect(Game.canStartExpedition(adultApp()).ok).toBe(true);
+  });
+
+  it('free tier: only the first two biomes', () => {
+    const free = adultApp(false);
+    expect(Game.startExpedition(free, 'trex-mist').dino!.expedition).toBeNull();
+    expect(Game.startExpedition(free, 'trex-cave').dino!.expedition?.status).toBe('active');
   });
 
   it('brings home a new treasure and coins on success', () => {
-    let app = Game.startExpedition(adultApp(), 'trex-cave', morning);
+    let app = Game.startExpedition(adultApp(), 'trex-cave');
     expect(Game.claimExpedition(app).treasure).toBeNull(); // not enough steps yet
     app = Game.dev.finishExpedition(app);
     const result = Game.claimExpedition(app, () => 0);
     expect(result.treasure?.id).toBe('glow-crystal');
     expect(result.data.profile.treasures['glow-crystal']).toBe(1);
+    expect(result.data.profile.pendingReveal?.treasureId).toBe('glow-crystal');
     expect(result.data.dino!.stats.expeditions).toBe(1);
-    expect(Game.canStartExpedition(result.data, morning).ok).toBe(false);
+    expect(Game.canStartExpedition(result.data).ok).toBe(false);
   });
 
-  it('hands out an earned but unclaimed reward at day change, fails otherwise', () => {
-    const success = Game.syncDay(Game.dev.finishExpedition(Game.startExpedition(adultApp(), 'trex-cave', morning)), '2026-11-10');
-    expect(success.profile.expedition?.status).toBe('claimed');
-    const fail = Game.syncDay(Game.startExpedition(adultApp(), 'trex-cave', morning), '2026-11-10');
-    expect(fail.profile.expedition?.status).toBe('failed');
+  it('continues over several days – workouts do not count, only steps', () => {
+    let app = Game.startExpedition(adultApp(), 'trex-cave'); // 8,000 steps
+    app = { ...app, dino: withToday(addSimulatedSteps(app.dino!, 1_000), { workoutMinutes: 60 }) };
+    expect(Game.currentExpedition(app)!.steps).toBe(1_000);
+    app = Game.syncDay(app, '2026-11-10');
+    expect(Game.currentExpedition(app)!.status).toBe('active');
+    app = { ...app, dino: addSimulatedSteps(app.dino!, 7_000) };
+    expect(Game.currentExpedition(app)!.done).toBe(true);
   });
 
-  it('trades 3 duplicates for a relax berry without emptying the museum', () => {
+  it('trades 3 duplicates for a rest-day token without emptying the museum', () => {
     let app = adultApp();
     app = { ...app, profile: { ...app.profile, treasures: { 'glow-crystal': 3, 'fire-opal': 2 } } };
     expect(Game.duplicateCount(app.profile)).toBe(3);
@@ -99,48 +161,147 @@ describe('expeditions & museum', () => {
   });
 });
 
-describe('generations', () => {
-  it('reaches full potential only with all quests and treasures', () => {
-    let app = adultApp();
-    expect(Game.potentialReached(app)).toBe(false);
-    app = Game.dev.collectAll(Game.dev.completeQuests(app));
-    expect(Game.potentialReached(app)).toBe(false); // rewards not collected yet
-    for (const q of questsFor('trex')) app = Game.claimQuest(app, q.id);
-    expect(Game.potentialReached(app)).toBe(true);
-    expect(Game.collectionProgress(app.profile, 'trex')).toEqual({ found: treasuresFor('trex').length, total: 9, complete: true });
-  });
-
-  it('rebirth keeps museum, coins and accessories, retires the old dino', () => {
-    let app = Game.dev.addCoins(Game.dev.collectAll(adultApp()), 300);
-    const bought = Game.buyItem(app, 'acc-headband');
-    if (!bought.ok) throw new Error('buy failed');
-    app = Game.toggleEquip(bought.data, 'acc-headband');
-    const next = Game.rebirth(app, 'brachio', 'Longi', DAY);
-    expect(next.dino!.species).toBe('brachio');
-    expect(next.dino!.generation).toBe(2);
-    expect(next.dino!.equipped.head).toBe('acc-headband');
-    expect(next.profile.ancestors).toHaveLength(1);
-    expect(next.profile.ancestors[0].name).toBe('Rexi');
-    expect(next.profile.treasures).toEqual(app.profile.treasures);
-    expect(next.profile.coins).toBe(app.profile.coins);
-  });
-});
-
 describe('morning expedition prompt', () => {
   it('asks once per day, only when an expedition is possible', () => {
     const app = adultApp();
     expect(Game.shouldPromptExpedition(app, morning)).toBe(true);
     expect(Game.shouldPromptExpedition(app, new Date(2026, 10, 9, 15, 0))).toBe(false);
-    expect(Game.shouldPromptExpedition(app, new Date(2026, 10, 9, 15, 0), true)).toBe(true); // dev mode
+    expect(Game.shouldPromptExpedition(app, new Date(2026, 10, 9, 15, 0), true)).toBe(true); // dev profile
     expect(Game.shouldPromptExpedition(Game.skipExpeditionToday(app), morning)).toBe(false);
-    expect(Game.shouldPromptExpedition(Game.startExpedition(app, 'trex-mist', morning), morning)).toBe(false);
+    expect(Game.shouldPromptExpedition(Game.startExpedition(app, 'trex-mist'), morning)).toBe(false);
     // Next day the question comes back.
     expect(Game.shouldPromptExpedition(Game.syncDay(Game.skipExpeditionToday(app), '2026-11-10'), new Date(2026, 10, 10, 8))).toBe(true);
   });
 
   it('dev reset allows a second expedition on the same day', () => {
-    const done = Game.claimExpedition(Game.dev.finishExpedition(Game.startExpedition(adultApp(), 'trex-cave', morning))).data;
-    expect(Game.canStartExpedition(done, morning).ok).toBe(false);
-    expect(Game.canStartExpedition(Game.dev.resetExpeditionDay(done), morning).ok).toBe(true);
+    const done = Game.claimExpedition(Game.dev.finishExpedition(Game.startExpedition(adultApp(), 'trex-cave'))).data;
+    expect(Game.canStartExpedition(done).ok).toBe(false);
+    expect(Game.canStartExpedition(Game.dev.resetExpeditionDay(done)).ok).toBe(true);
+  });
+});
+
+describe('lucky egg & minigame', () => {
+  it('appears at 5,000 steps, once per day', () => {
+    let app = adultApp();
+    expect(Game.luckyEggAvailable(app)).toBe(false);
+    app = { ...app, dino: addSimulatedSteps(app.dino!, LUCKY_EGG.steps) };
+    expect(Game.luckyEggAvailable(app)).toBe(true);
+    const coins = Game.openLuckyEgg({ ...app, profile: { ...app.profile, minigameUnlocked: true } }, () => 0.1);
+    expect(coins.loot).toEqual({ kind: 'coins', coins: LUCKY_EGG.minCoins + 2 });
+    expect(Game.luckyEggAvailable(coins.data)).toBe(false);
+  });
+
+  it('can unlock the minigame and grants capped coins per run', () => {
+    let app: AppData = { ...adultApp(), dino: addSimulatedSteps(adultApp().dino!, LUCKY_EGG.steps) };
+    const result = Game.openLuckyEgg(app, () => 0);
+    expect(result.loot).toEqual({ kind: 'minigame' });
+    app = result.data;
+    expect(Game.canPlayMinigame(app)).toBe(true);
+    expect(Game.canPlayMinigame(withPremium(app, false))).toBe(false);
+    const run = Game.recordMinigameRun(app, 5_000, 30);
+    expect(run.coins).toBe(20);
+    expect(run.data.profile.minigameHighScore).toBe(5_000);
+    expect(Game.recordMinigameRun(run.data, 1_000, 5).coins).toBe(0);
+  });
+});
+
+describe('roster, master dinos & mystery eggs', () => {
+  it('switching freezes the previous dino; today belongs to the new active dino', () => {
+    let app = Game.hatchDino(withPremium(defaultAppData()), 'trex', 'Rexi', DAY);
+    app = Game.hatchDino({ ...app, dino: addSimulatedSteps(app.dino!, 3_000) }, 'brachio', 'Longi', DAY);
+    expect(app.dino!.species).toBe('brachio');
+    expect(daySteps(app.dino!.today)).toBe(3_000);
+    const rexi = app.profile.roster[0];
+    expect(lifetimeSteps(rexi)).toBe(0);
+
+    // Days pass – only the active dino is settled, Rexi stays frozen.
+    app = Game.syncDay(app, '2026-11-14');
+    app = Game.switchDino(app, rexi.id, '2026-11-14');
+    expect(app.dino!.name).toBe('Rexi');
+    expect(app.dino!.health).toBe(rexi.health);
+    expect(app.dino!.missedDays).toBe(0);
+    expect(app.profile.roster.map((d) => d.name)).toEqual(['Longi']);
+  });
+
+  it('free tier: only the first starter species', () => {
+    const app = Game.hatchDino(defaultAppData(), 'triceratops', 'Trixi', DAY);
+    expect(app.profile.freeSpecies).toBe('triceratops');
+    expect(Game.canHatch(app, 'trex').ok).toBe(false);
+    expect(Game.canHatch(withPremium(app), 'trex').ok).toBe(true);
+    expect(Game.canHatch(withPremium(app), 'stego').ok).toBe(false); // secret species: only from mystery eggs
+  });
+
+  it('masters a dino at 100 %: bonus, trophy, mystery egg', () => {
+    let app = Game.dev.collectAll(Game.dev.completeQuests(adultApp()));
+    expect(Game.potentialReached(app)).toBe(false); // rewards not collected yet
+    for (const q of questsFor('trex')) app = Game.claimQuest(app, q.id);
+    expect(Game.potentialReached(app)).toBe(true);
+    expect(Game.collectionProgress(app, 'trex')).toEqual({ found: treasuresFor('trex').length, total: 9, complete: true });
+    const coins = app.profile.coins;
+    app = Game.claimMastery(app);
+    expect(app.dino!.mastered).toBe(true);
+    expect(app.profile.coins).toBe(coins + MASTER_BONUS.coins);
+    expect(app.profile.gems).toBe(MASTER_BONUS.gems);
+    expect(app.profile.mysteryEggs).toBe(1);
+    // A master dino can't be played again, but a new egg can start; it keeps museum & coins.
+    expect(Game.canStartExpedition(app).ok).toBe(false);
+    const next = Game.hatchDino(app, 'para', 'Tuti', DAY, true);
+    expect(next.dino!.species).toBe('para');
+    expect(next.profile.mysteryEggs).toBe(0);
+    expect(next.profile.roster[0].mastered).toBe(true);
+    expect(next.profile.treasures).toEqual(app.profile.treasures);
+    expect(Game.backgroundDinos(next)).toHaveLength(1);
+    // Master dinos' species items become visible.
+    expect(Game.visibleSpecies(next).has('trex')).toBe(true);
+  });
+
+  it('free users master with the playable collection (first 2 biomes)', () => {
+    let app = Game.dev.completeQuests(adultApp(false));
+    for (const q of questsFor('trex')) app = Game.claimQuest(app, q.id);
+    const treasures = Object.fromEntries(treasuresFor('trex').slice(0, 6).map((t) => [t.id, 1]));
+    app = { ...app, profile: { ...app.profile, treasures } };
+    expect(Game.potentialReached(app)).toBe(true);
+  });
+
+  it('a mystery egg appears every 120,000 total steps', () => {
+    let app: AppData = adultApp();
+    app = { ...app, dino: { ...app.dino!, settledSteps: MYSTERY.stepsPerEgg } };
+    app = Game.syncDay(app, DAY);
+    expect(app.profile.mysteryEggs).toBe(1);
+    expect(Game.revealMysterySpecies(app, () => 0)).toBe('stego');
+  });
+
+  it('master dinos can be restyled from the roster (full version)', () => {
+    let app = Game.dev.addCoins(adultApp(), 1_000);
+    const bought = Game.buyItem(app, 'acc-headband');
+    if (!bought.ok) throw new Error('buy failed');
+    app = { ...bought.data, dino: { ...bought.data.dino!, mastered: true } };
+    app = Game.hatchDino(app, 'brachio', 'Longi', DAY);
+    const master = app.profile.roster[0];
+    app = Game.toggleEquip(app, 'acc-headband', master.id);
+    expect(app.profile.roster[0].equipped.head).toBe('acc-headband');
+    expect(Game.toggleEquip(withPremium(app, false), 'acc-headband', master.id)).toEqual(withPremium(app, false));
+  });
+});
+
+describe('save game migration', () => {
+  it('turns a v1 save with ancestors into a roster of master dinos', () => {
+    const v1 = {
+      version: 1,
+      dino: { ...createDino('brachio', 'Longi', DAY), today: { date: DAY, healthSteps: 500, simulatedSteps: 0, fruit: 2, workouts: 1 } },
+      settings: { devMode: true, healthConnected: true },
+      profile: { coins: 42, treasures: {}, owned: [], relaxTokens: 1, expedition: null, ancestors: [{ species: 'trex', name: 'Rexi', generation: 1, equipped: {}, retiredAt: '2026-01-01' }] },
+    };
+    const data = parseAppData(v1);
+    expect(data.version).toBe(2);
+    expect(data.profile.coins).toBe(42);
+    expect(data.dino!.today.stretches).toBe(1);
+    expect(data.profile.roster).toHaveLength(1);
+    expect(data.profile.roster[0].mastered).toBe(true);
+    expect(stageOf(data.profile.roster[0])).toBe('adult');
+  });
+
+  it('rejects files that are not a save game', () => {
+    expect(() => parseAppData({ foo: 1 })).toThrow();
   });
 });

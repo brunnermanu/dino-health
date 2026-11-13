@@ -1,6 +1,7 @@
 import { Capacitor } from '@capacitor/core';
-import { Health, type HealthSample } from '@capgo/capacitor-health';
-import { addDays, fromDayKey, toDayKey } from '../domain/date';
+import { Health, type HealthSample, type Workout, type WorkoutType } from '@capgo/capacitor-health';
+import { fromDayKey, toDayKey } from '../domain/date';
+import type { WorkoutDay } from '../domain/dino';
 import { SLEEP } from '../domain/rules';
 
 /**
@@ -15,6 +16,37 @@ export type HealthAvailability = 'web' | 'not-installed' | 'available';
 export interface HealthPermissions {
   steps: boolean;
   sleep: boolean;
+  workouts: boolean;
+}
+
+/** The app only ever *reads* these data types (Health Connect privacy: minimal access). */
+const READ_TYPES = ['steps', 'sleep', 'workouts'] as const;
+
+const toPermissions = (readAuthorized: string[]): HealthPermissions => ({
+  steps: readAuthorized.includes('steps'),
+  sleep: readAuthorized.includes('sleep'),
+  workouts: readAuthorized.includes('workouts'),
+});
+
+const NO_PERMISSIONS: HealthPermissions = { steps: false, sleep: false, workouts: false };
+
+/** Workout types that count as stretching (separate points) instead of a workout. */
+const STRETCH_TYPES: WorkoutType[] = ['stretching', 'flexibility', 'yoga', 'pilates', 'cooldown', 'mindAndBody', 'preparationAndRecovery'];
+
+/** Duration of a session in minutes: endDate − startDate (falls back to the reported duration). */
+function workoutMinutes(w: Workout): number {
+  const span = (new Date(w.endDate).getTime() - new Date(w.startDate).getTime()) / 60_000;
+  return Number.isFinite(span) && span > 0 ? span : (w.duration ?? 0) / 60;
+}
+
+/**
+ * Start of the *real* calendar day (00:00 of the phone's system date) of
+ * `fromKey`, but never later than today. Health data is always queried
+ * against the real clock – never against a dev-mode shifted day.
+ */
+function realStart(fromKey: string): Date {
+  const todayKey = toDayKey(new Date());
+  return fromDayKey(fromKey < todayKey ? fromKey : todayKey);
 }
 
 const HEALTH_CONNECT_PACKAGE = 'com.google.android.apps.healthdata';
@@ -43,29 +75,32 @@ export const healthService = {
   },
 
   async checkPermissions(): Promise<HealthPermissions> {
-    if (!isAndroid()) return { steps: false, sleep: false };
+    if (!isAndroid()) return NO_PERMISSIONS;
     try {
-      const { readAuthorized } = await Health.checkAuthorization({ read: ['steps', 'sleep'] });
-      return { steps: readAuthorized.includes('steps'), sleep: readAuthorized.includes('sleep') };
+      const { readAuthorized } = await Health.checkAuthorization({ read: [...READ_TYPES] });
+      return toPermissions(readAuthorized);
     } catch {
-      return { steps: false, sleep: false };
+      return NO_PERMISSIONS;
     }
   },
 
   async requestPermissions(): Promise<HealthPermissions> {
-    if (!isAndroid()) return { steps: false, sleep: false };
-    const { readAuthorized } = await Health.requestAuthorization({ read: ['steps', 'sleep'] });
-    return { steps: readAuthorized.includes('steps'), sleep: readAuthorized.includes('sleep') };
+    if (!isAndroid()) return NO_PERMISSIONS;
+    const { readAuthorized } = await Health.requestAuthorization({ read: [...READ_TYPES] });
+    return toPermissions(readAuthorized);
   },
 
-  /** Daily step totals from `fromKey` (inclusive) up to now, keyed by YYYY-MM-DD. */
+  /**
+   * Daily step totals from 00:00 of the real day `fromKey` (inclusive) up to
+   * now, keyed by the real YYYY-MM-DD.
+   */
   async getDailySteps(fromKey: string): Promise<Record<string, number>> {
     if (!isAndroid()) return {};
     const { samples } = await Health.queryAggregated({
       dataType: 'steps',
       bucket: 'day',
       aggregation: 'sum',
-      startDate: fromDayKey(fromKey).toISOString(),
+      startDate: realStart(fromKey).toISOString(),
       endDate: new Date().toISOString(),
     });
     const result: Record<string, number> = {};
@@ -82,7 +117,8 @@ export const healthService = {
    */
   async getNightlySleep(fromKey: string): Promise<Record<string, number>> {
     if (!isAndroid()) return {};
-    const start = fromDayKey(addDays(fromKey, -1));
+    const start = realStart(fromKey);
+    start.setDate(start.getDate() - 1);
     start.setHours(12);
     const { samples } = await Health.readSamples({
       dataType: 'sleep',
@@ -97,6 +133,28 @@ export const healthService = {
       if (end.getHours() >= SLEEP.nightEndsBeforeHour) continue;
       const key = toDayKey(end);
       result[key] = (result[key] ?? 0) + Math.round(asleepMinutes(sample));
+    }
+    return result;
+  },
+
+  /**
+   * Workouts (Garmin, Technogym … via Health Connect "exercise" sessions) per
+   * real day: minutes of workouts and the number of stretching sessions.
+   */
+  async getDailyWorkouts(fromKey: string): Promise<Record<string, WorkoutDay>> {
+    if (!isAndroid()) return {};
+    const { workouts } = await Health.queryWorkouts({
+      startDate: realStart(fromKey).toISOString(),
+      endDate: new Date().toISOString(),
+      limit: 200,
+      ascending: true,
+    });
+    const result: Record<string, WorkoutDay> = {};
+    for (const w of workouts) {
+      const key = toDayKey(new Date(w.startDate));
+      const day = (result[key] ??= { minutes: 0, stretches: 0 });
+      if (STRETCH_TYPES.includes(w.workoutType)) day.stretches += 1;
+      else day.minutes += workoutMinutes(w);
     }
     return result;
   },

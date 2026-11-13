@@ -1,6 +1,22 @@
 import { describe, expect, it } from 'vitest';
 import {
+  activityGoalReached,
   addSimulatedSteps,
+  dayCoins,
+  dayXp,
+  emptyDay,
+  freeze,
+  goalReached,
+  isResting,
+  lifetimeSteps,
+  logStretch,
+  nextMorning,
+  setWorkout,
+  stretchCount,
+  thaw,
+  withToday,
+  workoutMinutes,
+  workoutTier,
   applyHealthSync,
   createDino,
   displayEnergy,
@@ -12,7 +28,7 @@ import {
   stageOf,
   totalXp,
 } from './dino';
-import { DAILY_LIMITS, STAGE_STEPS, STAGE_XP } from './rules';
+import { DAILY_LIMITS, FRUIT_GOAL, SLEEP, STAGE_STEPS, STAGE_XP, WORKOUT, XP } from './rules';
 import type { DinoState } from './types';
 
 const DAY = '2026-11-08';
@@ -49,7 +65,18 @@ describe('daily logic', () => {
     }
     const extra = logFruit(dino);
     expect(extra.rewarded).toBe(false);
-    expect(extra.dino.health).toBe(dino.health);
+    expect(dayXp(extra.dino.today)).toBe(dayXp(dino.today));
+  });
+
+  it('gives the fruit goal bonus at 3 portions and extra points beyond', () => {
+    let dino = createDino('trex', 'Rexi', DAY);
+    const xpAt = (n: number) => {
+      while (dino.today.fruit < n) dino = logFruit(dino).dino;
+      return dayXp(dino.today);
+    };
+    expect(xpAt(2)).toBe(2 * XP.fruit);
+    expect(xpAt(FRUIT_GOAL)).toBe(FRUIT_GOAL * XP.fruit + XP.fruitGoalBonus);
+    expect(xpAt(FRUIT_GOAL + 1)).toBe(FRUIT_GOAL * XP.fruit + XP.fruitGoalBonus + XP.extraFruit);
   });
 
   it('settles a successful day: XP is kept, streak grows, mood happy', () => {
@@ -86,7 +113,68 @@ describe('daily logic', () => {
   });
 });
 
+describe('workouts', () => {
+  it('never double counts synced and manual minutes and gives a sync bonus', () => {
+    let dino = setWorkout(createDino('trex', 'Rexi', DAY), 30);
+    const manualCoins = dayCoins(dino.today);
+    dino = withToday(dino, { syncedWorkoutMinutes: 35 });
+    expect(workoutMinutes(dino.today)).toBe(35);
+    expect(workoutTier(dino.today)).toBe(30);
+    expect(dayCoins(dino.today) - manualCoins).toBe(WORKOUT.syncBonusCoins[30]);
+  });
+
+  it('a 60-minute workout fulfils the activity goal even with few steps', () => {
+    let dino = { ...addSimulatedSteps(createDino('trex', 'Rexi', DAY), 1_000), missedDays: 1 };
+    dino = setWorkout(dino, 60);
+    expect(activityGoalReached(dino.today)).toBe(true);
+    expect(goalReached(dino.today)).toBe(false);
+    const next = rollover(dino, '2026-11-09');
+    expect(next.missedDays).toBe(0);
+    expect(next.streak).toBe(1);
+  });
+
+  it('counts stretching separately', () => {
+    let dino = createDino('trex', 'Rexi', DAY);
+    dino = logStretch(dino).dino;
+    expect(stretchCount(dino.today)).toBe(1);
+    expect(workoutTier(dino.today)).toBe(0);
+    expect(dayXp(dino.today)).toBe(XP.stretch);
+  });
+});
+
+describe('freezing', () => {
+  it('a paused dino keeps its state – no days are settled while frozen', () => {
+    const dino = { ...addSimulatedSteps(createDino('trex', 'Rexi', DAY), 3_000), health: 70, energy: 60 };
+    const frozen = freeze(dino);
+    expect(lifetimeSteps(frozen)).toBe(0);
+    const back = thaw(frozen, emptyDay('2026-11-20'));
+    expect(back.health).toBe(70);
+    expect(back.missedDays).toBe(0);
+    expect(back.history).toHaveLength(0);
+  });
+});
+
+describe('rest days', () => {
+  it('lasts until the next morning 06:00', () => {
+    const evening = new Date(2026, 10, 9, 18, 0);
+    expect(nextMorning(evening)).toEqual(new Date(2026, 10, 10, 6, 0));
+    expect(nextMorning(new Date(2026, 10, 10, 2, 0))).toEqual(new Date(2026, 10, 10, 6, 0));
+    const dino = { ...createDino('trex', 'Rexi', '2026-11-10'), restUntil: new Date(2026, 10, 10, 6, 0).toISOString() };
+    expect(isResting(dino, new Date(2026, 10, 10, 5, 59))).toBe(true);
+    expect(isResting(dino, new Date(2026, 10, 10, 6, 0))).toBe(false);
+  });
+});
+
 describe('sleep and energy', () => {
+  it('starts with 80 % energy when there is no sleep data', () => {
+    const dino = createDino('trex', 'Rexi', DAY);
+    expect(displayEnergy(dino)).toBe(SLEEP.fallbackEnergy);
+    // The rest is filled up by daily goals (here: the fruit goal).
+    let fed = dino;
+    for (let i = 0; i < FRUIT_GOAL; i++) fed = logFruit(fed).dino;
+    expect(displayEnergy(fed)).toBe(100);
+  });
+
   it('wakes up with full energy after a good night', () => {
     const dino = setSimulatedSleep({ ...createDino('trex', 'Rexi', DAY), energy: 20 }, 8 * 60);
     expect(displayEnergy(dino)).toBe(100);

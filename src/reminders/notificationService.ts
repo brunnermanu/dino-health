@@ -76,6 +76,28 @@ export const notificationService = {
     if (isNative()) await cancelOurs();
   },
 
+  /** Immediate notification, e.g. "treasure chest found" while the app is in the background. */
+  async notifyNow(title: string, body: string): Promise<void> {
+    if (!isNative()) return;
+    const { display } = await LocalNotifications.checkPermissions();
+    if (display !== 'granted') return;
+    await ensureChannel();
+    await LocalNotifications.schedule({
+      notifications: [
+        {
+          id: 4100,
+          title,
+          body,
+          channelId: CHANNEL_ID,
+          smallIcon: SMALL_ICON,
+          iconColor: ICON_COLOR,
+          isExactNotification: false,
+          schedule: { at: new Date(Date.now() + 1_000), allowWhileIdle: true },
+        },
+      ],
+    });
+  },
+
   /** Dev mode: show a sample notification in a few seconds. */
   async sendTest(title: string, body: string): Promise<void> {
     if (!isNative()) return;

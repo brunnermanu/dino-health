@@ -23,21 +23,47 @@ export const XP = {
   /** Max step XP per day (20k steps) */
   maxStepXpPerDay: 200,
   goalBonus: 50,
+  /** Per portion up to the fruit goal */
   fruit: 5,
-  workout: 15,
+  /** Bonus for reaching the fruit goal */
+  fruitGoalBonus: 10,
+  /** Every portion beyond the goal */
+  extraFruit: 2,
+  stretch: 5,
   /** One level per 100 XP – shown as "strength". */
   perLevel: 100,
 } as const;
 
+/** Fruit / vegetable goal: 3 portions a day, every further portion gives bonus points. */
+export const FRUIT_GOAL = 3;
+
 /** Rewards are only granted up to these counts per day (logging is still possible). */
 export const DAILY_LIMITS = {
-  fruit: 5,
-  workouts: 2,
+  /** Total rewarded portions (goal + extras) */
+  fruit: 8,
+  stretches: 3,
+} as const;
+
+/**
+ * Workouts (manual or synced from Health Connect). The higher tier counts,
+ * synced and manual minutes are never added up (no double counting).
+ * A 60-minute workout fulfils the daily activity goal on its own.
+ */
+export const WORKOUT = {
+  tiers: [30, 45, 60] as const,
+  /** Minutes that fulfil the daily activity goal (dino stays healthy). */
+  goalMinutes: 60,
+  xp: { 30: 15, 45: 25, 60: 40 },
+  coins: { 30: 2, 45: 4, 60: 6 },
+  health: { 30: 6, 45: 9, 60: 12 },
+  /** Extra coins when the workout was verified via Health Connect. */
+  syncBonusCoins: { 30: 5, 45: 8, 60: 10 },
 } as const;
 
 export const HEALTH = {
   fruit: 4,
-  workout: 8,
+  extraFruit: 1,
+  stretch: 3,
   goalReached: 5,
   /** Health lost per missed day once the dino is neglected for `neglectAfterDays`. */
   neglectPerDay: 15,
@@ -57,6 +83,8 @@ export const ENERGY = {
 export const SLEEP = {
   /** From this amount on the dino wakes up with 100 % energy. */
   goodMinutes: 7 * 60,
+  /** Morning energy when Health Connect has no sleep data (watch not worn …). */
+  fallbackEnergy: 80,
   /** Morning energy for short nights: base + perHour × hours slept. */
   baseEnergy: 20,
   energyPerHour: 8,
@@ -64,11 +92,16 @@ export const SLEEP = {
   nightEndsBeforeHour: 14,
 } as const;
 
-/** The dino sleeps between these local hours. */
+/** All dinos sleep between 21:30 and 06:00 (local time). */
 export const NIGHT = {
-  startHour: 22,
-  endHour: 7,
+  startHour: 21,
+  startMinute: 30,
+  endHour: 6,
+  endMinute: 0,
 } as const;
+
+/** A new "morning" starts at this hour: rest days end, morning energy applies. */
+export const MORNING_HOUR = 6;
 
 export const MOOD_THRESHOLDS = {
   sickBelowHealth: 30,
@@ -107,7 +140,9 @@ export const COINS = {
   maxStepCoinsPerDay: 40,
   goalBonus: 10,
   fruit: 1,
-  workout: 2,
+  fruitGoalBonus: 3,
+  extraFruit: 1,
+  stretch: 1,
 } as const;
 
 export const EXPEDITION = {
@@ -118,4 +153,37 @@ export const EXPEDITION = {
 export const RELAX = {
   /** Energy bonus for a relaxing day below the goal. */
   energyBonus: 5,
+  /** At most this many rest-day tokens can be earned per week (Mon–Sun) … */
+  maxEarnedPerWeek: 2,
+  /** … and at most this many rest days can be taken per week. */
+  maxUsedPerWeek: 2,
+  /** Step milestone on an active day that earns a rest-day token. */
+  milestoneSteps: 12_000,
+} as const;
+
+/** The 5,000-steps lucky egg. */
+export const LUCKY_EGG = {
+  steps: 5_000,
+  minCoins: 30,
+  maxCoins: 50,
+  /** Chance that the egg unlocks the minigame (as long as it's still locked). */
+  minigameChance: 0.35,
+} as const;
+
+export const MINIGAME = {
+  /** Coins per run = collected coins + score / pointsPerCoin, capped per day. */
+  pointsPerCoin: 200,
+  maxCoinsPerDay: 20,
+} as const;
+
+/** Mystery eggs with the secret species. */
+export const MYSTERY = {
+  /** Every this many total steps (all dinos together) a mystery egg appears. */
+  stepsPerEgg: 120_000,
+} as const;
+
+/** Big reward for a 100 % completed (master) dino. */
+export const MASTER_BONUS = {
+  coins: 500,
+  gems: 15,
 } as const;

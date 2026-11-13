@@ -96,6 +96,71 @@ function FlowerCrown({ cx, baseY, w, tilt = -8 }: HeadAnchor, color: string) {
   );
 }
 
+function Beanie({ cx, baseY, w, tilt = -8 }: HeadAnchor, color: string) {
+  const r = w * 0.52;
+  return (
+    <g transform={`rotate(${tilt} ${cx} ${baseY})`}>
+      <path d={`M ${cx - r} ${baseY + w * 0.04} A ${r} ${r * 0.95} 0 0 1 ${cx + r} ${baseY + w * 0.04} Z`} fill={color} />
+      <g fill="none" stroke={shade(color, -40)} strokeWidth={w * 0.04} strokeLinecap="round">
+        <path d={`M ${cx - r * 0.45} ${baseY - r * 0.1} q ${r * 0.1} ${-r * 0.45} ${r * 0.05} ${-r * 0.75}`} />
+        <path d={`M ${cx + r * 0.4} ${baseY - r * 0.1} q ${-r * 0.05} ${-r * 0.45} ${-r * 0.12} ${-r * 0.72}`} />
+      </g>
+      <rect x={cx - r * 1.08} y={baseY - w * 0.06} width={r * 2.16} height={w * 0.22} rx={w * 0.1} fill={shade(color, 35)} />
+      <circle cx={cx} cy={baseY - r * 0.98} r={w * 0.15} fill="#fff" />
+    </g>
+  );
+}
+
+function Crown({ cx, baseY, w, tilt = -8 }: HeadAnchor, color: string) {
+  const half = w * 0.42;
+  const h = w * 0.42;
+  const pts = [
+    [cx - half, baseY],
+    [cx - half, baseY - h * 0.75],
+    [cx - half * 0.5, baseY - h * 0.35],
+    [cx, baseY - h],
+    [cx + half * 0.5, baseY - h * 0.35],
+    [cx + half, baseY - h * 0.75],
+    [cx + half, baseY],
+  ].map(([x, y]) => `${x},${y}`);
+  return (
+    <g transform={`rotate(${tilt} ${cx} ${baseY})`}>
+      <polygon points={pts.join(' ')} fill={color} />
+      <rect x={cx - half} y={baseY - w * 0.12} width={half * 2} height={w * 0.12} fill={shade(color, -35)} />
+      <g stroke="none">
+        <circle cx={cx} cy={baseY - h * 0.55} r={w * 0.06} fill="#ef5b6e" />
+        <circle cx={cx - half * 0.62} cy={baseY - w * 0.06} r={w * 0.04} fill="#4fb3a9" />
+        <circle cx={cx + half * 0.62} cy={baseY - w * 0.06} r={w * 0.04} fill="#4fb3a9" />
+      </g>
+    </g>
+  );
+}
+
+function Goggles({ cx, cy, r }: EyeAnchor, color: string) {
+  return (
+    <g>
+      <path d={`M ${cx - r * 1.3} ${cy} L ${cx - r * 3.4} ${cy - r * 0.6}`} fill="none" stroke={shade(color, -60)} strokeWidth={r * 0.55} strokeLinecap="round" />
+      <ellipse cx={cx} cy={cy} rx={r * 1.45} ry={r * 1.3} fill={color} />
+      <ellipse cx={cx} cy={cy} rx={r * 1.0} ry={r * 0.88} fill="#bfefff" opacity={0.85} />
+      <path d={`M ${cx - r * 0.5} ${cy - r * 0.35} q ${r * 0.3} ${-r * 0.3} ${r * 0.6} ${-r * 0.25}`} fill="none" stroke="#fff" strokeWidth={r * 0.22} strokeLinecap="round" />
+    </g>
+  );
+}
+
+function Cape({ x, y, size, tilt = 0 }: BackAnchor, color: string) {
+  const s = size;
+  return (
+    <g transform={`rotate(${tilt} ${x} ${y})`} className="cape-flutter" style={{ transformOrigin: `${x + s * 0.4}px ${y - s * 0.3}px` }}>
+      <path
+        d={`M ${x + s * 0.5} ${y - s * 0.45} Q ${x - s * 0.2} ${y - s * 0.5} ${x - s * 1.05} ${y + s * 0.15} Q ${x - s * 0.8} ${y + s * 0.5} ${x - s * 0.55} ${y + s * 0.35} Q ${x - s * 0.3} ${y + s * 0.6} ${x - s * 0.05} ${y + s * 0.3} Q ${x + s * 0.3} ${y + s * 0.1} ${x + s * 0.5} ${y - s * 0.45} Z`}
+        fill={color}
+      />
+      <path d={`M ${x + s * 0.3} ${y - s * 0.38} Q ${x - s * 0.3} ${y - s * 0.3} ${x - s * 0.8} ${y + s * 0.12}`} fill="none" stroke={shade(color, 40)} strokeWidth={s * 0.06} strokeLinecap="round" />
+      <circle cx={x + s * 0.48} cy={y - s * 0.43} r={s * 0.09} fill="#ffd34d" />
+    </g>
+  );
+}
+
 function Sunglasses({ cx, cy, r }: EyeAnchor, color: string) {
   return (
     <g>
@@ -124,15 +189,21 @@ export function HeadAccessory({ item, anchor }: { item?: AccessoryItem; anchor: 
   if (item.kind === 'headband') return Headband(anchor, item.color);
   if (item.kind === 'wizardHat') return WizardHat(anchor, item.color);
   if (item.kind === 'flowerCrown') return FlowerCrown(anchor, item.color);
+  if (item.kind === 'beanie') return Beanie(anchor, item.color);
+  if (item.kind === 'crown') return Crown(anchor, item.color);
   return null;
 }
 
 export function FaceAccessory({ item, anchor }: { item?: AccessoryItem; anchor: EyeAnchor }) {
-  return item?.kind === 'sunglasses' ? Sunglasses(anchor, item.color) : null;
+  if (item?.kind === 'sunglasses') return Sunglasses(anchor, item.color);
+  if (item?.kind === 'goggles') return Goggles(anchor, item.color);
+  return null;
 }
 
 export function BackAccessory({ item, anchor }: { item?: AccessoryItem; anchor: BackAnchor }) {
-  return item?.kind === 'backpack' ? Backpack(anchor, item.color) : null;
+  if (item?.kind === 'backpack') return Backpack(anchor, item.color);
+  if (item?.kind === 'cape') return Cape(anchor, item.color);
+  return null;
 }
 
 /** Stand-alone preview for the shop. */
@@ -140,9 +211,9 @@ export function AccessoryPreview({ item }: { item: AccessoryItem }) {
   return (
     <svg viewBox="0 0 60 60" className="accessory-preview" aria-hidden>
       <g stroke={INK} strokeWidth={2} strokeLinejoin="round">
-        {item.slot === 'head' && <HeadAccessory item={item} anchor={{ cx: 30, baseY: item.kind === 'wizardHat' ? 50 : 34, w: 36, tilt: 0 }} />}
+        {item.slot === 'head' && <HeadAccessory item={item} anchor={{ cx: 30, baseY: item.kind === 'wizardHat' ? 50 : item.kind === 'beanie' || item.kind === 'crown' ? 44 : 34, w: 36, tilt: 0 }} />}
         {item.slot === 'face' && <FaceAccessory item={item} anchor={{ cx: 34, cy: 30, r: 8 }} />}
-        {item.slot === 'back' && <BackAccessory item={item} anchor={{ x: 28, y: 32, size: 30 }} />}
+        {item.slot === 'back' && <BackAccessory item={item} anchor={item.kind === 'cape' ? { x: 36, y: 30, size: 26 } : { x: 28, y: 32, size: 30 }} />}
       </g>
     </svg>
   );

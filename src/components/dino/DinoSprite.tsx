@@ -2,10 +2,13 @@ import type { ComponentType, CSSProperties } from 'react';
 import { isSlow, type Activity } from '../../behavior/planner';
 import { isAccessory, isSkin, shopItemById } from '../../domain/catalog/shop';
 import type { Equipped, Mood, Species, Stage } from '../../domain/types';
+import { Ankylo } from './Ankylo';
 import { Brachio } from './Brachio';
 import { BuffEffect, MoodEffects, type Buff, type EffectKind } from './Effects';
 import { Egg, ShellBack, ShellFront } from './Egg';
+import { Para } from './Para';
 import { INK, PALETTES, SPECIES_OFFSET_X, SPRITE_TOP, STAGE_SCALE } from './palette';
+import { Stego } from './Stego';
 import { Triceratops } from './Triceratops';
 import { TRex } from './TRex';
 import type { Expression, GrownStage, Pose, SpeciesArtProps } from './types';
@@ -16,6 +19,9 @@ const ART: Record<Species, ComponentType<SpeciesArtProps>> = {
   trex: TRex,
   triceratops: Triceratops,
   brachio: Brachio,
+  stego: Stego,
+  para: Para,
+  ankylo: Ankylo,
 };
 
 const GROUND_Y = 186;
@@ -135,6 +141,25 @@ function HammockFront() {
   );
 }
 
+/** A cool drink with straw and umbrella – the dino sips it in the hammock. */
+function CoolDrink() {
+  return (
+    <g className="cool-drink" stroke={INK} strokeWidth={2} strokeLinejoin="round">
+      <path d="M 150 132 L 170 132 L 166 156 L 154 156 Z" fill="#bff3ff" />
+      <path d="M 151.5 138 L 168.5 138 L 166 156 L 154 156 Z" fill="#ff9f5a" stroke="none" />
+      <path d="M 150 132 L 170 132 L 166 156 L 154 156 Z" fill="none" />
+      <path d="M 162 132 L 160 112 L 150 106" fill="none" stroke="#ef5b6e" strokeWidth={2.5} strokeLinecap="round" />
+      <path d="M 166 132 L 172 116" fill="none" strokeWidth={1.5} />
+      <path d="M 164 118 Q 172 106 182 116 Z" fill="#ffd34d" />
+      <circle cx={155} cy={130} r={4} fill="#7bd36b" />
+      <g className="cool-drink__bubbles" fill="#fff" strokeWidth={1}>
+        <circle cx={158} cy={146} r={1.6} />
+        <circle cx={162} cy={150} r={1.2} />
+      </g>
+    </g>
+  );
+}
+
 export function DinoSprite({
   species,
   stage,
@@ -198,6 +223,7 @@ export function DinoSprite({
           </g>
         )}
         {hammock && <HammockFront />}
+        {hammock && <CoolDrink />}
       </g>
 
       {showEffects && <MoodEffects kind={effectFor(activity, mood)} top={SPRITE_TOP[stage]} facing={flip ? -1 : 1} />}
