@@ -1,0 +1,207 @@
+import type { ComponentType, CSSProperties } from 'react';
+import { isSlow, type Activity } from '../../behavior/planner';
+import { isAccessory, isSkin, shopItemById } from '../../domain/catalog/shop';
+import type { Equipped, Mood, Species, Stage } from '../../domain/types';
+import { Brachio } from './Brachio';
+import { BuffEffect, MoodEffects, type Buff, type EffectKind } from './Effects';
+import { Egg, ShellBack, ShellFront } from './Egg';
+import { INK, PALETTES, SPECIES_OFFSET_X, SPRITE_TOP, STAGE_SCALE } from './palette';
+import { Triceratops } from './Triceratops';
+import { TRex } from './TRex';
+import type { Expression, GrownStage, Pose, SpeciesArtProps } from './types';
+import './dino.css';
+
+/** Register new species artwork here. */
+const ART: Record<Species, ComponentType<SpeciesArtProps>> = {
+  trex: TRex,
+  triceratops: Triceratops,
+  brachio: Brachio,
+};
+
+const GROUND_Y = 186;
+/** The hatchling sits inside its shell, a bit above the ground. */
+const HATCHLING_GROUND_Y = 166;
+const OUTLINE = 3;
+
+const POSE_OF: Record<Activity, Pose> = {
+  idle: 'stand',
+  walk: 'walk',
+  sit: 'sit',
+  sniff: 'sniff',
+  lie: 'lie',
+  sleep: 'lie',
+  rub: 'sit',
+  celebrate: 'stand',
+  cheer: 'stand',
+  tremble: 'stand',
+  wobble: 'stand',
+  relax: 'lie',
+};
+
+const MOOD_EXPRESSION: Record<Mood, Expression> = {
+  happy: 'happy',
+  normal: 'normal',
+  sleepy: 'sleepy',
+  tired: 'tired',
+  sick: 'sick',
+  relaxed: 'relax',
+};
+
+function expressionFor(activity: Activity, mood: Mood): Expression {
+  if (activity === 'sleep') return 'sleep';
+  if (activity === 'rub') return 'rub';
+  if (activity === 'relax') return 'relax';
+  if (activity === 'celebrate' || activity === 'cheer') return 'joy';
+  return MOOD_EXPRESSION[mood];
+}
+
+function effectFor(activity: Activity, mood: Mood): EffectKind | null {
+  if (activity === 'sleep') return 'zzz';
+  if (activity === 'celebrate' || activity === 'cheer') return 'sparkles';
+  if (activity === 'rub') return 'yawn';
+  if (activity === 'relax' || mood === 'relaxed') return 'relax';
+  if (mood === 'sick') return 'sick';
+  if (mood === 'tired' && activity === 'lie') return 'zzz';
+  return null;
+}
+
+/** Leg cycle duration – small dinos trip along, unwell dinos drag themselves. */
+const gaitSeconds = (stage: Stage, mood: Mood) => {
+  if (isSlow(mood)) return 1.2;
+  return stage === 'adult' ? 0.7 : stage === 'teen' ? 0.6 : 0.48;
+};
+
+export interface DinoSpriteProps {
+  species: Species;
+  stage: Stage;
+  mood: Mood;
+  activity?: Activity;
+  facing?: 1 | -1;
+  /** 0..1 progress inside the current egg stage */
+  hatchProgress?: number;
+  /** Plays a reward animation; change `buffKey` to replay it. */
+  buff?: Buff | null;
+  buffKey?: number;
+  showEffects?: boolean;
+  /** Skin + accessories */
+  equipped?: Equipped;
+  className?: string;
+  title?: string;
+}
+
+/** Resolves shop item ids to the skin palette and accessory items. */
+function resolveLook(species: Species, equipped: Equipped | undefined) {
+  const skin = equipped?.skin ? shopItemById(equipped.skin) : undefined;
+  const accessory = (id?: string) => {
+    const item = id ? shopItemById(id) : undefined;
+    return isAccessory(item) ? item : undefined;
+  };
+  return {
+    palette: isSkin(skin) && skin.species === species ? skin.palette : PALETTES[species],
+    accessories: { head: accessory(equipped?.head), face: accessory(equipped?.face), back: accessory(equipped?.back) },
+  };
+}
+
+/** Lowest point of the hammock net (viewBox y) – the dino lies in it. */
+const HAMMOCK_Y = 168;
+
+/** Two palm posts with a hammock in between. Back part is drawn behind the dino. */
+function HammockBack() {
+  return (
+    <g stroke={INK} strokeWidth={2.5} strokeLinejoin="round">
+      {[24, 176].map((x) => (
+        <g key={x}>
+          <path d={`M ${x - 4} 188 Q ${x - 2} 140 ${x + (x < 100 ? 4 : -4)} 96 L ${x + (x < 100 ? 10 : 2)} 96 Q ${x + 4} 140 ${x + 6} 188 Z`} fill="#b07a4a" />
+          <g fill="#5cb85c">
+            <path d={`M ${x + 3} 96 q -22 -10 -34 4 q 16 -2 34 -4 Z`} />
+            <path d={`M ${x + 3} 96 q 22 -10 34 4 q -16 -2 -34 -4 Z`} />
+            <path d={`M ${x + 3} 96 q -6 -22 -24 -24 q 12 10 24 24 Z`} />
+            <path d={`M ${x + 3} 96 q 8 -22 26 -22 q -14 8 -26 22 Z`} />
+          </g>
+        </g>
+      ))}
+      <path d={`M 32 118 Q 100 ${HAMMOCK_Y + 26} 168 118 Q 100 ${HAMMOCK_Y + 4} 32 118 Z`} fill="#f4d9a6" />
+    </g>
+  );
+}
+
+function HammockFront() {
+  return (
+    <g fill="none" stroke={INK} strokeWidth={2.5} strokeLinecap="round">
+      <path d={`M 32 118 Q 100 ${HAMMOCK_Y + 26} 168 118`} stroke="#e07a5f" strokeWidth={5} />
+      <path d={`M 32 118 Q 100 ${HAMMOCK_Y + 26} 168 118`} />
+      <path d="M 32 118 L 26 112 M 168 118 L 174 112" />
+    </g>
+  );
+}
+
+export function DinoSprite({
+  species,
+  stage,
+  mood,
+  activity = 'idle',
+  facing = 1,
+  hatchProgress = 0,
+  buff = null,
+  buffKey = 0,
+  showEffects = true,
+  equipped,
+  className = '',
+  title,
+}: DinoSpriteProps) {
+  const { palette, accessories } = resolveLook(species, equipped);
+  const egg = stage === 'egg' || stage === 'cracked';
+  const hatchling = stage === 'hatchling';
+  const hammock = activity === 'relax' && !egg && !hatchling;
+  const scale = egg ? 0.82 : STAGE_SCALE[stage as GrownStage];
+  const groundY = hatchling ? HATCHLING_GROUND_Y : hammock ? HAMMOCK_Y : GROUND_Y;
+  const offsetX = egg ? 0 : SPECIES_OFFSET_X[species] * scale;
+  const Art = ART[species];
+  // The hatchling is stuck in its shell and can only sit.
+  const pose: Pose = hatchling ? 'sit' : POSE_OF[activity];
+  const flip = facing === -1 && !egg && !hatchling;
+  const style = { '--gait': `${gaitSeconds(stage, mood)}s` } as CSSProperties;
+
+  return (
+    <svg
+      viewBox="0 0 200 200"
+      className={`dino-svg mood-${mood} stage-${stage} act-${activity} pose-${pose} ${className}`}
+      style={style}
+      role="img"
+      aria-label={title}
+    >
+      {title && <title>{title}</title>}
+      <ellipse className="dino-shadow" cx={100} cy={GROUND_Y + 2} rx={egg ? 40 : hatchling ? 50 : 60 * scale + 20} ry={7} />
+
+      <g className={hammock ? 'hammock-swing' : undefined} transform={flip ? 'translate(200 0) scale(-1 1)' : undefined}>
+        {hammock && <HammockBack />}
+        {hatchling && <ShellBack />}
+        <g transform={`translate(${100 + offsetX} ${groundY}) scale(${scale})`}>
+          <g className={egg ? `egg ${stage === 'cracked' ? 'egg--cracked' : ''}` : 'dino-jump'} stroke={INK} strokeWidth={OUTLINE / scale} strokeLinejoin="round">
+            {egg ? (
+              <Egg palette={palette} cracked={stage === 'cracked'} progress={hatchProgress} />
+            ) : (
+              <Art
+                stage={stage as GrownStage}
+                pose={pose}
+                expression={expressionFor(activity, mood)}
+                palette={palette}
+                hat={hatchling}
+                accessories={accessories}
+              />
+            )}
+          </g>
+        </g>
+        {hatchling && (
+          <g stroke={INK} strokeWidth={OUTLINE}>
+            <ShellFront palette={palette} />
+          </g>
+        )}
+        {hammock && <HammockFront />}
+      </g>
+
+      {showEffects && <MoodEffects kind={effectFor(activity, mood)} top={SPRITE_TOP[stage]} facing={flip ? -1 : 1} />}
+      {buff && <BuffEffect key={buffKey} buff={buff} accent={palette.accent} />}
+    </svg>
+  );
+}

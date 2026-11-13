@@ -1,0 +1,329 @@
+/*
+ * Dino animation system
+ * ---------------------
+ * - Poses (stand/walk/sit/lie/sniff) set `transform` inline on `.dino-part`
+ *   groups; the transition below makes posture changes smooth.
+ * - Looping animations (walk cycle, breathing, wagging, jumping) use the
+ *   individual `translate` / `rotate` / `scale` properties, so they combine
+ *   with the pose transforms instead of overriding them.
+ * - Pivot points are set inline via `transform-origin` in local SVG units.
+ */
+
+.dino-svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.dino-shadow {
+  fill: rgba(43, 40, 54, 0.14);
+}
+
+.dino-part {
+  transition: transform 0.7s cubic-bezier(0.45, 0, 0.25, 1);
+}
+
+.dino-jump,
+.egg {
+  transform-origin: 0px 0px;
+}
+
+/* ---------- Mood colour treatment ---------- */
+.mood-tired .dino-jump,
+.mood-tired .egg {
+  filter: saturate(0.7) brightness(0.96);
+}
+.mood-sick .dino-jump,
+.mood-sick .egg {
+  filter: saturate(0.45) sepia(0.25) hue-rotate(35deg);
+}
+
+/* ---------- Breathing while resting ---------- */
+.act-idle .body-anim,
+.act-sit .body-anim,
+.act-sniff .body-anim,
+.act-rub .body-anim,
+.act-cheer .body-anim {
+  animation: dino-breathe 3.2s ease-in-out infinite;
+}
+.act-lie .body-anim,
+.act-sleep .body-anim {
+  animation: dino-breathe-deep 4.5s ease-in-out infinite;
+}
+
+/* ---------- Walk cycle ---------- */
+.act-walk .leg-a,
+.act-walk .leg-b {
+  animation: leg-swing var(--gait, 0.6s) ease-in-out infinite;
+}
+.act-walk .leg-b {
+  animation-delay: calc(var(--gait, 0.6s) * -0.5);
+}
+.act-walk .body-anim {
+  animation: walk-bob calc(var(--gait, 0.6s) / 2) ease-in-out infinite;
+}
+/* Young dinos waddle a bit */
+.stage-toddler.act-walk .body-anim {
+  animation-name: walk-waddle;
+}
+/* Adults walk with a proud head bob */
+.stage-adult.act-walk .head {
+  animation: head-proud var(--gait, 0.7s) ease-in-out infinite;
+}
+/* Unwell dinos drag their feet */
+.mood-tired.act-walk .leg-a,
+.mood-tired.act-walk .leg-b,
+.mood-sick.act-walk .leg-a,
+.mood-sick.act-walk .leg-b,
+.mood-sleepy.act-walk .leg-a,
+.mood-sleepy.act-walk .leg-b {
+  animation-name: leg-swing-small;
+}
+
+/* ---------- Tail ---------- */
+.tail {
+  animation: dino-wag 2.4s ease-in-out infinite;
+}
+.mood-happy .tail {
+  animation-duration: 1.1s;
+}
+.mood-tired .tail,
+.mood-sick .tail,
+.act-lie .tail,
+.act-sleep .tail {
+  animation: none;
+}
+
+/* ---------- Head ---------- */
+.act-idle .head {
+  animation: head-look 5s ease-in-out infinite;
+}
+.act-sniff .head {
+  animation: head-sniff 0.45s ease-in-out infinite;
+}
+.act-cheer .head {
+  animation: head-nod 0.5s ease-in-out 3;
+}
+.act-rub .rub-paw {
+  animation: paw-rub 0.45s ease-in-out infinite;
+}
+.stage-hatchling.act-sniff .head {
+  animation: head-peek 3s ease-in-out infinite;
+}
+
+/* ---------- Jump for joy ---------- */
+.act-celebrate .dino-jump {
+  animation: dino-jump 0.62s cubic-bezier(0.3, 0.7, 0.4, 1) 3;
+}
+.stage-hatchling.act-celebrate .dino-jump {
+  animation-name: dino-hop;
+}
+.act-celebrate .leg-a,
+.act-celebrate .leg-b {
+  animation: none;
+}
+
+/* ---------- Relax day: swinging hammock ---------- */
+.hammock-swing {
+  transform-origin: 100px 100px;
+  animation: hammock-swing 4s ease-in-out infinite;
+}
+.act-relax .body-anim {
+  animation: dino-breathe-deep 4.5s ease-in-out infinite;
+}
+.act-relax .tail {
+  animation-duration: 3.5s;
+}
+
+@keyframes hammock-swing {
+  0%, 100% { rotate: -2.5deg; }
+  50% { rotate: 2.5deg; }
+}
+
+/* ---------- Eggs ---------- */
+.act-tremble .egg {
+  animation: egg-tremble 0.12s linear 6;
+}
+.act-tremble .egg--cracked {
+  animation-name: egg-tremble-strong;
+}
+.act-wobble .egg {
+  animation: egg-wobble 1.6s ease-in-out;
+}
+.act-wobble .egg--cracked {
+  animation-name: egg-wobble-strong;
+}
+
+/* ---------- Eyes ---------- */
+.dino-eye {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: dino-blink 4.2s infinite;
+}
+
+/* ---------- Effects ---------- */
+.fx-sparkles polygon,
+.fx-zzz text,
+.fx-yawn,
+.fx-sick,
+.fx-aura,
+.fx-rise {
+  transform-box: fill-box;
+}
+.fx-sparkles polygon {
+  transform-origin: center;
+  animation: fx-twinkle 1.6s ease-in-out infinite;
+}
+.fx-sparkles polygon:nth-child(2) { animation-delay: 0.4s; }
+.fx-sparkles polygon:nth-child(3) { animation-delay: 0.8s; }
+.fx-sparkles polygon:nth-child(4) { animation-delay: 1.2s; }
+
+.fx-zzz text {
+  opacity: 0;
+  animation: fx-zzz 3.6s ease-out infinite;
+}
+.fx-zzz text:nth-child(2) { animation-delay: 1.2s; }
+.fx-zzz text:nth-child(3) { animation-delay: 2.4s; }
+
+.fx-yawn,
+.fx-sick {
+  animation: fx-float 2.4s ease-in-out infinite;
+}
+
+.fx-aura {
+  transform-origin: center;
+  animation: fx-aura 1.6s ease-out forwards;
+}
+.fx-rise {
+  opacity: 0;
+  animation: fx-rise 1.6s ease-out forwards;
+}
+
+/* ---------- Keyframes ---------- */
+@keyframes dino-breathe {
+  50% { scale: 1 1.025; }
+}
+@keyframes dino-breathe-deep {
+  50% { scale: 1.02 1.05; }
+}
+@keyframes leg-swing {
+  0%, 100% { rotate: -18deg; }
+  50% { rotate: 18deg; }
+}
+@keyframes leg-swing-small {
+  0%, 100% { rotate: -7deg; }
+  50% { rotate: 7deg; }
+}
+@keyframes walk-bob {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -3px; }
+}
+@keyframes walk-waddle {
+  0%, 100% { translate: 0 0; rotate: -2deg; }
+  50% { translate: 0 -4px; rotate: 2deg; }
+}
+@keyframes head-proud {
+  0%, 100% { rotate: 0deg; }
+  50% { rotate: -4deg; }
+}
+@keyframes dino-wag {
+  50% { rotate: -9deg; }
+}
+@keyframes head-look {
+  0%, 30%, 100% { rotate: 0deg; }
+  40%, 60% { rotate: -7deg; }
+  70%, 85% { rotate: 4deg; }
+}
+@keyframes head-sniff {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 2px 1.5px; }
+}
+@keyframes head-peek {
+  0%, 100% { rotate: 0deg; }
+  30% { rotate: -10deg; }
+  60% { rotate: 8deg; }
+}
+@keyframes head-nod {
+  50% { rotate: 10deg; }
+}
+@keyframes paw-rub {
+  0%, 100% { translate: -2px 2px; }
+  50% { translate: 2px -3px; }
+}
+@keyframes dino-jump {
+  0%, 100% { translate: 0 0; scale: 1.05 0.92; }
+  20% { translate: 0 -4px; scale: 0.95 1.07; }
+  45% { translate: 0 -40px; scale: 1 1; }
+  75% { translate: 0 0; scale: 1 1; }
+  85% { scale: 1.06 0.92; }
+}
+@keyframes dino-hop {
+  0%, 100% { translate: 0 0; }
+  45% { translate: 0 -22px; }
+  75% { translate: 0 0; }
+}
+@keyframes egg-tremble {
+  0%, 100% { rotate: 0deg; }
+  25% { rotate: -1.2deg; }
+  75% { rotate: 1.2deg; }
+}
+@keyframes egg-tremble-strong {
+  0%, 100% { rotate: 0deg; }
+  25% { rotate: -2.5deg; }
+  75% { rotate: 2.5deg; }
+}
+@keyframes egg-wobble {
+  0%, 100% { rotate: 0deg; }
+  15% { rotate: -7deg; }
+  30% { rotate: 6deg; }
+  45% { rotate: -5deg; }
+  60% { rotate: 3deg; }
+  75% { rotate: -1deg; }
+}
+@keyframes egg-wobble-strong {
+  0%, 100% { rotate: 0deg; translate: 0 0; }
+  12% { rotate: -12deg; }
+  24% { rotate: 11deg; translate: 0 -8px; }
+  36% { rotate: -9deg; translate: 0 0; }
+  48% { rotate: 7deg; translate: 0 -5px; }
+  60% { rotate: -4deg; translate: 0 0; }
+  75% { rotate: 2deg; }
+}
+@keyframes dino-blink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  95% { transform: scaleY(0.1); }
+}
+@keyframes fx-twinkle {
+  0%, 100% { transform: scale(0.6) rotate(0deg); opacity: 0.4; }
+  50% { transform: scale(1.1) rotate(20deg); opacity: 1; }
+}
+@keyframes fx-zzz {
+  0% { transform: translate(0, 6px) scale(0.6); opacity: 0; }
+  20% { opacity: 1; }
+  100% { transform: translate(8px, -22px) scale(1.15); opacity: 0; }
+}
+@keyframes fx-float {
+  0% { transform: translateY(4px); opacity: 0; }
+  30% { opacity: 1; }
+  100% { transform: translateY(-14px); opacity: 0; }
+}
+@keyframes fx-aura {
+  0% { transform: scale(0.4); opacity: 0.7; }
+  100% { transform: scale(1.3); opacity: 0; }
+}
+@keyframes fx-rise {
+  0% { transform: translateY(10px) scale(0.6); opacity: 0; }
+  20% { opacity: 1; }
+  100% { transform: translateY(-80px) scale(1.1); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dino-svg *,
+  .dino-svg {
+    animation: none !important;
+    transition: none !important;
+  }
+  .fx-zzz text {
+    opacity: 1;
+  }
+}

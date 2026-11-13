@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Health Dino</string>
+    <string name="title_activity_main">Health Dino</string>
+    <string name="package_name">ch.healthdino.app</string>
+    <string name="custom_url_scheme">ch.healthdino.app</string>
+</resources>
