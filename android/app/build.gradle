@@ -4,6 +4,14 @@ apply plugin: 'com.android.application'
 // Bump BOTH for every Play Store upload (versionCode must always increase).
 def appPackage = new groovy.json.JsonSlurper().parse(file('../../package.json'))
 
+// Upload key for Google Play: android/keystore.properties (NOT in git, template: keystore.properties.example).
+// Without it the release bundle stays unsigned – fine for local tests, rejected by the Play Console.
+def keystorePropertiesFile = rootProject.file('keystore.properties')
+def keystoreProperties = new Properties()
+if (keystorePropertiesFile.exists()) {
+    keystorePropertiesFile.withInputStream { keystoreProperties.load(it) }
+}
+
 android {
     namespace = "ch.healthdino.app"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -20,6 +28,16 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        if (keystorePropertiesFile.exists()) {
+            release {
+                storeFile file(keystoreProperties['storeFile'])
+                storePassword keystoreProperties['storePassword']
+                keyAlias keystoreProperties['keyAlias']
+                keyPassword keystoreProperties['keyPassword']
+            }
+        }
+    }
     buildTypes {
         // Dev build: separate app (own package id, own data, own launcher entry) next to the release app.
         debug {
@@ -29,6 +47,11 @@ android {
             resValue "string", "title_activity_main", "Health Dino DEV"
         }
         release {
+            if (keystorePropertiesFile.exists()) {
+                signingConfig signingConfigs.release
+            } else {
+                logger.warn('android/keystore.properties missing – the release bundle will be UNSIGNED (Play Console rejects it).')
+            }
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
             resValue "string", "app_name", "Health Dino"

@@ -14,7 +14,7 @@ React + TypeScript + Vite, als Android-App verpackt mit Capacitor 8.
 | `npm run build:dev` | Build mit `import.meta.env.DEV = true` (Dev-Tools enthalten) |
 | `npm run sync` / `sync:dev` | Build bzw. Dev-Build + `cap sync android` |
 | `npm run android` | Dev-Build auf Gerät: Debug-Variante `ch.healthdino.app.dev` („Health Dino DEV“) |
-| `npm run android:release` | Release-Bundle (`ch.healthdino.app`) |
+| `npm run android:release` | Release-Bundle (`ch.healthdino.app`), signiert mit dem Upload-Key aus `android/keystore.properties` (Vorlage: `keystore.properties.example`, nicht im Git) |
 
 Gradle braucht ein **JDK 21** (Toolchain der Capacitor-Plugins), z. B. das JBR von Android Studio als `JAVA_HOME`.
 
