@@ -117,3 +117,27 @@
   box-shadow: 0 1px 0 #2b2836;
 }
 
+
+.runner-overlay {
+  touch-action: none;
+  overscroll-behavior: contain;
+}
+
+.runner-buttons {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.runner-again--close {
+  background: #fff;
+}
+
+.runner-canvas--tall {
+  cursor: crosshair;
+}
+
+.runner-stage .runner-canvas {
+  margin: 0 auto;
+}

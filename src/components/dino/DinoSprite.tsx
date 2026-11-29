@@ -7,6 +7,7 @@ import { Brachio } from './Brachio';
 import { BuffEffect, MoodEffects, type Buff, type EffectKind } from './Effects';
 import { Egg, ShellBack, ShellFront } from './Egg';
 import { Para } from './Para';
+import { artPalette, SkinGradients, SkinSparkles } from './SkinFx';
 import { INK, PALETTES, SPECIES_OFFSET_X, SPRITE_TOP, STAGE_SCALE } from './palette';
 import { Stego } from './Stego';
 import { Triceratops } from './Triceratops';
@@ -95,15 +96,17 @@ export interface DinoSpriteProps {
   title?: string;
 }
 
-/** Resolves shop item ids to the skin palette and accessory items. */
+/** Resolves shop item ids to the skin palette (+ gradient extras) and accessory items. */
 function resolveLook(species: Species, equipped: Equipped | undefined) {
-  const skin = equipped?.skin ? shopItemById(equipped.skin) : undefined;
+  const item = equipped?.skin ? shopItemById(equipped.skin) : undefined;
+  const skin = isSkin(item) && item.species === species ? item : undefined;
   const accessory = (id?: string) => {
     const item = id ? shopItemById(id) : undefined;
     return isAccessory(item) ? item : undefined;
   };
   return {
-    palette: isSkin(skin) && skin.species === species ? skin.palette : PALETTES[species],
+    palette: skin ? skin.palette : PALETTES[species],
+    fx: skin?.fx,
     accessories: { head: accessory(equipped?.head), face: accessory(equipped?.face), back: accessory(equipped?.back) },
   };
 }
@@ -195,8 +198,10 @@ export function DinoSprite({
   className = '',
   title,
 }: DinoSpriteProps) {
-  const { palette, accessories } = resolveLook(species, equipped);
-  const clipId = `hammock-${useId().replace(/:/g, '')}`;
+  const { palette, fx, accessories } = resolveLook(species, equipped);
+  const uid = useId().replace(/:/g, '');
+  const clipId = `hammock-${uid}`;
+  const skinId = `skin-${uid}`;
   const egg = stage === 'egg' || stage === 'cracked';
   const hatchling = stage === 'hatchling';
   const hammock = activity === 'relax' && !egg && !hatchling;
@@ -209,17 +214,19 @@ export function DinoSprite({
   // In the hammock the dino leans back with legs tucked in (face up, not lying on its belly).
   const pose: Pose = hatchling || hammock ? 'sit' : POSE_OF[activity];
   const flip = facing === -1 && !egg && !hatchling;
-  const style = { '--gait': `${gaitSeconds(stage, mood)}s` } as CSSProperties;
+  const glow = !egg ? fx?.glow : undefined;
+  const style = { '--gait': `${gaitSeconds(stage, mood)}s`, ...(glow ? { '--skin-glow': glow } : {}) } as CSSProperties;
 
   return (
     <svg
       viewBox="0 0 200 200"
-      className={`dino-svg mood-${mood} stage-${stage} act-${activity} pose-${pose} ${className}`}
+      className={`dino-svg mood-${mood} stage-${stage} act-${activity} pose-${pose} ${glow ? 'skin-glow' : ''} ${className}`}
       style={style}
       role="img"
       aria-label={title}
     >
       {title && <title>{title}</title>}
+      {!egg && <SkinGradients fx={fx} species={species} idPrefix={skinId} />}
       <ellipse className="dino-shadow" cx={100} cy={GROUND_Y + 2} rx={egg ? 40 : hatchling ? 50 : 60 * scale + 20} ry={7} />
 
       <g className={hammock ? 'hammock-swing' : undefined} transform={flip ? 'translate(200 0) scale(-1 1)' : undefined}>
@@ -243,7 +250,7 @@ export function DinoSprite({
                 stage={stage as GrownStage}
                 pose={pose}
                 expression={expressionFor(activity, mood)}
-                palette={palette}
+                palette={artPalette(palette, fx, skinId)}
                 hat={hatchling}
                 accessories={accessories}
               />
@@ -259,6 +266,7 @@ export function DinoSprite({
         {hammock && <HammockFront />}
       </g>
 
+      {fx?.sparkle && !egg && <SkinSparkles top={SPRITE_TOP[stage]} bottom={groundY} color={palette.accent} />}
       {showEffects && <MoodEffects kind={effectFor(activity, mood)} top={SPRITE_TOP[stage]} facing={flip ? -1 : 1} />}
       {buff && <BuffEffect key={buffKey} buff={buff} accent={palette.accent} />}
     </svg>

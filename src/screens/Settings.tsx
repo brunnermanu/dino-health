@@ -6,11 +6,11 @@ import * as Game from '../domain/game';
 import { restMilestone } from '../domain/dino';
 import { clampStepGoal, ENERGY, FRUIT_GOAL, LUCKY_EGG, RELAX, REMINDERS, SLEEP, STAGE_STEPS, STEP_GOAL, WORKOUT } from '../domain/rules';
 import { healthService, type HealthAvailability } from '../health/healthService';
+import { fmt, LANGUAGES, t } from '../i18n';
 import { notificationService } from '../reminders/notificationService';
 import { NIGHT_LABEL } from '../state/useIsNight';
 import type { useAppStore } from '../state/useAppStore';
 
-const fmt = (n: number) => n.toLocaleString('de-CH');
 const pad = (h: number, m: number) => `${h}:${String(m).padStart(2, '0')}`;
 
 interface SettingsProps {
@@ -28,7 +28,9 @@ export function Settings({ store, onToast }: SettingsProps) {
   const [name, setName] = useState(dino.name);
   const fileInput = useRef<HTMLInputElement>(null);
   const premium = Game.isPremium(settings);
+  /** Goal for the coming days (settings) vs. the goal that applies today. */
   const stepGoal = clampStepGoal(settings.stepGoal);
+  const todayGoal = dino.today.stepGoal;
 
   useEffect(() => {
     void healthService.availability().then(setAvailability);
@@ -38,14 +40,11 @@ export function Settings({ store, onToast }: SettingsProps) {
     setBusy(true);
     try {
       const granted = await actions.connectHealth();
-      onToast(
-        !granted.steps
-          ? 'Berechtigung nicht erteilt – du kannst sie in Health Connect freigeben.'
-          : `✅ Verbunden: Schritte${granted.sleep ? ', Schlaf' : ''}${granted.workouts ? ', Workouts' : ''}`,
-      );
+      const parts = [t('settings.health.steps'), granted.sleep && t('settings.health.sleep'), granted.workouts && t('settings.health.workouts')].filter(Boolean);
+      onToast(!granted.steps ? t('settings.health.denied') : t('settings.health.connected', { parts: parts.join(', ') }));
     } catch (error) {
       console.error(error);
-      onToast('Health Connect konnte nicht geöffnet werden.');
+      onToast(t('settings.health.openFailed'));
     } finally {
       setBusy(false);
     }
@@ -55,11 +54,11 @@ export function Settings({ store, onToast }: SettingsProps) {
     setBusy(true);
     try {
       const on = await actions.setRemindersEnabled(enabled);
-      if (enabled && !on) onToast('Benachrichtigungen sind blockiert – erlaube sie in den Android-Einstellungen der App.');
-      else if (on) onToast(`🔔 ${dino.name} erinnert dich ab jetzt.`);
+      if (enabled && !on) onToast(t('settings.reminders.blocked'));
+      else if (on) onToast(t('settings.reminders.on', { name: dino.name }));
     } catch (error) {
       console.error(error);
-      onToast('Benachrichtigungen konnten nicht eingerichtet werden.');
+      onToast(t('settings.reminders.failed'));
     } finally {
       setBusy(false);
     }
@@ -68,10 +67,10 @@ export function Settings({ store, onToast }: SettingsProps) {
   const exportSave = async () => {
     try {
       await actions.exportBackup();
-      onToast('💾 Spielstand exportiert.');
+      onToast(t('settings.save.exported'));
     } catch (error) {
       console.error(error);
-      onToast('Der Spielstand konnte nicht exportiert werden.');
+      onToast(t('settings.save.exportFailed'));
     }
   };
 
@@ -79,22 +78,18 @@ export function Settings({ store, onToast }: SettingsProps) {
     if (!file) return;
     try {
       const text = await file.text();
-      if (!window.confirm('Spielstand laden? Dein aktueller Fortschritt auf diesem Gerät wird dabei ersetzt.')) return;
+      if (!window.confirm(t('settings.save.confirmImport'))) return;
       const imported = actions.importBackup(text);
-      onToast(`✅ Spielstand geladen${imported.dino ? ` – hallo ${imported.dino.name}!` : ''}`);
+      onToast(imported.dino ? t('settings.save.importedHello', { name: imported.dino.name }) : t('settings.save.imported'));
     } catch (error) {
-      onToast(error instanceof Error ? error.message : 'Die Datei konnte nicht gelesen werden.');
+      onToast(error instanceof Error ? error.message : t('settings.save.readFailed'));
     } finally {
       if (fileInput.current) fileInput.current.value = '';
     }
   };
 
   const reset = () => {
-    if (
-      window.confirm(
-        'App wirklich zurücksetzen? Alle Dinos, Münzen, Schätze und Einstellungen auf diesem Gerät werden gelöscht. Tipp: Sichere vorher deinen Spielstand. Ein Kauf der Vollversion bleibt über Google Play erhalten.',
-      )
-    ) {
+    if (window.confirm(t('settings.save.confirmReset'))) {
       void actions.resetApp();
     }
   };
@@ -103,7 +98,7 @@ export function Settings({ store, onToast }: SettingsProps) {
     setBusy(true);
     try {
       const owned = await actions.restorePurchases();
-      onToast(owned ? '✅ Vollversion wiederhergestellt!' : 'Für dieses Google-Konto wurde kein Kauf gefunden.');
+      onToast(owned ? t('settings.premium.restored') : t('settings.premium.notFound'));
     } finally {
       setBusy(false);
     }
@@ -111,39 +106,51 @@ export function Settings({ store, onToast }: SettingsProps) {
 
   return (
     <main className="screen settings">
-      <h1>Einstellungen</h1>
+      <h1>{t('settings.title')}</h1>
 
-      <section className="card">
-        <h2>⭐ Vollversion</h2>
+      <section className="card premium-card">
+        <h2>{t('settings.premium.title')}</h2>
         {premium ? (
-          <p>✅ Die Vollversion ist freigeschaltet – danke! Alle Dinos, Biome, Ruhetage, das Minigame und die komplette Garderobe gehören dir.</p>
+          <p>{t('settings.premium.unlocked')}</p>
         ) : (
           <>
-            <p className="muted">
-              Kostenlos: dein erster Dino, das komplette Schritt-, Workout- & Ernährungstracking, die ersten 2 Biome und Basis-Artikel. Die Vollversion
-              ist eine Einmalzahlung – kein Abo.
-            </p>
+            <p className="muted">{t('settings.premium.free')}</p>
             <button type="button" className="btn btn--primary" onClick={() => paywall('general')}>
-              Vollversion ansehen
+              {t('settings.premium.show')}
             </button>
           </>
         )}
-        <button type="button" className="link" disabled={busy} onClick={() => void restore()}>
-          Käufe wiederherstellen
+        <button type="button" className="link premium-card__restore" disabled={busy} onClick={() => void restore()}>
+          {t('settings.premium.restore')}
         </button>
       </section>
 
+      <section className="card">
+        <h2>{t('settings.language.title')}</h2>
+        <div className="row language-switch" role="radiogroup" aria-label={t('settings.language.title')}>
+          {LANGUAGES.map((l) => (
+            <button
+              key={l.id}
+              type="button"
+              role="radio"
+              aria-checked={settings.language === l.id}
+              className={`chip ${settings.language === l.id ? 'chip--active' : ''}`}
+              onClick={() => actions.setLanguage(l.id)}
+            >
+              {l.flag} {l.label}
+            </button>
+          ))}
+        </div>
+      </section>
+
       <section className="card step-goal">
-        <h2>🎯 Tages-Schrittziel</h2>
-        <p className="muted">
-          Dein persönliches Ziel für den Schritte-Balken und die Gesundheit deines Dinos ({fmt(STEP_GOAL.min)}–{fmt(STEP_GOAL.max)} Schritte). Das
-          Glücks-Ei gibt es weiterhin ab {fmt(LUCKY_EGG.steps)} Schritten.
-        </p>
+        <h2>{t('settings.goal.title')}</h2>
+        <p className="muted">{t('settings.goal.intro', { min: STEP_GOAL.min, max: STEP_GOAL.max, lucky: LUCKY_EGG.steps })}</p>
         <div className="step-goal__row">
           <button
             type="button"
             className="btn step-goal__btn"
-            aria-label="Ziel um 500 Schritte senken"
+            aria-label={t('settings.goal.decrease')}
             disabled={stepGoal <= STEP_GOAL.min}
             onClick={() => actions.setStepGoal(stepGoal - STEP_GOAL.step)}
           >
@@ -153,7 +160,7 @@ export function Settings({ store, onToast }: SettingsProps) {
           <button
             type="button"
             className="btn step-goal__btn"
-            aria-label="Ziel um 500 Schritte erhöhen"
+            aria-label={t('settings.goal.increase')}
             disabled={stepGoal >= STEP_GOAL.max}
             onClick={() => actions.setStepGoal(stepGoal + STEP_GOAL.step)}
           >
@@ -167,54 +174,54 @@ export function Settings({ store, onToast }: SettingsProps) {
           max={STEP_GOAL.max}
           step={STEP_GOAL.step}
           value={stepGoal}
-          aria-label="Tages-Schrittziel"
+          aria-label={t('settings.goal.title')}
           onChange={(e) => actions.setStepGoal(Number(e.target.value))}
         />
         <p className="bar__note">
-          🌴 Ruhetag-Marke ab {fmt(restMilestone({ ...dino.today, stepGoal }))} Schritten an einem Tag
-          {stepGoal === STEP_GOAL.default ? ' · Standardwert' : ''}
+          {stepGoal === todayGoal ? t('settings.goal.appliesToday', { goal: todayGoal }) : t('settings.goal.fromTomorrow', { goal: stepGoal, today: todayGoal })}
+        </p>
+        <p className="bar__note">
+          {t('settings.goal.restToken', { steps: restMilestone({ ...dino.today, stepGoal }) })}
+          {stepGoal === STEP_GOAL.default ? ` · ${t('settings.goal.default')}` : ''}
         </p>
       </section>
 
       <section className="card">
         <h2>❤️ Google Health Connect</h2>
-        {availability === null && <p className="muted">Prüfe Verfügbarkeit …</p>}
-        {availability === 'web' && (
-          <p className="muted">Health Connect ist nur in der Android-App verfügbar.</p>
-        )}
+        {availability === null && <p className="muted">{t('settings.health.checking')}</p>}
+        {availability === 'web' && <p className="muted">{t('settings.health.webOnly')}</p>}
         {availability === 'not-installed' && (
           <>
-            <p className="muted">Health Connect ist auf diesem Gerät nicht installiert oder nicht aktuell.</p>
+            <p className="muted">{t('settings.health.notInstalled')}</p>
             <button type="button" className="btn" onClick={() => void healthService.installHealthConnect()}>
-              Im Play Store öffnen
+              {t('settings.health.playStore')}
             </button>
           </>
         )}
         {availability === 'available' && (
           <>
             <ul className="status-list">
-              <li>👣 Schritte: <strong>{settings.healthConnected ? 'verbunden ✅' : 'nicht verbunden'}</strong></li>
-              <li>😴 Schlaf: <strong>{settings.healthSleep ? 'verbunden ✅' : 'nicht verbunden'}</strong></li>
-              <li>💪 Workouts: <strong>{settings.healthWorkouts ? 'verbunden ✅' : 'nicht verbunden'}</strong></li>
+              <li>👣 {t('settings.health.steps')}: <strong>{settings.healthConnected ? t('settings.health.on') : t('settings.health.off')}</strong></li>
+              <li>😴 {t('settings.health.sleep')}: <strong>{settings.healthSleep ? t('settings.health.on') : t('settings.health.off')}</strong></li>
+              <li>💪 {t('settings.health.workouts')}: <strong>{settings.healthWorkouts ? t('settings.health.on') : t('settings.health.off')}</strong></li>
             </ul>
-            <p className="muted">
-              Die App liest nur Schritte, Schlaf und Trainingseinheiten (z. B. von Garmin oder Technogym) – sie schreibt nichts und teilt keine Daten.
-              Alle Dino-Daten bleiben auf deinem Handy.
-            </p>
+            <p className="muted">{t('settings.health.privacy')}</p>
             <div className="row">
               {settings.healthConnected && settings.healthSleep && settings.healthWorkouts ? (
-                <button type="button" className="btn" onClick={actions.disconnectHealth}>Trennen</button>
+                <button type="button" className="btn" onClick={actions.disconnectHealth}>
+                  {t('settings.health.disconnect')}
+                </button>
               ) : (
                 <button type="button" className="btn btn--primary" onClick={() => void connect()} disabled={busy}>
-                  {settings.healthConnected ? 'Weitere Daten freigeben' : 'Health Connect verbinden'}
+                  {settings.healthConnected ? t('settings.health.more') : t('settings.health.connect')}
                 </button>
               )}
               <button type="button" className="btn" onClick={() => void healthService.openHealthConnectSettings()}>
-                Health Connect öffnen
+                {t('settings.health.open')}
               </button>
               {settings.healthConnected && (
                 <button type="button" className="btn" onClick={() => void actions.refresh()}>
-                  🔄 Jetzt synchronisieren
+                  {t('settings.health.syncNow')}
                 </button>
               )}
             </div>
@@ -223,16 +230,12 @@ export function Settings({ store, onToast }: SettingsProps) {
       </section>
 
       <section className="card">
-        <h2>🔔 Erinnerungen</h2>
-        <p className="muted">{dino.name} meldet sich mit einer Sprechblase, wenn die App offen ist. Zusätzlich kann dich das Handy erinnern.</p>
+        <h2>{t('settings.reminders.title')}</h2>
+        <p className="muted">{t('settings.reminders.intro', { name: dino.name })}</p>
         <div className="toggle-row toggle-row--compact">
           <div>
-            <strong>Erinnerungen aktivieren</strong>
-            <p className="muted">
-              {notificationService.isSupported()
-                ? 'Benachrichtigungen auch, wenn die App geschlossen ist (auch für gefundene Schatztruhen).'
-                : 'Push-Benachrichtigungen gibt es nur in der Android-App.'}
-            </p>
+            <strong>{t('settings.reminders.enable')}</strong>
+            <p className="muted">{notificationService.isSupported() ? t('settings.reminders.enableHint') : t('settings.reminders.androidOnly')}</p>
           </div>
           <label className="switch">
             <input
@@ -246,10 +249,9 @@ export function Settings({ store, onToast }: SettingsProps) {
         </div>
         <div className="toggle-row toggle-row--compact">
           <div>
-            <strong>Büro-Erinnerungen (Stretching & Pausen)</strong>
+            <strong>{t('settings.reminders.office')}</strong>
             <p className="muted">
-              Mo–Fr, {REMINDERS.desk.startHour}–{REMINDERS.desk.endHour} Uhr: nach {REMINDERS.desk.inactiveMinutes} Minuten ohne Bewegung. Gilt
-              für Sprechblase und Benachrichtigung.
+              {t('settings.reminders.officeHint', { from: REMINDERS.desk.startHour, to: REMINDERS.desk.endHour, minutes: REMINDERS.desk.inactiveMinutes })}
             </p>
           </div>
           <label className="switch">
@@ -258,36 +260,33 @@ export function Settings({ store, onToast }: SettingsProps) {
           </label>
         </div>
         <ul className="rules">
-          <li>🍎 {pad(REMINDERS.fruit.hour, REMINDERS.fruit.minute)} Uhr: Snack-Erinnerung, falls noch kein Obst/Gemüse geloggt ist.</li>
-          <li>👟 {pad(REMINDERS.walk.hour, REMINDERS.walk.minute)} Uhr: Spaziergang-Impuls unter {fmt(REMINDERS.walk.belowSteps)} Schritten.</li>
+          <li>{t('settings.reminders.fruit', { time: pad(REMINDERS.fruit.hour, REMINDERS.fruit.minute) })}</li>
+          <li>{t('settings.reminders.walk', { time: pad(REMINDERS.walk.hour, REMINDERS.walk.minute), steps: REMINDERS.walk.belowSteps })}</li>
         </ul>
       </section>
 
       <section className="card">
-        <h2>🦖 Dein Dino</h2>
+        <h2>{t('settings.dino.title')}</h2>
         <label className="field">
-          <span>Name</span>
+          <span>{t('settings.dino.name')}</span>
           <div className="row">
             <input type="text" value={name} maxLength={20} onChange={(e) => setName(e.target.value)} />
             <button type="button" className="btn" disabled={!name.trim() || name.trim() === dino.name} onClick={() => actions.renameDino(name)}>
-              Speichern
+              {t('common.save')}
             </button>
           </div>
         </label>
       </section>
 
       <section className="card">
-        <h2>💾 Spielstand</h2>
-        <p className="muted">
-          Alles bleibt offline auf deinem Handy – ohne Konto und ohne Server. Sichere deinen Spielstand als Datei (z. B. in Google Drive), um ihn
-          bei einem Handywechsel mitzunehmen.
-        </p>
+        <h2>{t('settings.save.title')}</h2>
+        <p className="muted">{t('settings.save.intro')}</p>
         <div className="row">
           <button type="button" className="btn btn--primary" onClick={() => void exportSave()}>
-            📤 Spielstand sichern
+            {t('settings.save.export')}
           </button>
           <button type="button" className="btn" onClick={() => fileInput.current?.click()}>
-            📥 Spielstand laden
+            {t('settings.save.import')}
           </button>
           <input
             ref={fileInput}
@@ -298,52 +297,47 @@ export function Settings({ store, onToast }: SettingsProps) {
           />
         </div>
         <button type="button" className="btn btn--danger" onClick={reset}>
-          App zurücksetzen
+          {t('settings.save.reset')}
         </button>
       </section>
 
       {import.meta.env.DEV && (
         <section className="card card--dev">
-          <h2>🛠 Entwicklung</h2>
-          <p className="muted">Nur im Dev-Build sichtbar. Das Main-Profil enthält echte Daten, das Dev-Profil einen Experimentier-Dino mit Cheats.</p>
+          <h2>🛠 Dev</h2>
+          <p className="muted">Dev build only: main profile = real data, dev profile = test dino with cheats.</p>
           <ProfileSwitch store={store} />
           {devTools && <DevTools actions={actions} settings={settings} sleepMinutes={dino.today.simulatedSleepMinutes} />}
         </section>
       )}
 
       <section className="card">
-        <h2>📖 So funktioniert's</h2>
+        <h2>{t('settings.rules.title')}</h2>
         <ul className="rules">
           <li>
-            Wachstum nur über die Schritte deines Dinos: Risse ab {fmt(STAGE_STEPS.cracked)}, Schlüpfen bei {fmt(STAGE_STEPS.hatchling)}, Kind ab{' '}
-            {fmt(STAGE_STEPS.toddler)}, Teenager ab {fmt(STAGE_STEPS.teen)}, ausgewachsen ab {fmt(STAGE_STEPS.adult)} Schritten – dann gibt es
-            Gadgets & Expeditionen.
+            {t('settings.rules.growth', {
+              cracked: STAGE_STEPS.cracked,
+              hatchling: STAGE_STEPS.hatchling,
+              toddler: STAGE_STEPS.toddler,
+              teen: STAGE_STEPS.teen,
+              adult: STAGE_STEPS.adult,
+            })}
           </li>
-          <li>
-            Aktivitätsziel: dein Schrittziel ({fmt(stepGoal)}) – oder ein {WORKOUT.goalMinutes}-Minuten-Workout. Expeditionen zählen nur Schritte,
-            dafür über mehrere Tage.
-          </li>
-          <li>Früchte/Gemüse: {FRUIT_GOAL} Portionen am Tag geben die Tagespunkte, jede weitere Portion Zusatzpunkte.</li>
-          <li>Workouts: 30 / 45 / 60 Minuten. Synchronisierte Workouts zählen automatisch (nie doppelt) und geben einen Verifizierungs-Bonus.</li>
-          <li>
-            Ab {SLEEP.goodMinutes / 60} h Schlaf startet dein Dino um 06:00 Uhr mit 100 % Energie, ohne Schlafdaten mit {SLEEP.fallbackEnergy} %. Den
-            Rest füllen Schritte (voll nach {fmt(ENERGY.fullRecoverySteps)}), Früchte und Workouts auf.
-          </li>
-          <li>Ab {fmt(LUCKY_EGG.steps)} Schritten wartet jeden Tag ein Glücks-Ei.</li>
-          <li>
-            Ruhetage: bis zu {RELAX.maxEarnedPerWeek} pro Woche verdienen (an Tagen mit {fmt(restMilestone({ ...dino.today, stepGoal }))} Schritten = 1,5 × dein Ziel). Sie gelten bis zum nächsten
-            Morgen um 06:00 Uhr.
-          </li>
-          <li>Von {NIGHT_LABEL} Uhr schlafen alle Dinos.</li>
-          <li>Mehrere Tage unter dem Ziel machen deinen Dino schlapp und schliesslich krank.</li>
+          <li>{t('settings.rules.goal', { goal: todayGoal, minutes: WORKOUT.goalMinutes })}</li>
+          <li>{t('settings.rules.fruit', { goal: FRUIT_GOAL })}</li>
+          <li>{t('settings.rules.workouts')}</li>
+          <li>{t('settings.rules.sleep', { hours: SLEEP.goodMinutes / 60, fallback: SLEEP.fallbackEnergy, recovery: ENERGY.fullRecoverySteps })}</li>
+          <li>{t('settings.rules.lucky', { steps: LUCKY_EGG.steps })}</li>
+          <li>{t('settings.rules.rest', { max: RELAX.maxEarnedPerWeek, steps: restMilestone({ ...dino.today, stepGoal }) })}</li>
+          <li>{t('settings.rules.night', { time: NIGHT_LABEL })}</li>
+          <li>{t('settings.rules.neglect')}</li>
         </ul>
         <p className="muted">
           <a href="./privacypolicy.html" target="_blank" rel="noreferrer">
-            Datenschutzerklärung
+            {t('settings.privacy')}
           </a>
         </p>
         {/* Shows which web bundle runs – the dev mode only exists in the dev build (npm run android). */}
-        <p className="muted build-info">Health Dino · {import.meta.env.DEV ? '🛠 Dev-Build (Dev-Mode verfügbar)' : 'Release-Build'}</p>
+        <p className="muted build-info">Health Dino {__APP_VERSION__} · {import.meta.env.DEV ? '🛠 Dev build' : 'Release'}</p>
       </section>
     </main>
   );

@@ -1,3 +1,5 @@
+import type { Lang } from '../i18n';
+
 /** Starter species (selectable from the start) + 3 secret species from mystery eggs. */
 export type Species = 'trex' | 'triceratops' | 'brachio' | 'stego' | 'para' | 'ankylo';
 
@@ -100,6 +102,8 @@ export interface DayRecord {
   xpEarned: number;
   coinsEarned: number;
   relaxDay: boolean;
+  /** Step goal that was valid on this day (missing in saves before v3 → current goal). */
+  stepGoal?: number;
 }
 
 /** Lifetime counters of one dino – used for side quests. */
@@ -107,6 +111,8 @@ export interface DinoStats {
   fruit: number;
   /** Workout days + stretching breaks */
   workouts: number;
+  /** Days with a real workout (≥ 30 min, manual or synced) – stretching does NOT count. */
+  workoutDays: number;
   goalDays: number;
   bestSteps: number;
   bestStreak: number;
@@ -126,17 +132,35 @@ export interface Equipped {
 }
 
 /**
- * Expedition of one dino. Steps accumulate over several days until the goal
- * is reached: progress = carried + (lifetime steps − baseline).
+ * Expedition of one dino. It counts YOUR steps from the exact start moment,
+ * completely independent of the daily step counter, and keeps adding up over
+ * several days (see `domain/expedition.ts`):
+ *
+ *   progress = carried + segment
+ *   segment  = max(local, healthSteps)
+ *   local    = segmentSettled + (today's steps − dayBaseline, if the segment started today)
+ *
+ * A "segment" is the time the dino is actively walking the expedition (it pauses
+ * while another dino is active). `healthSteps` comes straight from Health Connect
+ * (steps since `startedAt`) and also catches late synced steps of a watch.
  */
 export interface DinoExpedition {
   id: string;
   startDate: string;
   status: 'active' | 'claimed';
-  /** Steps collected while the dino was active before the last (re)activation. */
+  /** Steps of earlier (finished) segments. */
   carried: number;
-  /** Lifetime steps of the dino when it (re)started walking this expedition. */
+  /** Legacy (≤ v2): lifetime steps of the dino at the start. Only read by the migration. */
   baseline: number;
+  /** Real timestamp (ISO) when the current segment started. */
+  startedAt?: string;
+  /** Your day steps at `startedAt` (on the game day `baselineDate`). */
+  dayBaseline?: number;
+  baselineDate?: string;
+  /** Steps of fully settled days of the current segment. */
+  segmentSettled?: number;
+  /** Health Connect steps since `startedAt` (null = unknown / not connected). */
+  healthSteps?: number | null;
   /** Day the treasure was found. */
   claimedDate?: string;
   treasureId?: string;
@@ -226,8 +250,12 @@ export interface Profile {
   mysteryMilestones: number;
   /** Free tier: the species of the first dino (the free starter dino). */
   freeSpecies: Species | null;
+  /** Legacy unlock of the runner via the lucky egg (still unlocks it early). */
   minigameUnlocked: boolean;
+  /** Legacy high score of the runner (= minigameHighScores.runner). */
   minigameHighScore: number;
+  /** Best score per minigame id. */
+  minigameHighScores: Record<string, number>;
   /** Day (YYYY-MM-DD) on which the morning expedition question was answered. */
   expeditionPromptDate: string | null;
   pendingReveal: PendingReveal | null;
@@ -250,16 +278,26 @@ export interface Settings {
   remindersEnabled: boolean;
   /** Desk/inactivity reminders during work hours (bubble + notification). */
   officeReminders: boolean;
-  /** Personal daily step goal (5,000–20,000, default 8,000). */
+  /**
+   * Personal daily step goal (5,000–20,000, default 8,000). A change applies from
+   * the NEXT day – every day keeps the goal it started with (`DayLog.stepGoal`).
+   */
   stepGoal: number;
+  /** UI language. */
+  language: Lang;
   /** Lifetime unlock bought via Google Play (cached, re-checked on start). */
   premium: boolean;
   /** Dev builds only: overrides `premium` (null = use the real purchase). */
   devPremium: boolean | null;
 }
 
+/**
+ * Save game. `version` stays 2 (format family), `schema` counts the additive
+ * migrations (see persistence/storage.ts → CURRENT_SCHEMA).
+ */
 export interface AppData {
   version: 2;
+  schema: number;
   /** The active dino of the day (null = none chosen yet). */
   dino: DinoState | null;
   settings: Settings;

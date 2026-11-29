@@ -1,6 +1,7 @@
 import { expeditionsFor } from '../../domain/catalog/expeditions';
 import * as Game from '../../domain/game';
 import type { AppData } from '../../domain/types';
+import { fmt, t } from '../../i18n';
 import { DinoSprite } from '../dino/DinoSprite';
 import { TreasureIcon } from '../TreasureIcon';
 import { Lock, usePaywall } from './Paywall';
@@ -10,8 +11,6 @@ interface ExpeditionPickerProps {
   onStart: (id: string) => void;
   onSkip: () => void;
 }
-
-const fmt = (n: number) => n.toLocaleString('de-CH');
 
 /** Morning pop-up: "Do you want to start an expedition today?" */
 export function ExpeditionPicker({ data, onStart, onSkip }: ExpeditionPickerProps) {
@@ -25,9 +24,9 @@ export function ExpeditionPicker({ data, onStart, onSkip }: ExpeditionPickerProp
             <DinoSprite species={dino.species} stage="adult" mood="happy" equipped={{ ...dino.equipped, back: 'acc-backpack' }} showEffects={false} />
           </div>
           <div>
-            <span className="pill">☀️ Guten Morgen!</span>
-            <h2 id="picker-title">Möchtest du eine Expedition starten?</h2>
-            <p className="muted">Deine Schritte zählen über mehrere Tage, bis das Ziel erreicht ist – dann bringt {dino.name} einen Urzeit-Schatz mit.</p>
+            <span className="pill">{t('modals.picker.greeting')}</span>
+            <h2 id="picker-title">{t('modals.picker.title')}</h2>
+            <p className="muted">{t('modals.picker.text', { name: dino.name })}</p>
           </div>
         </div>
 
@@ -48,13 +47,13 @@ export function ExpeditionPicker({ data, onStart, onSkip }: ExpeditionPickerProp
                     {exp.name} {!playable && <Lock />}
                   </strong>
                   <span>
-                    👣 {fmt(exp.steps)} · 🪙 {exp.coins}
+                    👣 {fmt(exp.steps)} · 🪙 {fmt(exp.coins)}
                   </span>
                 </span>
-                <span className="picker__loot" aria-label="Mögliche Schätze">
-                  {exp.treasures.map((t) => (
-                    <span key={t.id} className="picker__loot-item">
-                      <TreasureIcon treasure={t} locked={!data.profile.treasures[t.id]} />
+                <span className="picker__loot" aria-label={t('modals.picker.loot')}>
+                  {exp.treasures.map((tr) => (
+                    <span key={tr.id} className="picker__loot-item">
+                      <TreasureIcon treasure={tr} locked={!data.profile.treasures[tr.id]} />
                     </span>
                   ))}
                 </span>
@@ -64,7 +63,7 @@ export function ExpeditionPicker({ data, onStart, onSkip }: ExpeditionPickerProp
         </div>
 
         <button type="button" className="btn btn--big" onClick={onSkip}>
-          Heute ohne Expedition
+          {t('modals.picker.skip')}
         </button>
       </div>
     </div>

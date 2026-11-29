@@ -3,11 +3,13 @@ import { AccessoryPreview } from '../components/dino/Accessories';
 import { DinoSprite } from '../components/dino/DinoSprite';
 import { RelaxButton } from '../components/RelaxButton';
 import { Lock, usePaywall } from '../components/ui/Paywall';
-import { SHOP_ITEMS, type Price, type ShopCategory, type ShopItem } from '../domain/catalog/shop';
+import { categoryLabel, SHOP_ITEMS, type Price, type ShopCategory, type ShopItem } from '../domain/catalog/shop';
 import * as Dino from '../domain/dino';
 import * as Game from '../domain/game';
+import { RELAX } from '../domain/rules';
 import { speciesInfo } from '../domain/species';
 import type { AppData } from '../domain/types';
+import { fmt, t } from '../i18n';
 import type { AppActions } from '../state/useAppStore';
 
 interface ShopProps {
@@ -16,15 +18,16 @@ interface ShopProps {
   onToast: (message: string) => void;
 }
 
-const TABS: { id: ShopCategory; label: string }[] = [
-  { id: 'accessory', label: '🎩 Gadgets' },
-  { id: 'skin', label: '🎨 Skins' },
-  { id: 'food', label: '🥗 Futter' },
-  { id: 'relax', label: '🌴 Ruhetage' },
-];
+const TABS: ShopCategory[] = ['accessory', 'skin', 'food', 'relax'];
 
 export const priceLabel = (price: Price) =>
-  [price.coins && `🪙 ${price.coins}`, price.gems && `💎 ${price.gems}`, price.duplicates && `♻️ ${price.duplicates} doppelte`].filter(Boolean).join(' + ');
+  [
+    price.coins && `🪙 ${fmt(price.coins)}`,
+    price.gems && `💎 ${fmt(price.gems)}`,
+    price.duplicates && t('shop.price.duplicates', { count: price.duplicates }),
+  ]
+    .filter(Boolean)
+    .join(' + ');
 
 /**
  * Shop & inventory. Only items for the active dino's species or for species
@@ -46,7 +49,7 @@ export function Shop({ data, actions, onToast }: ShopProps) {
   const buy = (item: ShopItem, priceIndex: number) => {
     if (!Game.canUseItem(data, item)) return paywall(item.category === 'relax' ? 'rest' : 'wardrobe');
     const result = actions.buyItem(item.id, priceIndex);
-    onToast(result.ok ? `🛍️ ${item.name} ${item.category === 'food' ? 'in den Vorrat gelegt' : 'gekauft'}!` : result.reason);
+    onToast(result.ok ? t(item.category === 'food' ? 'shop.toast.stocked' : 'shop.toast.bought', { name: item.name }) : result.reason);
   };
 
   const isWorn = (item: ShopItem) =>
@@ -56,13 +59,13 @@ export function Shop({ data, actions, onToast }: ShopProps) {
     <main className="screen shop">
       <header className="shop__header">
         <div>
-          <h1>🛍️ Dino-Shop</h1>
-          <p className="muted">Bezahle mit Münzen, Edelsteinen oder tausche doppelte Schätze ein.</p>
+          <h1>{t('shop.title')}</h1>
+          <p className="muted">{t('shop.subtitle')}</p>
         </div>
         <div className="shop__wallet">
-          <span className="badge badge--coins">🪙 {balance.toLocaleString('de-CH')}</span>
-          <span className="badge badge--gems">💎 {profile.gems}</span>
-          <span className="badge">♻️ {Game.duplicateCount(profile)}</span>
+          <span className="badge badge--coins">🪙 {fmt(balance)}</span>
+          <span className="badge badge--gems">💎 {fmt(profile.gems)}</span>
+          <span className="badge">♻️ {fmt(Game.duplicateCount(profile))}</span>
         </div>
       </header>
 
@@ -71,14 +74,14 @@ export function Shop({ data, actions, onToast }: ShopProps) {
           <DinoSprite species={dino.species} stage={adult ? 'adult' : Dino.stageOf(dino)} mood="happy" equipped={adult ? dino.equipped : {}} showEffects={false} />
         </div>
         <p className="muted">
-          {adult ? `So sieht ${dino.name} gerade aus.` : `Gadgets & Skins kann ${dino.name} erst als ausgewachsener Dino tragen – shoppen geht schon jetzt!`}
+          {t(adult ? 'shop.dressing.adult' : 'shop.dressing.young', { name: dino.name })}
         </p>
       </section>
 
       <div className="tabs" role="tablist">
-        {TABS.map((t) => (
-          <button key={t.id} type="button" role="tab" aria-selected={tab === t.id} className={`tabs__tab ${tab === t.id ? 'tabs__tab--active' : ''}`} onClick={() => setTab(t.id)}>
-            {t.label}
+        {TABS.map((id) => (
+          <button key={id} type="button" role="tab" aria-selected={tab === id} className={`tabs__tab ${tab === id ? 'tabs__tab--active' : ''}`} onClick={() => setTab(id)}>
+            {categoryLabel(id)}
           </button>
         ))}
       </div>
@@ -86,14 +89,14 @@ export function Shop({ data, actions, onToast }: ShopProps) {
       {tab === 'relax' && (
         <section className="card relax-card">
           <p>
-            🌴 Du hast <strong>{profile.relaxTokens}</strong> Ruhetag-Marke{profile.relaxTokens === 1 ? '' : 'n'}. Pro Woche kannst du dir bis zu 2 Marken
-            mit Schritt-Meilensteinen (12.000 Schritte an einem Tag) verdienen. Ein Ruhetag gilt bis zum nächsten Morgen um 06:00 Uhr.
+            <strong>{t('shop.relax.tokens', { count: profile.relaxTokens })}</strong>{' '}
+            {t('shop.relax.info', { max: RELAX.maxEarnedPerWeek, steps: Dino.restMilestone(dino.today) })}
           </p>
           <RelaxButton data={data} actions={actions} onToast={onToast} />
         </section>
       )}
       {tab === 'food' && (
-        <p className="muted shop__hint">Snacks landen im Vorrat. Füttern kannst du sie auf dem Dino-Screen – sie füllen Energie und Gesundheit auf.</p>
+        <p className="muted shop__hint">{t('shop.foodHint')}</p>
       )}
 
       <div className="shop-grid">
@@ -113,17 +116,17 @@ export function Shop({ data, actions, onToast }: ShopProps) {
               </div>
               <strong>{item.name}</strong>
               <span className="muted shop-item__desc">{item.description}</span>
-              {item.species && <span className="pill pill--small">{forOther ? `🏆 Für ${speciesInfo(item.species).label}` : `Nur für ${speciesInfo(item.species).label}`}</span>}
-              {stock > 0 && <span className="pill pill--small">Im Vorrat: {stock}</span>}
+              {item.species && <span className="pill pill--small">{t(forOther ? 'shop.forSpecies' : 'shop.onlySpecies', { species: speciesInfo(item.species).label })}</span>}
+              {stock > 0 && <span className="pill pill--small">{t('shop.stock', { count: stock })}</span>}
               {owned ? (
                 <button
                   type="button"
                   className={`btn btn--small ${isWorn(item) ? '' : 'btn--primary'}`}
                   disabled={forOther || !adult}
-                  title={forOther ? 'Im Gehege beim Meister-Dino anziehen' : undefined}
+                  title={forOther ? t('shop.equipInEnclosureHint') : undefined}
                   onClick={() => actions.toggleEquip(item.id)}
                 >
-                  {forOther ? 'Im Gehege anziehen' : isWorn(item) ? 'Ablegen' : 'Anlegen'}
+                  {t(forOther ? 'shop.equipInEnclosure' : isWorn(item) ? 'shop.unequip' : 'shop.equip')}
                 </button>
               ) : item.lootOnly ? null : (
                 <div className="shop-item__prices">

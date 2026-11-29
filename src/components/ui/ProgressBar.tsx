@@ -1,3 +1,5 @@
+import { fmt } from '../../i18n';
+
 interface ProgressBarProps {
   label: string;
   icon: string;
@@ -17,7 +19,7 @@ export function ProgressBar({ label, icon, value, max, valueLabel, tone }: Progr
         <span className="bar__label">
           <span aria-hidden>{icon}</span> {label}
         </span>
-        <span className="bar__value">{valueLabel ?? `${value.toLocaleString('de-CH')} / ${max.toLocaleString('de-CH')}`}</span>
+        <span className="bar__value">{valueLabel ?? `${fmt(value)} / ${fmt(max)}`}</span>
       </div>
       <div className="bar__track" role="progressbar" aria-label={label} aria-valuenow={Math.round(ratio * 100)} aria-valuemin={0} aria-valuemax={100}>
         <div className="bar__fill" style={{ width: `${ratio * 100}%` }} />

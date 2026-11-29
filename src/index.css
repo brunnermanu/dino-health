@@ -1912,6 +1912,11 @@ input[type='text']:focus {
 }
 .workout__tiers .chip:disabled {
   opacity: 1;
+  cursor: default;
+}
+/* Locked for today (a workout is already recorded): only the recorded tier stays highlighted. */
+.workout__tiers .chip:disabled:not(.chip--active) {
+  opacity: 0.45;
 }
 .extras {
   display: flex;
@@ -2050,3 +2055,20 @@ input[type='text']:focus {
   background: #f1ecff;
 }
 .build-info { font-size: 0.75rem; text-align: center; margin-top: 0.8rem; }
+
+/* ---------------------------------------------------------------------------
+   Settings: full version card – restore link gets its own line with spacing
+   --------------------------------------------------------------------------- */
+.premium-card .btn--primary {
+  display: block;
+}
+.premium-card__restore {
+  display: block;
+  margin-top: 0.9rem;
+  padding: 0.25rem 0;
+}
+
+.language-switch {
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}

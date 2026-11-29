@@ -1,4 +1,5 @@
 import type { ReminderKind } from '../domain/types';
+import { t } from '../i18n';
 
 export interface BubbleContent {
   kind: ReminderKind;
@@ -23,7 +24,7 @@ export function SpeechBubble({ kind, text, actionLabel, onAction, onLater, point
           {actionLabel}
         </button>
         <button type="button" className="bubble__btn" onClick={onLater}>
-          Später
+          {t('common.later')}
         </button>
       </div>
       <span className="bubble__pointer" style={{ left: `${pointerAt}%` }} aria-hidden />

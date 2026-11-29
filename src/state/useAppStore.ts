@@ -8,7 +8,9 @@ import * as Game from '../domain/game';
 import type { AppData, DinoState, ReminderKind, Settings, Species, TimeOfDayOverride, WorkoutTier } from '../domain/types';
 import { healthService } from '../health/healthService';
 import { clampStepGoal, STAGE_STEPS } from '../domain/rules';
+import { setLang, t, type Lang } from '../i18n';
 import { exportBackup, parseBackup } from '../persistence/backup';
+import { mirrorClear, mirrorLoad, mirrorSave } from '../persistence/mirror';
 import {
   activeStorageProfile,
   clearAppData,
@@ -38,7 +40,11 @@ function shiftKeys<T>(record: Record<string, T>, days: number): Record<string, T
 
 export function useAppStore() {
   const [storageProfile, setStorageProfile] = useState<StorageProfile>(activeStorageProfile);
-  const [data, setData] = useState<AppData>(() => loadAppData(storageProfile));
+  const [data, setData] = useState<AppData>(() => {
+    const loaded = loadAppData(storageProfile);
+    setLang(loaded.settings.language);
+    return loaded;
+  });
   const [syncStatus, setSyncStatus] = useState<SyncStatus>({ state: 'idle' });
   const dataRef = useRef(data);
   /** Profile the state currently belongs to – async results from another profile are dropped. */
@@ -50,7 +56,22 @@ export function useAppStore() {
   useEffect(() => {
     dataRef.current = data;
     saveAppData(data, storageProfile);
+    mirrorSave(data, storageProfile);
   }, [data, storageProfile]);
+
+  useEffect(() => setLang(data.settings.language), [data.settings.language]);
+
+  // WebView storage came back empty/unreadable but the file mirror still has the dinos → restore them.
+  useEffect(() => {
+    const { dino, profile } = dataRef.current;
+    if (dino || profile.roster.length) return;
+    const startedIn = storageProfile;
+    void mirrorLoad(storageProfile).then((restored) => {
+      const current = dataRef.current;
+      if (!restored || profileRef.current !== startedIn || current.dino || current.profile.roster.length) return;
+      setData({ ...restored, settings: { ...restored.settings, premium: current.settings.premium || restored.settings.premium } });
+    });
+  }, [storageProfile]);
 
   /** The game day: the real date, shifted only in the dev profile. */
   const todayKey = (settings: Settings) => currentDayKey(settings.devDayOffset);
@@ -106,18 +127,29 @@ export function useAppStore() {
           : Promise.resolve({} as Record<string, T>);
       const sleep = await optional(settings.healthSleep, () => healthService.getNightlySleep(realFrom), 'Sleep');
       const workouts = await optional(settings.healthWorkouts, () => healthService.getDailyWorkouts(realFrom), 'Workout');
+      // Running expedition: exact steps since its start timestamp (independent of the day counter).
+      const exp = dataRef.current.dino?.expedition;
+      const expeditionSteps =
+        exp?.status === 'active' && exp.startedAt
+          ? await healthService.getStepsSince(exp.startedAt).catch((error) => {
+              console.warn('Expedition step sync failed', error);
+              return null;
+            })
+          : null;
       const health: Dino.HealthData = { steps: shiftKeys(steps, offset), sleep: shiftKeys(sleep, offset), workouts: shiftKeys(workouts, offset) };
       // Profile switched while loading → these (possibly day-shifted) values must not reach the other profile.
       if (profileRef.current !== startedIn) return;
       setData((d) => {
-        const synced = Game.syncDay(d, todayKey(d.settings), health);
+        let synced = Game.syncDay(d, todayKey(d.settings), health);
+        // Only if it is still the same expedition segment that was queried.
+        if (exp?.startedAt && synced.dino?.expedition?.startedAt === exp.startedAt) synced = Game.applyExpeditionHealthSteps(synced, expeditionSteps);
         return synced.dino ? { ...synced, dino: Dino.trackActivity(synced.dino) } : synced;
       });
       setSyncStatus({ state: 'ok', at: new Date() });
     } catch (error) {
       console.error('Health Connect sync failed', error);
       updateDino((d) => d);
-      setSyncStatus({ state: 'error', message: 'Schritte konnten nicht geladen werden' });
+      setSyncStatus({ state: 'error', message: t('dashboard.sync.error') });
     }
   }, [updateDino]);
 
@@ -170,9 +202,11 @@ export function useAppStore() {
       resetApp: async () => {
         // Only the active profile – resetting the dev dino never touches the real one.
         clearAppData(profileRef.current);
+        await mirrorClear(profileRef.current);
         await notificationService.cancelAll().catch(() => undefined);
         // The Google Play purchase stays valid and is restored on the next check.
-        setData({ ...defaultAppData(), settings: { ...defaultAppData().settings, premium: dataRef.current.settings.premium } });
+        const keep = dataRef.current.settings;
+        setData({ ...defaultAppData(), settings: { ...defaultAppData().settings, premium: keep.premium, language: keep.language } });
       },
 
       // ---- Backup ----
@@ -180,7 +214,7 @@ export function useAppStore() {
       /** Replaces the save game with the file's content. Throws a readable error. */
       importBackup: (text: string) => {
         const imported = parseBackup(text);
-        setData({ ...imported, settings: { ...imported.settings, premium: dataRef.current.settings.premium } });
+        setData({ ...imported, settings: { ...imported.settings, premium: dataRef.current.settings.premium, language: dataRef.current.settings.language } });
         return imported;
       },
 
@@ -250,9 +284,9 @@ export function useAppStore() {
         if (result.loot) updateGame((d) => Game.openLuckyEgg(d, rngFrom()).data);
         return result.loot;
       },
-      recordMinigameRun: (score: number, collected: number): number => {
-        const result = Game.recordMinigameRun(current(), score, collected);
-        updateGame((d) => Game.recordMinigameRun(d, score, collected).data);
+      recordMinigameRun: (score: number, collected: number, gameId = 'runner'): number => {
+        const result = Game.recordMinigameRun(current(), score, collected, gameId);
+        updateGame((d) => Game.recordMinigameRun(d, score, collected, gameId).data);
         return result.coins;
       },
 
@@ -304,8 +338,17 @@ export function useAppStore() {
 
       setOfficeReminders: (officeReminders: boolean) => updateSettings({ officeReminders }),
 
-      /** Personal daily step goal (5,000–20,000 in steps of 500). Applies to today right away. */
-      setStepGoal: (goal: number) => updateGame((d) => Game.syncDay({ ...d, settings: { ...d.settings, stepGoal: clampStepGoal(goal) } }, todayKey(d.settings))),
+      /**
+       * Personal daily step goal (5,000–20,000 in steps of 500). Applies from the
+       * NEXT day (00:00) – today and all past days keep their goal.
+       */
+      setStepGoal: (goal: number) => updateGame((d) => ({ ...d, settings: { ...d.settings, stepGoal: clampStepGoal(goal) } })),
+
+      /** UI language – switches the whole app immediately and is saved. */
+      setLanguage: (language: Lang) => {
+        setLang(language);
+        updateSettings({ language });
+      },
 
       /** Dev builds: switch between the main profile (real data) and the dev profile. */
       switchStorageProfile: (next: StorageProfile) => {

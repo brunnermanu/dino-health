@@ -25,6 +25,9 @@ import {
   type Price,
   type ShopItem,
 } from './catalog/shop';
+import { t } from '../i18n';
+import { minigameViews } from './catalog/minigames';
+import { expeditionProgress, startSegment, withHealthSteps } from './expedition';
 import { clampStepGoal, EXPEDITION, LUCKY_EGG, MASTER_BONUS, MINIGAME, MYSTERY, RELAX } from './rules';
 import * as Dino from './dino';
 import { SECRET_SPECIES, SPECIES, speciesInfo } from './species';
@@ -44,6 +47,7 @@ export const emptyProfile = (): Profile => ({
   freeSpecies: null,
   minigameUnlocked: false,
   minigameHighScore: 0,
+  minigameHighScores: {},
   expeditionPromptDate: null,
   pendingReveal: null,
 });
@@ -74,7 +78,8 @@ export const canUseItem = (data: AppData, item: ShopItem) => isPremium(data.sett
 
 export const canUseRestDays = (data: AppData) => isPremium(data.settings);
 
-export const canPlayMinigame = (data: AppData) => isPremium(data.settings) && data.profile.minigameUnlocked;
+/** At least one minigame can be played right now (free: the runner, once unlocked). */
+export const canPlayMinigame = (data: AppData) => minigameViews(data).some((g) => g.playable);
 
 // ---------------------------------------------------------------------------
 // Roster helpers
@@ -179,11 +184,18 @@ function pickTreasure(expedition: Expedition, profile: Profile, rng: Rng): Treas
   return pool[pool.length - 1];
 }
 
-/** Steps walked on the dino's current expedition (all days together). */
+/** Steps walked on the dino's current expedition since its start (all days together). */
 export function expeditionSteps(dino: DinoState): number {
   const exp = dino.expedition;
-  if (!exp) return 0;
-  return exp.carried + Math.max(0, Dino.lifetimeSteps(dino) - exp.baseline);
+  return exp ? expeditionProgress(exp, dino.today) : 0;
+}
+
+/** Stores the exact Health Connect steps since the expedition start. */
+export function applyExpeditionHealthSteps(data: AppData, steps: number | null): AppData {
+  const { dino } = data;
+  if (!dino) return data;
+  const expedition = withHealthSteps(dino.expedition, steps);
+  return expedition === dino.expedition ? data : withDino(data, { ...dino, expedition });
 }
 
 export interface ExpeditionView {
@@ -222,14 +234,14 @@ export type StartCheck = { ok: true } | { ok: false; reason: string };
 
 export function canStartExpedition(data: AppData): StartCheck {
   const { dino } = data;
-  if (!dino || dino.mastered || !Dino.isAdult(dino)) return { ok: false, reason: 'Nur ausgewachsene Dinos gehen auf Expedition.' };
+  if (!dino || dino.mastered || !Dino.isAdult(dino)) return { ok: false, reason: t('game.exp.adultsOnly') };
   const exp = dino.expedition;
-  if (exp?.status === 'active') return { ok: false, reason: `${dino.name} ist schon unterwegs.` };
-  if (exp?.claimedDate === dino.today.date) return { ok: false, reason: 'Heute hat dein Dino schon einen Schatz gefunden. Morgen geht’s weiter!' };
+  if (exp?.status === 'active') return { ok: false, reason: t('game.exp.alreadyAway', { name: dino.name }) };
+  if (exp?.claimedDate === dino.today.date) return { ok: false, reason: t('game.exp.doneToday') };
   return { ok: true };
 }
 
-export function startExpedition(data: AppData, id: string): AppData {
+export function startExpedition(data: AppData, id: string, now = new Date()): AppData {
   const { dino } = data;
   const expedition = expeditionById(id);
   if (!dino || !expedition || expedition.species !== dino.species) return data;
@@ -238,7 +250,7 @@ export function startExpedition(data: AppData, id: string): AppData {
   return {
     ...withDino(data, {
       ...dino,
-      expedition: { id, startDate: date, status: 'active', carried: 0, baseline: Dino.lifetimeSteps(dino) },
+      expedition: startSegment({ id, startDate: date, status: 'active', carried: 0, baseline: 0 }, dino.today, now),
     }),
     profile: { ...data.profile, expeditionPromptDate: date },
   };
@@ -315,7 +327,9 @@ export const dismissReveal = (data: AppData) => withProfile(data, { pendingRevea
  */
 export function syncDay(data: AppData, todayKey: string, health?: Dino.HealthData): AppData {
   if (!data.dino) return data;
-  let dino = health ? Dino.applyHealthSync(data.dino, health, todayKey) : Dino.rollover(data.dino, todayKey);
+  // New days get the goal from the settings; today keeps the goal it started with.
+  const goal = clampStepGoal(data.settings.stepGoal);
+  let dino = health ? Dino.applyHealthSync(data.dino, health, todayKey, goal) : Dino.rollover(data.dino, todayKey, {}, goal);
   let profile = data.profile;
 
   if (dino.pendingCoins > 0) {
@@ -326,10 +340,6 @@ export function syncDay(data: AppData, todayKey: string, health?: Dino.HealthDat
   // New week (Monday) → fresh rest-day allowance.
   const week = Dino.weekOf(dino.today.date);
   if (profile.restWeek.week !== week) profile = { ...profile, restWeek: { week, earned: 0, used: 0 } };
-
-  // Today follows the personal step goal from the settings.
-  const goal = clampStepGoal(data.settings.stepGoal);
-  if (dino.today.stepGoal !== goal) dino = Dino.withToday(dino, { stepGoal: goal });
 
   // Step milestone (1.5 × your goal) → one rest-day token (max 2 per week).
   if (!dino.today.restTokenEarned && Dino.daySteps(dino.today) >= Dino.restMilestone(dino.today) && profile.restWeek.earned < RELAX.maxEarnedPerWeek) {
@@ -355,7 +365,10 @@ export function syncDay(data: AppData, todayKey: string, health?: Dino.HealthDat
 
 export interface QuestView {
   quest: Quest;
+  /** Value shown on the bar (milestones: 0 until reached, then the target). */
   progress: number;
+  /** Raw value (e.g. the best day so far) – for a "best so far" hint on milestones. */
+  value: number;
   done: boolean;
   claimed: boolean;
 }
@@ -363,8 +376,11 @@ export interface QuestView {
 export function questViews(dino: DinoState): QuestView[] {
   const input = { stats: Dino.liveStats(dino), lifetimeSteps: Dino.lifetimeSteps(dino) };
   return questsFor(dino.species).map((quest) => {
-    const progress = Math.min(quest.target, questProgress(quest, input));
-    return { quest, progress, done: progress >= quest.target, claimed: dino.questsClaimed.includes(quest.id) };
+    const value = questProgress(quest, input);
+    const done = value >= quest.target;
+    // Single-day milestones are all or nothing – no partial progress from a lifetime best.
+    const progress = quest.milestone ? (done ? quest.target : 0) : Math.min(quest.target, value);
+    return { quest, progress, value, done, claimed: dino.questsClaimed.includes(quest.id) };
   });
 }
 
@@ -408,12 +424,12 @@ export function exchangeBerry(data: AppData): AppData {
 
 export function canActivateRestDay(data: AppData, now = new Date()): StartCheck {
   const { dino, profile } = data;
-  if (!dino) return { ok: false, reason: 'Kein Dino aktiv.' };
-  if (!canUseRestDays(data)) return { ok: false, reason: 'Ruhetage gibt es in der Vollversion.' };
-  if (Dino.isResting(dino, now)) return { ok: false, reason: 'Heute ist schon Ruhetag.' };
-  if (profile.relaxTokens < 1) return { ok: false, reason: 'Keine Ruhetag-Marke vorhanden.' };
+  if (!dino) return { ok: false, reason: t('game.rest.noDino') };
+  if (!canUseRestDays(data)) return { ok: false, reason: t('game.rest.premium') };
+  if (Dino.isResting(dino, now)) return { ok: false, reason: t('game.rest.already') };
+  if (profile.relaxTokens < 1) return { ok: false, reason: t('game.rest.noToken') };
   const used = profile.restWeek.week === Dino.weekOf(dino.today.date) ? profile.restWeek.used : 0;
-  if (used >= RELAX.maxUsedPerWeek) return { ok: false, reason: `Diese Woche hattest du schon ${RELAX.maxUsedPerWeek} Ruhetage.` };
+  if (used >= RELAX.maxUsedPerWeek) return { ok: false, reason: t('game.rest.weekLimit', { max: RELAX.maxUsedPerWeek }) };
   return { ok: true };
 }
 
@@ -445,11 +461,11 @@ const consumable = (item: ShopItem) => item.category === 'food' || item.category
 export function buyItem(data: AppData, id: string, priceIndex = 0): BuyResult {
   const item = shopItemById(id);
   const price = item?.prices[priceIndex];
-  if (!item || !price || item.lootOnly) return { ok: false, reason: 'Diesen Artikel kann man nicht kaufen.' };
-  if (!canUseItem(data, item)) return { ok: false, reason: 'Dieser Artikel ist Teil der Vollversion.' };
-  if (!isItemVisible(data, item)) return { ok: false, reason: 'Dieser Artikel ist für einen anderen Dino.' };
-  if (!consumable(item) && data.profile.owned.includes(id)) return { ok: false, reason: 'Schon gekauft.' };
-  if (!canAfford(data, price)) return { ok: false, reason: 'Nicht genug Münzen, Edelsteine oder doppelte Schätze.' };
+  if (!item || !price || item.lootOnly) return { ok: false, reason: t('game.shop.notForSale') };
+  if (!canUseItem(data, item)) return { ok: false, reason: t('game.shop.premium') };
+  if (!isItemVisible(data, item)) return { ok: false, reason: t('game.shop.otherDino') };
+  if (!consumable(item) && data.profile.owned.includes(id)) return { ok: false, reason: t('game.shop.owned') };
+  if (!canAfford(data, price)) return { ok: false, reason: t('game.shop.tooExpensive') };
   const paid = pay(data, price);
   const { profile } = paid;
   if (item.category === 'relax') return { ok: true, data: withProfile(paid, { relaxTokens: profile.relaxTokens + item.tokens }) };
@@ -466,10 +482,10 @@ const MAX_FOOD_ENERGY = 50;
 export function feed(data: AppData, id: string): BuyResult {
   const { dino, profile } = data;
   const item = shopItemById(id);
-  if (!dino || !isFood(item)) return { ok: false, reason: 'Unbekannter Snack.' };
-  if (['egg', 'cracked'].includes(Dino.stageOf(dino))) return { ok: false, reason: 'Ein Ei kann noch nicht fressen.' };
-  if ((profile.inventory[id] ?? 0) < 1) return { ok: false, reason: 'Kein Snack mehr im Vorrat.' };
-  if (dino.today.foodEnergy >= MAX_FOOD_ENERGY) return { ok: false, reason: `${dino.name} ist pappsatt – morgen wieder!` };
+  if (!dino || !isFood(item)) return { ok: false, reason: t('game.feed.unknown') };
+  if (['egg', 'cracked'].includes(Dino.stageOf(dino))) return { ok: false, reason: t('game.feed.egg') };
+  if ((profile.inventory[id] ?? 0) < 1) return { ok: false, reason: t('game.feed.empty') };
+  if (dino.today.foodEnergy >= MAX_FOOD_ENERGY) return { ok: false, reason: t('game.feed.full', { name: dino.name }) };
   return {
     ok: true,
     data: {
@@ -549,18 +565,32 @@ export function openLuckyEgg(data: AppData, rng: Rng = Math.random): LuckyResult
   return { data: withProfile(opened, { coins: profile.coins + coins }), loot: { kind: 'coins', coins } };
 }
 
-/** Books a finished minigame run. Returns the coins actually granted (daily cap). */
-export function recordMinigameRun(data: AppData, score: number, collected: number): { data: AppData; coins: number } {
+/**
+ * Books a finished minigame run. Returns the coins actually granted (daily cap,
+ * shared by all minigames). `pointsPerCoin` depends on the game's scoring.
+ */
+export function recordMinigameRun(
+  data: AppData,
+  score: number,
+  collected: number,
+  gameId = 'runner',
+): { data: AppData; coins: number } {
   const { dino, profile } = data;
-  if (!dino) return { data, coins: 0 };
+  const game = minigameViews(data).find((g) => g.game.id === gameId);
+  if (!dino || !game?.playable) return { data, coins: 0 };
   const left = Math.max(0, MINIGAME.maxCoinsPerDay - dino.today.minigameCoins);
-  const coins = Math.min(left, collected + Math.floor(score / MINIGAME.pointsPerCoin));
+  const coins = Math.min(left, Math.max(0, Math.round(collected)) + Math.floor(Math.max(0, score) / game.game.pointsPerCoin));
+  const best = Math.max(profile.minigameHighScores[gameId] ?? 0, Math.round(score));
   return {
     coins,
     data: {
       ...data,
       dino: Dino.withToday(dino, { minigameCoins: dino.today.minigameCoins + coins }),
-      profile: { ...profile, minigameHighScore: Math.max(profile.minigameHighScore, Math.round(score)) },
+      profile: {
+        ...profile,
+        minigameHighScores: { ...profile.minigameHighScores, [gameId]: best },
+        minigameHighScore: gameId === 'runner' ? Math.max(profile.minigameHighScore, best) : profile.minigameHighScore,
+      },
     },
   };
 }
@@ -599,7 +629,7 @@ export function claimMastery(data: AppData, now = new Date()): AppData {
 function handOver(data: AppData, todayKey: string): { data: AppData; today: DinoState['today']; restDate: string | null } {
   const synced = syncDay(data, todayKey);
   const current = synced.dino;
-  if (!current) return { data: synced, today: Dino.emptyDay(todayKey), restDate: null };
+  if (!current) return { data: synced, today: Dino.emptyDay(todayKey, 0, null, clampStepGoal(data.settings.stepGoal)), restDate: null };
   const frozen = Dino.freeze(current);
   return {
     data: {
@@ -629,14 +659,14 @@ export type HatchCheck = StartCheck;
 
 export function canHatch(data: AppData, species: Species, mystery = false): HatchCheck {
   if (mystery) {
-    if (!isPremium(data.settings)) return { ok: false, reason: 'Geheimnisvolle Eier gibt es in der Vollversion.' };
-    if (data.profile.mysteryEggs < 1) return { ok: false, reason: 'Kein geheimnisvolles Ei vorhanden.' };
+    if (!isPremium(data.settings)) return { ok: false, reason: t('game.hatch.mysteryPremium') };
+    if (data.profile.mysteryEggs < 1) return { ok: false, reason: t('game.hatch.noMystery') };
     return { ok: true };
   }
-  if (speciesInfo(species).secret) return { ok: false, reason: 'Diese Art schlüpft nur aus geheimnisvollen Eiern.' };
-  if (!canHatchSpecies(data, species)) return { ok: false, reason: 'Weitere Dino-Arten gibt es in der Vollversion.' };
+  if (speciesInfo(species).secret) return { ok: false, reason: t('game.hatch.secret') };
+  if (!canHatchSpecies(data, species)) return { ok: false, reason: t('game.hatch.premium') };
   // One playing dino per species – a master dino of that species can be followed by a new egg.
-  if (allDinos(data).some((d) => d.species === species && !d.mastered)) return { ok: false, reason: 'Diesen Dino hast du schon im Gehege.' };
+  if (allDinos(data).some((d) => d.species === species && !d.mastered)) return { ok: false, reason: t('game.hatch.duplicate') };
   return { ok: true };
 }
 
@@ -723,11 +753,12 @@ export const dev = {
     return withProfile(reset, { expeditionPromptDate: null });
   },
 
-  /** Adds exactly the steps still missing for the running expedition. */
+  /** Adds exactly the steps still missing for the running expedition (expedition only – the day counter stays). */
   finishExpedition: (data: AppData): AppData => {
     const view = currentExpedition(data);
-    if (!view || !data.dino || view.done || view.status !== 'active') return data;
-    return withDino(data, Dino.addSimulatedSteps(data.dino, view.expedition.steps - view.steps));
+    const exp = data.dino?.expedition;
+    if (!view || !data.dino || !exp || view.done || view.status !== 'active') return data;
+    return withDino(data, { ...data.dino, expedition: { ...exp, carried: exp.carried + view.expedition.steps - view.steps } });
   },
 };
 

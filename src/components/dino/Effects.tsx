@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 export type Buff = 'fruit' | 'workout';
 
 export type EffectKind = 'sparkles' | 'zzz' | 'sick' | 'yawn' | 'relax';
@@ -62,7 +63,7 @@ export function MoodEffects({ kind, top, facing }: MoodEffectsProps) {
     case 'yawn':
       return (
         <g className="fx-yawn" fill="#9aa0c8" {...textStyle}>
-          <text x={fx(172)} y={top + 2} fontSize={14} textAnchor="middle">*gähn*</text>
+          <text x={fx(172)} y={top + 2} fontSize={14} textAnchor="middle">{t('common.yawn')}</text>
         </g>
       );
     case 'relax':

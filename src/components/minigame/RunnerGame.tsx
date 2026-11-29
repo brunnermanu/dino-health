@@ -1,17 +1,8 @@
 import { useCallback, useEffect, useRef, useState, type JSX, type PointerEvent } from 'react';
-import './runner.css';
+import { t } from '../../i18n';
+import { drawCoin, drawDino, drawHud, GameShell, INK, rand, type MinigameProps, type Phase, type RunResult } from './shared';
 
-export interface RunnerGameProps {
-  /** Body colour of the player dino (from the active dino's palette). */
-  color: string;
-  /** Accent colour (back spikes etc.). */
-  accent: string;
-  /** Best score so far (shown as HI). */
-  highScore: number;
-  /** Called once when a run ends (after collision). */
-  onGameOver: (score: number, coins: number) => void;
-  onClose: () => void;
-}
+export type RunnerGameProps = MinigameProps;
 
 /* Logical playfield; the canvas is scaled to fit its CSS width. */
 const W = 480;
@@ -24,9 +15,6 @@ const HOLD_GRAVITY = 0.45; // gravity factor while jump is held (rising)
 const MAX_HOLD = 0.2;
 const START_SPEED = 250;
 const MAX_SPEED = 620;
-const INK = '#2B2836';
-
-type Phase = 'ready' | 'running' | 'over';
 type ObstacleKind = 'rock' | 'fern' | 'ferns' | 'bug' | 'smoke';
 interface Obstacle { kind: ObstacleKind; x: number; y: number; w: number; h: number; t: number }
 interface Coin { x: number; y: number; taken: boolean }
@@ -39,8 +27,6 @@ interface World {
   obstacles: Obstacle[]; coinList: Coin[]; clouds: Cloud[]; pebbles: Pebble[];
   nextObstacle: number; nextCoin: number;
 }
-
-const rand = (a: number, b: number) => a + Math.random() * (b - a);
 
 function newWorld(): World {
   return {
@@ -67,49 +53,6 @@ function makeObstacle(speed: number): Obstacle {
 }
 
 /* ---------- drawing ---------- */
-
-function drawDino(ctx: CanvasRenderingContext2D, x: number, footY: number, color: string, accent: string, frame: number, ducking: boolean, dead: boolean) {
-  ctx.save();
-  ctx.translate(Math.round(x), Math.round(footY));
-  ctx.lineWidth = 2;
-  ctx.strokeStyle = INK;
-  const box = (bx: number, by: number, bw: number, bh: number, fill: string) => {
-    ctx.fillStyle = fill; ctx.fillRect(bx, by, bw, bh); ctx.strokeRect(bx, by, bw, bh);
-  };
-  // legs (2-frame cycle)
-  const l1 = frame === 0 ? 0 : -3;
-  const l2 = frame === 0 ? -3 : 0;
-  box(4, -8 + l1, 6, 8, color);
-  box(16, -8 + l2, 6, 8, color);
-  if (ducking) {
-    // long, flat body + head forward
-    for (let i = 0; i < 4; i++) box(-2 + i * 7, -24, 5, 4, accent);
-    box(-6, -20, 30, 14, color);
-    box(22, -22, 16, 12, color);
-    ctx.fillStyle = '#F6E7A8'; ctx.fillRect(4, -10, 16, 3);
-    drawEye(ctx, 31, -18, dead);
-  } else {
-    for (let i = 0; i < 3; i++) box(-1 + i * 6, -33 + i * 2, 5, 5, accent);
-    box(-8, -22, 8, 6, color); // tail
-    box(-2, -28, 26, 20, color); // body
-    ctx.fillStyle = '#F6E7A8'; ctx.fillRect(10, -20, 12, 10); // belly
-    box(12, -40, 18, 15, color); // head
-    box(22, -18, 5, 3, color); // arm
-    drawEye(ctx, 23, -35, dead);
-    ctx.fillStyle = INK; ctx.fillRect(25, -29, 4, 1.5); // smile
-  }
-  ctx.restore();
-}
-
-function drawEye(ctx: CanvasRenderingContext2D, x: number, y: number, dead: boolean) {
-  ctx.fillStyle = INK;
-  if (dead) {
-    ctx.fillRect(x - 1, y - 1, 5, 1.5); ctx.fillRect(x + 1, y - 3, 1.5, 5);
-  } else {
-    ctx.fillStyle = '#fff'; ctx.fillRect(x - 1, y - 2, 5, 5);
-    ctx.fillStyle = INK; ctx.fillRect(x + 1, y - 1, 3, 3);
-  }
-}
 
 function drawObstacle(ctx: CanvasRenderingContext2D, o: Obstacle) {
   ctx.save();
@@ -158,17 +101,6 @@ function drawObstacle(ctx: CanvasRenderingContext2D, o: Obstacle) {
   ctx.restore();
 }
 
-function drawCoin(ctx: CanvasRenderingContext2D, c: Coin, t: number) {
-  const sx = Math.abs(Math.cos(t * 4 + c.x * 0.05));
-  ctx.save();
-  ctx.translate(c.x, c.y);
-  ctx.scale(Math.max(0.25, sx), 1);
-  ctx.fillStyle = '#FFD23F'; ctx.strokeStyle = '#B8860B'; ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.arc(0, 0, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = '#FFF3B0'; ctx.fillRect(-1, -3, 2, 6);
-  ctx.restore();
-}
-
 function drawCloud(ctx: CanvasRenderingContext2D, c: Cloud) {
   ctx.fillStyle = 'rgba(255,255,255,0.9)';
   const s = c.s;
@@ -184,7 +116,7 @@ export function RunnerGame({ color, accent, highScore, onGameOver, onClose }: Ru
   const world = useRef<World>(newWorld());
   const phaseRef = useRef<Phase>('ready');
   const [phase, setPhase] = useState<Phase>('ready');
-  const [result, setResult] = useState({ score: 0, coins: 0, record: false });
+  const [result, setResult] = useState<RunResult>({ score: 0, coins: 0, record: false });
   const props = useRef({ color, accent, highScore, onGameOver });
   props.current = { color, accent, highScore, onGameOver };
 
@@ -209,8 +141,6 @@ export function RunnerGame({ color, accent, highScore, onGameOver, onClose }: Ru
     const down = (e: KeyboardEvent) => {
       if (e.code === 'Space' || e.code === 'ArrowUp') { e.preventDefault(); if (!e.repeat) jumpDown(); }
       else if (e.code === 'ArrowDown') { e.preventDefault(); if (phaseRef.current === 'running') world.current.ducking = true; }
-      else if (e.code === 'Escape') onClose();
-      else if (e.code === 'Enter' && phaseRef.current === 'over') start();
     };
     const up = (e: KeyboardEvent) => {
       if (e.code === 'Space' || e.code === 'ArrowUp') jumpUp();
@@ -219,7 +149,7 @@ export function RunnerGame({ color, accent, highScore, onGameOver, onClose }: Ru
     window.addEventListener('keydown', down);
     window.addEventListener('keyup', up);
     return () => { window.removeEventListener('keydown', down); window.removeEventListener('keyup', up); };
-  }, [jumpDown, jumpUp, onClose, start]);
+  }, [jumpDown, jumpUp]);
 
   // canvas sizing + game loop
   useEffect(() => {
@@ -322,21 +252,13 @@ export function RunnerGame({ color, accent, highScore, onGameOver, onClose }: Ru
       ctx.fillStyle = '#B99761';
       for (const p of w.pebbles) ctx.fillRect(p.x, p.y, p.w, 2);
 
-      for (const c of w.coinList) drawCoin(ctx, c, w.runT);
+      for (const c of w.coinList) drawCoin(ctx, c.x, c.y, w.runT);
       for (const o of w.obstacles) drawObstacle(ctx, o);
       const running = phaseRef.current === 'running';
       const frame = running && w.onGround ? Math.floor(w.dist / 28) % 2 : 0;
       drawDino(ctx, PX, w.y, col, acc, frame, w.ducking && w.onGround, phaseRef.current === 'over');
 
-      // HUD
-      const score = Math.floor(w.dist / 10);
-      ctx.fillStyle = INK;
-      ctx.font = 'bold 13px ui-monospace, Menlo, monospace';
-      ctx.textAlign = 'right';
-      ctx.fillText(`HI ${String(Math.max(hi, phaseRef.current === 'over' ? score : 0)).padStart(5, '0')}  ${String(score).padStart(5, '0')}`, W - 10, 20);
-      ctx.textAlign = 'left';
-      ctx.fillStyle = '#FFD23F'; ctx.beginPath(); ctx.arc(16, 16, 5, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = INK; ctx.fillText(`× ${w.coins}`, 26, 20);
+      drawHud(ctx, W, Math.floor(w.dist / 10), Math.max(hi, phaseRef.current === 'over' ? Math.floor(w.dist / 10) : 0), w.coins);
     };
 
     const loop = (now: number) => {
@@ -362,38 +284,25 @@ export function RunnerGame({ color, accent, highScore, onGameOver, onClose }: Ru
   };
 
   return (
-    <div className="runner-overlay" role="dialog" aria-modal="true" aria-label="Dino-Sprint">
-      <div className="runner-panel">
-        <div className="runner-header">
-          <h2 className="runner-title">Dino-Sprint</h2>
-          <button type="button" className="runner-close" aria-label="Schliessen" onClick={onClose}>✕</button>
-        </div>
-        <div className="runner-stage" ref={wrapRef}>
-          <canvas
-            ref={canvasRef}
-            className="runner-canvas"
-            onPointerDown={onPointerDown}
-            onPointerUp={jumpUp}
-            onPointerCancel={jumpUp}
-            onPointerLeave={jumpUp}
-            onContextMenu={(e) => e.preventDefault()}
-          />
-          {phase === 'ready' && (
-            <div className="runner-screen runner-screen--ready" aria-live="polite">
-              <p className="runner-big">Tippen zum Starten</p>
-              <p className="runner-hint">Tippen / Leertaste = Springen (halten = höher) · ↓ = Ducken</p>
-            </div>
-          )}
-          {phase === 'over' && (
-            <div className="runner-screen" aria-live="polite">
-              <p className="runner-big">Autsch!</p>
-              <p>Punkte: <strong>{result.score}</strong>{result.record && ' · Neuer Rekord!'}</p>
-              <p>Münzen: <strong>{result.coins}</strong></p>
-              <button type="button" className="runner-again" onClick={start} autoFocus>Nochmal</button>
-            </div>
-          )}
-        </div>
-      </div>
-    </div>
+    <GameShell
+      title={t('minigames.runner.name')}
+      phase={phase}
+      howTo={t('arcade.runner.howTo')}
+      overTitle={t('arcade.runner.over')}
+      result={result}
+      onStart={start}
+      onClose={onClose}
+      stageRef={wrapRef}
+    >
+      <canvas
+        ref={canvasRef}
+        className="runner-canvas"
+        onPointerDown={onPointerDown}
+        onPointerUp={jumpUp}
+        onPointerCancel={jumpUp}
+        onPointerLeave={jumpUp}
+        onContextMenu={(e) => e.preventDefault()}
+      />
+    </GameShell>
   );
 }

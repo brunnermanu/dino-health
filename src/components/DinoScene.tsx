@@ -1,4 +1,4 @@
-import { useRef, type ReactNode } from 'react';
+import { useMemo, useRef, type ReactNode } from 'react';
 import type { Expedition } from '../domain/catalog/expeditions';
 import { ExpeditionBackdrop, ExpeditionForeground } from './ExpeditionBackdrop';
 import { ExpeditionBackgroundDinos, HomeBackgroundDinos } from './BackgroundDinos';
@@ -9,6 +9,20 @@ import type { DinoState, Equipped, Mood, Species, Stage } from '../domain/types'
 import { DinoSprite } from './dino/DinoSprite';
 import { SpeechBubble, type BubbleContent } from './SpeechBubble';
 import type { Buff } from './dino/Effects';
+import { SeasonalBackdrop } from './SeasonalBackdrop';
+import { MAX_GROWTH, SEASONS, detectHemisphere, seasonOf, type Season } from '../domain/season';
+
+/** Dev-only preview: `?season=winter&growth=8` overrides the home meadow. */
+function devSeasonOverride(): { season?: Season; growth?: number } {
+  if (!import.meta.env.DEV || typeof window === 'undefined') return {};
+  const params = new URLSearchParams(window.location.search);
+  const season = params.get('season') as Season | null;
+  const growth = params.get('growth');
+  return {
+    season: season && SEASONS.includes(season) ? season : undefined,
+    growth: growth !== null && growth !== '' && !Number.isNaN(Number(growth)) ? Number(growth) : undefined,
+  };
+}
 
 interface DinoSceneProps {
   species: Species;
@@ -31,6 +45,10 @@ interface DinoSceneProps {
   overlay?: ReactNode;
   /** Extra element in the scene that doesn't interrupt the dino (e.g. the lucky egg). */
   decor?: ReactNode;
+  /** Season of the home meadow (default: from `now` + the device's hemisphere). */
+  season?: Season;
+  /** Growth level of the home meadow, 0..MAX_GROWTH (see `growthLevel(progressDays(data))`). */
+  growth?: number;
 }
 
 /** The dino's little world: sky, ground and the dino moving around in it. */
@@ -50,6 +68,8 @@ export function DinoScene({
   expedition = null,
   overlay = null,
   decor = null,
+  season,
+  growth = 0,
 }: DinoSceneProps) {
   const sceneRef = useRef<HTMLDivElement>(null);
   const spriteRef = useRef<HTMLDivElement>(null);
@@ -61,10 +81,15 @@ export function DinoScene({
   const showBubble = !!bubble && !overlay && behavior.activity !== 'sleep';
   const placement = useBubblePlacement(showBubble, sceneRef, spriteRef, bubbleRef);
 
+  const hemisphere = useMemo(() => detectHemisphere(), []);
+  const devOverride = useMemo(devSeasonOverride, []);
+  const sceneSeason = devOverride.season ?? season ?? seasonOf(now, hemisphere);
+  const sceneGrowth = Math.max(0, Math.min(MAX_GROWTH, Math.floor(devOverride.growth ?? growth)));
+
   return (
     <div
       ref={sceneRef}
-      className={`scene ${night ? 'scene--night' : 'scene--day'} scene--${mood} ${expedition ? `scene--exp scene--exp-${expedition.scene}` : ''}`}
+      className={`scene ${night ? 'scene--night' : 'scene--day'} scene--${mood} ${expedition ? `scene--exp scene--exp-${expedition.scene}` : `scene--${sceneSeason}`}`}
     >
       {expedition ? (
         <div className="scene__sky scene__sky--exp" aria-hidden>
@@ -85,6 +110,8 @@ export function DinoScene({
         </span>
       )}
       <div className="scene__ground" aria-hidden />
+      {/* Seasonal meadow details: above the ground, behind all dinos and the bubble. */}
+      {!expedition && <SeasonalBackdrop season={sceneSeason} growth={sceneGrowth} night={night} />}
       {/* Background dinos stand ON the meadow: drawn after the ground, before the active dino. */}
       {expedition ? (
         <ExpeditionBackgroundDinos dinos={backgroundDinos} scene={expedition.scene} night={night} />

@@ -112,6 +112,25 @@ export const healthService = {
   },
 
   /**
+   * Exact steps from a timestamp (e.g. the start of an expedition) until now –
+   * independent of calendar days, so steps walked before the start never count.
+   */
+  async getStepsSince(startIso: string): Promise<number | null> {
+    if (!isAndroid()) return null;
+    const start = new Date(startIso);
+    const end = new Date();
+    if (!(start.getTime() < end.getTime())) return 0;
+    const { samples } = await Health.queryAggregated({
+      dataType: 'steps',
+      bucket: 'day',
+      aggregation: 'sum',
+      startDate: start.toISOString(),
+      endDate: end.toISOString(),
+    });
+    return samples.reduce((sum, sample) => sum + Math.round(sample.value), 0);
+  },
+
+  /**
    * Night sleep in minutes, keyed by the day of waking up (the night before
    * `fromKey` is included). Naps ending in the afternoon are ignored.
    */

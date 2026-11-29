@@ -5,16 +5,18 @@ import { DinoScene } from '../components/DinoScene';
 import type { Buff } from '../components/dino/Effects';
 import { PALETTES } from '../components/dino/palette';
 import { LuckyEggButton, LuckyEggModal } from '../components/LuckyEgg';
-import { RunnerGame } from '../components/minigame/RunnerGame';
+import { GameHub } from '../components/minigame/GameHub';
 import { RelaxButton } from '../components/RelaxButton';
 import { DevTools } from '../components/ui/DevTools';
-import { Lock, usePaywall } from '../components/ui/Paywall';
+import { usePaywall } from '../components/ui/Paywall';
 import { ProgressBar } from '../components/ui/ProgressBar';
 import { formatDayShort } from '../domain/date';
 import * as Dino from '../domain/dino';
 import * as Game from '../domain/game';
 import { isSkin, shopItemById } from '../domain/catalog/shop';
 import { FRUIT_GOAL, LUCKY_EGG, MINIGAME, WORKOUT } from '../domain/rules';
+import { fmt, formatTime, t } from '../i18n';
+import { growthLevel, progressDays } from '../domain/season';
 import { MOOD_LABELS, NEXT_STAGE_TEXT, STAGE_LABELS, speciesInfo } from '../domain/species';
 import type { ReminderKind, Settings, WorkoutTier } from '../domain/types';
 import { activeReminder, reminderText } from '../reminders/reminderService';
@@ -31,8 +33,6 @@ interface DashboardProps {
   /** Treasure chest animation (rendered inside the scene). */
   reveal: ReactNode;
 }
-
-const fmt = (n: number) => n.toLocaleString('de-CH');
 
 const formatSleep = (minutes: number) => `${Math.floor(minutes / 60)} h ${String(Math.round(minutes % 60)).padStart(2, '0')} min`;
 
@@ -86,7 +86,7 @@ export function Dashboard({ store, onToast, onNavigate, now, reveal }: Dashboard
     if (goalDone && !dino.today.goalCelebrated) {
       actions.markGoalCelebrated();
       fire('celebrate');
-      onToast(`🎉 Tagesziel erreicht! ${dino.name} ist ausser sich vor Freude!`);
+      onToast(t('dashboard.toast.goal', { name: dino.name }));
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [goalDone, dino.today.goalCelebrated]);
@@ -95,7 +95,7 @@ export function Dashboard({ store, onToast, onNavigate, now, reveal }: Dashboard
   const earned = dino.today.restTokenEarned;
   const earnedRef = useRef(earned);
   useEffect(() => {
-    if (earned && !earnedRef.current) onToast('🌴 Schritt-Meilenstein! Du hast dir eine Ruhetag-Marke verdient.');
+    if (earned && !earnedRef.current) onToast(t('dashboard.toast.restToken'));
     earnedRef.current = earned;
   }, [earned, onToast]);
 
@@ -111,23 +111,26 @@ export function Dashboard({ store, onToast, onNavigate, now, reveal }: Dashboard
       'fruit',
       actions.logFruit(),
       portion === FRUIT_GOAL
-        ? `🥦 Früchte-Ziel geschafft! ${FRUIT_GOAL} Portionen – Bonuspunkte!`
+        ? t('dashboard.toast.fruitGoal', { goal: FRUIT_GOAL })
         : portion > FRUIT_GOAL
-          ? `🍎 Extra-Portion! Zusatzpunkte für ${dino.name}.`
-          : `🍎 ${dino.name} freut sich über die Vitamine! (${portion}/${FRUIT_GOAL})`,
-      'Tageslimit für Obst-Punkte erreicht – trotzdem super! 🥦',
+          ? t('dashboard.toast.fruitExtra', { name: dino.name })
+          : t('dashboard.toast.fruit', { name: dino.name, portion, goal: FRUIT_GOAL }),
+      t('dashboard.toast.fruitLimit'),
     );
   };
-  const onStretch = () =>
-    reward('workout', actions.logStretch(), `🧘 ${dino.name} streckt sich mit dir!`, 'Tageslimit für Stretching-Punkte erreicht – stark! 🧘');
+  const onStretch = () => reward('workout', actions.logStretch(), t('dashboard.toast.stretch', { name: dino.name }), t('dashboard.toast.stretchLimit'));
+  /** One workout per day: once anything is recorded (manual or Health Connect) the buttons are locked. */
+  const workoutLocked = Dino.workoutLogged(dino.today);
   const onWorkout = (tier: WorkoutTier) => {
-    const next: WorkoutTier = dino.today.workoutMinutes === tier ? 0 : tier;
-    actions.setWorkout(next);
-    if (next > 0) {
-      setBuff({ type: 'workout', key: Date.now() });
-      fire('celebrate');
-      onToast(next >= WORKOUT.goalMinutes ? `💪 ${next} Minuten! Das Aktivitätsziel ist erfüllt – ${dino.name} bleibt topfit.` : `💪 ${next} Minuten Workout eingetragen!`);
-    }
+    if (workoutLocked) return;
+    actions.setWorkout(tier);
+    setBuff({ type: 'workout', key: Date.now() });
+    fire('celebrate');
+    onToast(
+      tier >= WORKOUT.goalMinutes
+        ? t('dashboard.toast.workoutFull', { minutes: tier, name: dino.name })
+        : t('dashboard.toast.workout', { minutes: tier, percent: Math.round((tier / WORKOUT.goalMinutes) * 100) }),
+    );
   };
 
   const openLuckyEgg = () => {
@@ -138,10 +141,7 @@ export function Dashboard({ store, onToast, onNavigate, now, reveal }: Dashboard
     }
   };
 
-  const startMinigame = () => {
-    if (!Game.canPlayMinigame(data)) return paywall('minigame');
-    setPlaying(true);
-  };
+  const openArcade = () => setPlaying(true);
 
   // ---- Reminder speech bubble ----
   const reminder = night || resting ? null : (forcedReminder ?? activeReminder({ dino, now, office: settings.officeReminders }));
@@ -156,7 +156,7 @@ export function Dashboard({ store, onToast, onNavigate, now, reveal }: Dashboard
           else if (reminder === 'desk') onStretch();
           else {
             actions.snoozeReminder('walk');
-            onToast(`👟 Viel Spass! ${dino.name} freut sich auf jeden Schritt.`);
+            onToast(t('dashboard.toast.walk', { name: dino.name }));
           }
         },
         onLater: () => {
@@ -167,19 +167,22 @@ export function Dashboard({ store, onToast, onNavigate, now, reveal }: Dashboard
     : null;
 
   const stepGoal = dino.today.stepGoal;
+  const goalRatio = Dino.goalProgress(dino.today);
+  const share = Dino.workoutShare(dino.today);
+  const missing = Dino.stepsToGoal(dino.today);
   const stageHint =
     progress.next === null
-      ? 'Voll ausgewachsen – ein echtes Kraftpaket!'
-      : `Noch ${fmt(progress.remaining)} Schritte ${NEXT_STAGE_TEXT[progress.next]}`;
+      ? t('dashboard.stage.adult')
+      : t('dashboard.stage.remaining', { steps: progress.remaining, next: NEXT_STAGE_TEXT[progress.next] });
 
   const moodText = night
     ? egg
-      ? 'Das Ei ruht im Mondschein …'
-      : `${dino.name} schläft tief und fest 💤`
+      ? t('dashboard.mood.eggNight')
+      : t('dashboard.mood.sleeping', { name: dino.name })
     : egg
       ? stage === 'egg'
-        ? 'Das Ei wartet auf deine Schritte …'
-        : 'Es knackt und bewegt sich im Ei!'
+        ? t('dashboard.mood.egg')
+        : t('dashboard.mood.cracked')
       : MOOD_LABELS[mood];
 
   const week = dino.history.slice(-6);
@@ -198,16 +201,16 @@ export function Dashboard({ store, onToast, onNavigate, now, reveal }: Dashboard
           </span>
         </div>
         <div className="dash-header__badges">
-          <span className="badge" title="Stärke-Level">⚡ Lvl {Dino.level(dino)}</span>
-          {dino.streak > 0 && <span className="badge badge--streak" title="Tage in Folge">🔥 {dino.streak}</span>}
-          <button type="button" className="badge badge--coins" title="Dino-Münzen" onClick={() => onNavigate('shop')}>
+          <span className="badge" title={t('dashboard.badge.level')}>⚡ {t('dashboard.badge.lvl', { level: Dino.level(dino) })}</span>
+          {dino.streak > 0 && <span className="badge badge--streak" title={t('dashboard.badge.streak')}>🔥 {dino.streak}</span>}
+          <button type="button" className="badge badge--coins" title={t('dashboard.badge.coins')} onClick={() => onNavigate('shop')}>
             🪙 {fmt(Game.coinBalance(data))}
           </button>
-          {profile.gems > 0 && <span className="badge badge--gems" title="Edelsteine">💎 {profile.gems}</span>}
+          {profile.gems > 0 && <span className="badge badge--gems" title={t('dashboard.badge.gems')}>💎 {profile.gems}</span>}
         </div>
       </header>
 
-      {resting && <p className="banner banner--relax">🌴 Ruhetag bis morgen 06:00 Uhr – {dino.name} schlürft einen kühlen Drink in der Hängematte.</p>}
+      {resting && <p className="banner banner--relax">{t('dashboard.resting', { name: dino.name })}</p>}
 
       <section className="dino-stage">
         <DinoScene
@@ -223,6 +226,7 @@ export function Dashboard({ store, onToast, onNavigate, now, reveal }: Dashboard
           equipped={adult ? dino.equipped : {}}
           backgroundDinos={Game.backgroundDinos(data)}
           now={now}
+          growth={growthLevel(progressDays(data))}
           expedition={landscape}
           overlay={reveal}
           decor={lucky && !night ? <LuckyEggButton onOpen={openLuckyEgg} /> : null}
@@ -237,80 +241,96 @@ export function Dashboard({ store, onToast, onNavigate, now, reveal }: Dashboard
         {expedition && <ExpeditionBar view={expedition} onAbandon={actions.abandonExpedition} />}
         {canStartExpedition && (
           <button type="button" className="expedition-cta" onClick={actions.openExpeditionPicker}>
-            🧭 Auf Expedition gehen?
+            {t('dashboard.expeditionCta')}
           </button>
         )}
-        {!adult && !egg && <p className="bar__note">🔒 Gadgets & Expeditionen gibt’s, sobald {dino.name} ausgewachsen ist.</p>}
-        <ProgressBar tone="steps" icon="👣" label="Schritte heute" value={steps} max={stepGoal} />
+        {!adult && !egg && <p className="bar__note">{t('dashboard.lockedUntilAdult', { name: dino.name })}</p>}
+        {/* Daily goal: steps + workout share (60 min = 100 %, 45 = 75 %, 30 = 50 %). */}
+        <ProgressBar
+          tone="steps"
+          icon="👣"
+          label={t('dashboard.stepsToday')}
+          value={Math.round(goalRatio * 1000)}
+          max={1000}
+          valueLabel={`${fmt(steps)} / ${fmt(stepGoal)}`}
+        />
+        {share > 0 && (
+          <p className="bar__note">
+            {goalDone
+              ? t('dashboard.workoutShareDone', { percent: Math.round(share * 100) })
+              : t('dashboard.workoutShare', { percent: Math.round(share * 100), steps: missing })}
+          </p>
+        )}
         {!dino.today.luckyEggOpened && steps < LUCKY_EGG.steps && (
-          <p className="bar__note">🎁 Noch {fmt(LUCKY_EGG.steps - steps)} Schritte bis zum Glücks-Ei</p>
+          <p className="bar__note">{t('dashboard.luckyEggIn', { steps: LUCKY_EGG.steps - steps })}</p>
         )}
         <div>
-          <ProgressBar tone="energy" icon="⚡" label="Energie" value={energy} max={100} valueLabel={`${energy}%`} />
+          <ProgressBar tone="energy" icon="⚡" label={t('dashboard.energy')} value={energy} max={100} valueLabel={`${energy}%`} />
           <p className="bar__note">
             {sleep === null
-              ? `😴 Keine Schlafdaten – Start mit ${Dino.morningEnergy(dino)} %. Früchte, Schritte & Workouts füllen auf.`
-              : `😴 Letzte Nacht: ${formatSleep(sleep)}${Dino.isGroggy(dino) ? ' – ein Spaziergang macht wach!' : ''}`}
+              ? t('dashboard.sleep.none', { energy: Dino.morningEnergy(dino) })
+              : t(Dino.isGroggy(dino) ? 'dashboard.sleep.lastNightGroggy' : 'dashboard.sleep.lastNight', { sleep: formatSleep(sleep) })}
           </p>
         </div>
-        <ProgressBar tone="health" icon="❤️" label="Gesundheit" value={health} max={100} valueLabel={`${health}%`} />
+        <ProgressBar tone="health" icon="❤️" label={t('dashboard.health')} value={health} max={100} valueLabel={`${health}%`} />
         {progress.next ? (
           <div>
             <ProgressBar
               tone="xp"
               icon="🌱"
-              label={`Wachstum: ${STAGE_LABELS[stage]} → ${STAGE_LABELS[progress.next]}`}
+              label={t('dashboard.growth', { from: STAGE_LABELS[stage], to: STAGE_LABELS[progress.next] })}
               value={progress.current}
               max={progress.target}
               valueLabel={`${fmt(progress.current)} / ${fmt(progress.target)}`}
             />
             <p className="bar__note">
-              🐾 Noch <strong>{fmt(progress.remaining)}</strong> Schritte {NEXT_STAGE_TEXT[progress.next]} · {fmt(Dino.lifetimeSteps(dino))} Schritte gesammelt
+              {t('dashboard.growthNote', { steps: progress.remaining, next: NEXT_STAGE_TEXT[progress.next], total: Dino.lifetimeSteps(dino) })}
             </p>
           </div>
         ) : (
-          <p className="bar__note">🌳 {dino.name} ist ausgewachsen – {fmt(Dino.lifetimeSteps(dino))} Schritte gesammelt.</p>
+          <p className="bar__note">{t('dashboard.grownUp', { name: dino.name, total: Dino.lifetimeSteps(dino) })}</p>
         )}
       </section>
 
       <section className="card goals">
-        <h2>Tagesziele</h2>
+        <h2>{t('dashboard.goals.title')}</h2>
         <div className="goal-row">
           <button type="button" className="quick quick--fruit" onClick={onFruit}>
             <span className="quick__icon" aria-hidden>🍎</span>
-            <span className="quick__label">Obst/Gemüse +1</span>
+            <span className="quick__label">{t('dashboard.goals.fruit')}</span>
             <span className="quick__count">
               {dino.today.fruit}/{FRUIT_GOAL} {dino.today.fruit >= FRUIT_GOAL ? '✓' : ''}
-              {dino.today.fruit > FRUIT_GOAL ? ` · +${dino.today.fruit - FRUIT_GOAL} extra` : ''}
+              {dino.today.fruit > FRUIT_GOAL ? ` · ${t('dashboard.goals.fruitExtra', { count: dino.today.fruit - FRUIT_GOAL })}` : ''}
             </span>
           </button>
           <button type="button" className="quick quick--workout" onClick={onStretch}>
             <span className="quick__icon" aria-hidden>🧘</span>
-            <span className="quick__label">Stretching</span>
-            <span className="quick__count">{Dino.stretchCount(dino.today)} heute</span>
+            <span className="quick__label">{t('dashboard.goals.stretch')}</span>
+            <span className="quick__count">{t('dashboard.goals.stretchCount', { count: Dino.stretchCount(dino.today) })}</span>
           </button>
         </div>
         {dino.today.fruit > 0 && (
           <button type="button" className="link goals__undo" onClick={actions.undoFruit}>
-            Portion zurücknehmen
+            {t('dashboard.goals.undoFruit')}
           </button>
         )}
 
         <div className="workout">
           <span className="workout__label">
-            💪 Workout heute: <strong>{workout ? `${Math.round(workout)} min` : '–'}</strong>
-            {syncedTier > 0 && <span className="pill pill--small pill--synced">✓ Health Connect · +Bonus</span>}
+            {t('dashboard.workout.today')} <strong>{workout ? `${Math.round(workout)} min` : '–'}</strong>
+            {Dino.syncedMinutes(dino.today) > 0 && (
+              <span className="pill pill--small pill--synced">{syncedTier > 0 ? t('dashboard.workout.syncedBonus') : t('dashboard.workout.synced')}</span>
+            )}
           </span>
-          <div className="workout__tiers" role="group" aria-label="Workout eintragen">
+          <div className="workout__tiers" role="group" aria-label={t('dashboard.workout.aria')}>
             {WORKOUT.tiers.map((tier) => {
-              const verified = syncedTier >= tier;
-              const active = dino.today.workoutMinutes === tier || verified;
+              const active = dino.today.workoutMinutes === tier || (dino.today.workoutMinutes === 0 && Dino.workoutTier(dino.today) === tier);
               return (
                 <button
                   key={tier}
                   type="button"
                   className={`chip ${active ? 'chip--active' : ''}`}
-                  disabled={verified}
+                  disabled={workoutLocked}
                   aria-pressed={active}
                   onClick={() => onWorkout(tier)}
                 >
@@ -319,13 +339,16 @@ export function Dashboard({ store, onToast, onNavigate, now, reveal }: Dashboard
               );
             })}
           </div>
-          <p className="bar__note">
-            Ein 60-Minuten-Workout erfüllt das Aktivitätsziel – auch bei wenig Schritten. Expeditionen zählen nur Schritte.
-          </p>
+          {dino.today.workoutMinutes > 0 && Dino.syncedMinutes(dino.today) === 0 && (
+            <button type="button" className="link goals__undo" onClick={() => actions.setWorkout(0)}>
+              {t('dashboard.workout.undo')}
+            </button>
+          )}
+          <p className="bar__note">{workoutLocked ? t('dashboard.workout.lockedNote') : t('dashboard.workout.note')}</p>
         </div>
       </section>
 
-      {(snacks.length > 0 || profile.minigameUnlocked) && (
+      {
         <section className="card extras">
           {snacks.map(([id, count]) => {
             const item = shopItemById(id);
@@ -341,29 +364,27 @@ export function Dashboard({ store, onToast, onNavigate, now, reveal }: Dashboard
                   onToast(result.ok ? `${item.emoji} ${dino.name} futtert ${item.name}!` : result.reason);
                 }}
               >
-                {item.emoji} Füttern ×{count}
+                {t('dashboard.feed', { emoji: item.emoji, count })}
               </button>
             );
           })}
-          {profile.minigameUnlocked && (
-            <button type="button" className="chip" onClick={startMinigame}>
-              🕹️ Dino-Sprint {!Game.canPlayMinigame(data) && <Lock />}
-              {dino.today.minigameCoins > 0 && ` · ${dino.today.minigameCoins}/${MINIGAME.maxCoinsPerDay} 🪙`}
-            </button>
-          )}
+          <button type="button" className="chip" onClick={openArcade}>
+            {t('dashboard.arcade')}
+            {dino.today.minigameCoins > 0 && ` · ${dino.today.minigameCoins}/${MINIGAME.maxCoinsPerDay} 🪙`}
+          </button>
         </section>
-      )}
+      }
 
       {profile.relaxTokens > 0 && !resting && !goalDone && (
         <section className="card relax-card relax-card--inline">
-          <span>🌴 {profile.relaxTokens}× Ruhetag-Marke – heute ein Ruhetag?</span>
+          <span>{t('dashboard.relaxOffer', { count: profile.relaxTokens })}</span>
           <RelaxButton data={data} actions={actions} onToast={onToast} />
         </section>
       )}
 
       {import.meta.env.DEV && devTools && (
         <section className="card card--dev">
-          <h2>🛠 Dev-Profil</h2>
+          <h2>🛠 Dev</h2>
           <DevTools
             actions={actions}
             settings={settings}
@@ -377,23 +398,25 @@ export function Dashboard({ store, onToast, onNavigate, now, reveal }: Dashboard
       )}
 
       <section className="card">
-        <h2>Letzte Tage</h2>
+        <h2>{t('dashboard.history.title')}</h2>
         {week.length === 0 ? (
-          <p className="muted">Hier erscheint dein Verlauf, sobald der erste Tag abgeschlossen ist.</p>
+          <p className="muted">{t('dashboard.history.empty')}</p>
         ) : (
           <div className="history">
             {[...week, null].map((day) => {
               const s = day ? day.steps : steps;
               const done = day ? day.goalReached : goalDone;
+              // Every day is drawn against the goal that was valid on that day.
+              const goal = day ? (day.stepGoal ?? stepGoal) : stepGoal;
               return (
                 <div key={day?.date ?? 'today'} className="history__day">
                   <div className="history__bar">
                     <div
                       className={`history__fill ${done ? 'history__fill--done' : ''}`}
-                      style={{ height: `${Math.min(100, (s / stepGoal) * 100)}%` }}
+                      style={{ height: `${done ? 100 : Math.min(100, (s / goal) * 100)}%` }}
                     />
                   </div>
-                  <span>{day ? formatDayShort(day.date) : 'Heute'}</span>
+                  <span>{day ? formatDayShort(day.date) : t('common.today')}</span>
                 </div>
               );
             })}
@@ -409,19 +432,19 @@ export function Dashboard({ store, onToast, onNavigate, now, reveal }: Dashboard
           onClose={() => setLoot(null)}
           onPlay={() => {
             setLoot(null);
-            startMinigame();
+            openArcade();
           }}
         />
       )}
       {playing && (
-        <RunnerGame
+        <GameHub
+          data={data}
           color={palette.body}
           accent={palette.accent}
-          highScore={profile.minigameHighScore}
-          onGameOver={(score, coins) => {
-            const granted = actions.recordMinigameRun(score, coins);
-            if (granted > 0) onToast(`🪙 +${granted} Münzen aus dem Dino-Sprint!`);
-          }}
+          onRecord={(gameId, score, coins) => actions.recordMinigameRun(score, coins, gameId)}
+          // The hub shows its own toast above the game overlay (the app toast would sit behind it).
+          onToast={() => undefined}
+          onPremium={() => paywall('minigame')}
           onClose={() => setPlaying(false)}
         />
       )}
@@ -435,50 +458,48 @@ function ExpeditionBar({ view, onAbandon }: { view: Game.ExpeditionView; onAband
   const [dark, light] = expedition.theme;
   const remaining = Math.max(0, expedition.steps - steps);
   const abandon = () => {
-    if (window.confirm(`Expedition „${expedition.name}“ wirklich abbrechen? Die gesammelten Schritte gehen verloren.`)) onAbandon();
+    if (window.confirm(t('dashboard.exp.confirmAbandon', { name: expedition.name }))) onAbandon();
   };
   return (
     <div className="expedition-bar" style={{ '--exp-a': dark, '--exp-b': light } as CSSProperties}>
       <ProgressBar
         tone="expedition"
         icon={expedition.emoji}
-        label={`Expedition: ${expedition.name}`}
+        label={t('dashboard.exp.label', { name: expedition.name })}
         value={Math.min(steps, expedition.steps)}
         max={expedition.steps}
-        valueLabel={status === 'active' ? (remaining ? `noch ${fmt(remaining)}` : 'geschafft!') : '✓'}
+        valueLabel={status === 'active' ? (remaining ? t('dashboard.exp.remaining', { steps: remaining }) : t('dashboard.exp.done')) : '✓'}
       />
       {status === 'active' && (
         <p className="bar__note">
-          {startDate === view.today ? 'Heute gestartet' : `Seit ${formatDayShort(startDate)} unterwegs`} – die Schritte zählen über mehrere Tage.{' '}
+          {startDate === view.today ? t('dashboard.exp.startedToday', { steps }) : t('dashboard.exp.since', { day: formatDayShort(startDate), steps })}{' '}
           <button type="button" className="link" onClick={abandon}>
-            Abbrechen
+            {t('common.cancel')}
           </button>
         </p>
       )}
-      {status === 'claimed' && treasureId && (
-        <p className="bar__note">🎁 Mitgebracht: {treasureById(treasureId)?.name} – jetzt im Museum ausgestellt.</p>
-      )}
+      {status === 'claimed' && treasureId && <p className="bar__note">{t('dashboard.exp.brought', { treasure: treasureById(treasureId)?.name ?? '' })}</p>}
     </div>
   );
 }
 
 function SyncLine({ settings, status, onRefresh }: { settings: Settings; status: SyncStatus; onRefresh: () => void }) {
   if (!settings.healthConnected) {
-    return <p className="sync muted">Health Connect nicht verbunden – siehe Einstellungen.</p>;
+    return <p className="sync muted">{t('dashboard.sync.disconnected')}</p>;
   }
   const text =
     status.state === 'syncing'
-      ? 'Synchronisiere …'
+      ? t('dashboard.sync.syncing')
       : status.state === 'ok'
-        ? `Health Connect · ${status.at.toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit' })}`
+        ? `Health Connect · ${formatTime(status.at)}`
         : status.state === 'error'
           ? status.message
-          : 'Health Connect verbunden';
+          : t('dashboard.sync.connected');
   return (
     <p className="sync muted">
       {text}
       <button type="button" className="link" onClick={onRefresh} disabled={status.state === 'syncing'}>
-        Aktualisieren
+        {t('dashboard.sync.refresh')}
       </button>
     </p>
   );

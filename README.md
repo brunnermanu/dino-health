@@ -1,6 +1,6 @@
 # 🦖 Health Dino
 
-Fitness-Tamagotchi: Ein Dino (T-Rex, Triceratops oder Langhals) wächst mit deinen Schritten aus Google Health Connect – vom Ei über Riss, Schlüpfen und Kleinkind bis zum ausgewachsenen Kraftpaket. Er spaziert über den Bildschirm, setzt sich, schnuppert, schläft nachts und springt vor Freude, wenn du dein Tagesziel erreichst. Dein Schlaf (z. B. von Garmin) bestimmt, wie fit er morgens ist.
+Fitness-Tamagotchi: Ein Dino (T-Rex, Triceratops oder Brachiosaurus) wächst mit deinen Schritten aus Google Health Connect – vom Ei über Riss, Schlüpfen und Kleinkind bis zum ausgewachsenen Kraftpaket. Er spaziert über den Bildschirm, setzt sich, schnuppert, schläft nachts und springt vor Freude, wenn du dein Tagesziel erreichst. Dein Schlaf (z. B. von Garmin) bestimmt, wie fit er morgens ist.
 
 React + TypeScript + Vite, als Android-App verpackt mit Capacitor 8.
 
@@ -119,12 +119,23 @@ Tabs lassen sich direkt per URL-Hash öffnen: `#museum`, `#shop`, `#settings`.
 - **Gehege (Tab 🦕):** Kachelraster aller Dinos. Der aktive Dino des Tages wächst und geht auf Expedition. Pausierte Dinos frieren ein (`Dino.freeze/thaw`), der heutige Tageslog wandert zum neuen aktiven Dino. **Meister-Dinos** (100 %: ausgewachsen, alle Sidequests, spielbare Sammlung komplett) bringen +500 🪙 und +15 💎, erhalten einen Pokal, sind nicht mehr spielbar und öffnen nur ihre Garderobe.
 - **3 geheime Arten** (Stegosaurus, Parasaurolophus, Ankylosaurus) mit eigenen Expeditionen, Schätzen, Quests, Skins und Gadgets. Sie schlüpfen nur aus **geheimnisvollen Eiern**: alle 120.000 Gesamtschritte und für jeden Meister-Dino.
 - **Hintergrund-Dinos:** Alle anderen Dinos leben in der Dino-Welt. Sie laufen herum, verlassen das Bild, sitzen oder liegen (zeitbasiert, auch über Stunden), spielen zusammen und schlafen von 21:30 bis 06:00 Uhr. Auf Expeditionen gucken sie hinter Felsen/Palmen hervor oder wandern in der Ferne mit.
-- **Expeditionen:** Steps zählen über mehrere Tage, Workouts zählen nicht. 7 Biome (Kristallhöhle, Farn-Dschungel, Nebelwald, Vulkan, Gletscher, Lagune, Canyon) mit Vordergrund-Ebene. Die Schatztruhe öffnet sich auf jedem Screen (`profile.pendingReveal`), beim nächsten Start oder per lokaler Push-Notification.
+- **Expeditionen:** Steps zählen über mehrere Tage, Workouts zählen nicht. 7 Landschaften (Kristallhöhle, Farn-Dschungel, Nebelwald, Vulkan, Gletscher, Lagune, Canyon) mit Vordergrund-Ebene. Die Schatztruhe öffnet sich auf jedem Screen (`profile.pendingReveal`), beim nächsten Start oder per lokaler Push-Notification.
 - **Tagesziele:** 3 Portionen Obst/Gemüse (+Bonus, Extra-Portionen geben Zusatzpunkte). Workouts mit 30/45/60 min, manuell oder synchronisiert (zählt nie doppelt, Sync-Bonus 5/8/10 🪙). Stretching wird separat gezählt. **60 min erfüllen das Aktivitätsziel.** Energie ab 06:00 Uhr: ≥ 7 h Schlaf → 100 %, ohne Schlafdaten 80 %.
 - **Glücks-Ei ab 5.000 Schritten:** 30–50 Münzen, eine Ruhetag-Marke, eine Bommelmütze oder die Freischaltung des Minigames „Dino-Sprint“ (max. 20 🪙/Tag).
 - **Ruhetage:** bis zu 2 pro Woche verdienen (Tage mit 12.000 Schritten) und nehmen. Sie gelten bis zum nächsten Morgen um 06:00 Uhr. Der Dino liegt in der Hängematte und schlürft einen Drink.
 - **Shop:** Preise in Münzen, Edelsteinen oder doppelten Schätzen. Snacks zum Füttern. Sichtbar ist nur, was zum aktiven Dino oder zu Meister-Dinos gehört. Gadgets nur für ausgewachsene Dinos.
-- **Freemium:** `isPremium` = Google-Play-Einmalkauf `health_dino_lifetime` (`src/billing/billingService.ts`, @capgo/native-purchases). Er wird bei jedem Start geprüft, „Käufe wiederherstellen“ gibt es in den Einstellungen und auf der Paywall. Kostenlos sind der erste Starter-Dino, alle Trackings, die ersten 2 Biome je Art und die Basis-Artikel.
+- **Freemium:** `isPremium` = Google-Play-Einmalkauf `health_dino_lifetime` (`src/billing/billingService.ts`, @capgo/native-purchases). Er wird bei jedem Start geprüft, „Käufe wiederherstellen“ gibt es in den Einstellungen und auf der Paywall. Kostenlos sind der erste Starter-Dino, alle Trackings, die ersten 2 Landschaften je Art und die Basis-Artikel.
 - **Backup:** „Spielstand sichern“ (JSON über das Share-Sheet) und „Spielstand laden“ (File-Picker), siehe `persistence/backup.ts`. Die Android-Auto-Backup-Funktion ist deaktiviert. „App zurücksetzen“ löscht die lokalen Daten der jeweiligen App.
 - **Dev/Release:** Die Debug-Variante hat `applicationIdSuffix ".dev"` und heisst „Health Dino DEV“. Im Code gibt es zwei Speicher-Profile, `main` (echte Daten) und `dev` (Experimentier-Dino). Dev-Tools inklusive `isPremium`-Toggle gibt es nur bei `import.meta.env.DEV` im Dev-Profil, im Production-Bundle sind sie entfernt.
 - **App-Icon:** Dino mit Hantel als Adaptive Icon (Vektor + monochrom) mit PNG-Fallbacks. Quellen liegen in `assets/icon/`, dort auch das 512er-Play-Store-Icon.
+
+## Version 3 – Überblick (Update 2026-11)
+
+- **Expeditionen zählen getrennt:** Der Tageszähler läuft unverändert weiter; eine Expedition merkt sich beim Start die Tagesschritte (Baseline) und fragt zusätzlich Health Connect ab dem exakten Start-Zeitstempel ab (`domain/expedition.ts`). Mehrtägig über Mitternacht hinweg.
+- **Workouts aufs Tagesziel:** 30 min = ½, 45 min = ¾, 60 min = ganzes Ziel (linear `min(min/60, 1)`), kombiniert mit den Schritten. Ein Workout pro Tag – danach sind die Buttons gesperrt (auch bei Sync über Health Connect).
+- **Sidequests:** Tages-Meilensteine (z. B. 15.000 Schritte an *einem* Tag) zeigen 0 % bis zum Erreichen. „Brüllend fit“ zählt nur echte Workouts.
+- **Schrittziel** gilt ab dem nächsten Tag, jeder Tag speichert sein eigenes Ziel (Historie bleibt unverändert).
+- **Deutsch/Englisch** (Mehr → Sprache), Übersetzungen in `src/i18n/locales`.
+- **Minispiele:** Dino-Sprint gratis (ab 15.000 Schritten oder früher übers Glücks-Ei); Vollversion: Meteoritenschauer, Fossilien-Memory, Urzeit-Hürdenlauf – nacheinander über Meilensteine freigeschaltet (`catalog/minigames.ts`).
+- **Neue Skins** mit Verläufen/Regenbogen, **jahreszeitlicher Hintergrund**, der mit deinem Fortschritt wächst.
+- **Datensicherheit:** Schema-Migrationen mit Kopie vor dem ersten Umbau, unlesbare Spielstände werden nie überschrieben, Datei-Spiegel auf Android.

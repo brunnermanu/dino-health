@@ -64,11 +64,14 @@ describe('rest day (evaluateDinoHealth)', () => {
 
   it('the rest-day milestone follows the personal goal (1.5 ×)', () => {
     let app: AppData = { ...defaultAppData(), dino: createDino('trex', 'Rexi', DAY) };
-    app = { ...app, settings: { ...app.settings, stepGoal: 10_000 }, dino: addSimulatedSteps(app.dino!, 12_000) };
+    app = { ...app, settings: { ...app.settings, stepGoal: 10_000 } };
     app = Game.syncDay(app, DAY);
+    expect(app.dino!.today.stepGoal).toBe(8_000); // a goal change applies from the next day
+    app = Game.syncDay(app, '2026-11-10');
     expect(app.dino!.today.stepGoal).toBe(10_000);
+    app = Game.syncDay({ ...app, dino: addSimulatedSteps(app.dino!, 12_000) }, '2026-11-10');
     expect(app.profile.relaxTokens).toBe(0); // needs 15,000 now
-    app = Game.syncDay({ ...app, dino: addSimulatedSteps(app.dino!, 3_000) }, DAY);
+    app = Game.syncDay({ ...app, dino: addSimulatedSteps(app.dino!, 3_000) }, '2026-11-10');
     expect(app.profile.relaxTokens).toBe(1);
   });
 
@@ -213,7 +216,7 @@ describe('lucky egg & minigame', () => {
     expect(result.loot).toEqual({ kind: 'minigame' });
     app = result.data;
     expect(Game.canPlayMinigame(app)).toBe(true);
-    expect(Game.canPlayMinigame(withPremium(app, false))).toBe(false);
+    expect(Game.canPlayMinigame(withPremium(app, false))).toBe(true); // the runner is part of the free version
     const run = Game.recordMinigameRun(app, 5_000, 30);
     expect(run.coins).toBe(20);
     expect(run.data.profile.minigameHighScore).toBe(5_000);

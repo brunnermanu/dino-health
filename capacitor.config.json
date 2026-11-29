@@ -1,5 +1,5 @@
 {
-  "appId": "com.healthdino.app",
+  "appId": "ch.healthdino.app",
   "appName": "Health Dino",
   "webDir": "dist"
 }

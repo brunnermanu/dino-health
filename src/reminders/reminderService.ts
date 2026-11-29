@@ -1,4 +1,5 @@
 import { daySteps } from '../domain/dino';
+import { t } from '../i18n';
 import { REMINDERS } from '../domain/rules';
 import type { DinoState, ReminderKind } from '../domain/types';
 
@@ -50,29 +51,12 @@ export interface ReminderText {
 }
 
 export function reminderText(kind: ReminderKind, name: string): ReminderText {
-  switch (kind) {
-    case 'fruit':
-      return {
-        title: `${name} hat Hunger auf Vitamine! 🍎`,
-        body: 'Zeit für einen gesunden Snack zwischendurch – Obst oder Gemüse?',
-        bubble: 'Ich hab Hunger auf Vitamine! 🍎 Zeit für einen gesunden Snack?',
-        action: '🍎 Gegessen!',
-      };
-    case 'desk':
-      return {
-        title: 'Schreibtisch-Pause! 🧘',
-        body: `${name} möchte sich strecken. Wie wäre es mit 2 Minuten Stretching?`,
-        bubble: 'Schreibtisch-Pause! 🧘 Strecken wir uns 2 Minuten?',
-        action: '🧘 Gestretcht!',
-      };
-    case 'walk':
-      return {
-        title: `${name} scharrt schon mit den Füssen! 👟`,
-        body: 'Schnapp dir deine Schuhe für einen kurzen Feierabend-Spaziergang.',
-        bubble: 'Ich scharre schon mit den Füssen! 👟 Kurzer Spaziergang?',
-        action: "👟 Los geht's!",
-      };
-  }
+  return {
+    title: t(`reminders.${kind}.title`, { name }),
+    body: t(`reminders.${kind}.body`, { name }),
+    bubble: t(`reminders.${kind}.bubble`),
+    action: t(`reminders.${kind}.action`),
+  };
 }
 
 // ---------------------------------------------------------------------------

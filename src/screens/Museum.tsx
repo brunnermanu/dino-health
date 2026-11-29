@@ -8,6 +8,7 @@ import * as Game from '../domain/game';
 import { SPECIES, speciesInfo } from '../domain/species';
 import type { AppData, Species } from '../domain/types';
 import type { AppActions } from '../state/useAppStore';
+import { fmt, t } from '../i18n';
 
 interface MuseumProps {
   data: AppData;
@@ -15,7 +16,6 @@ interface MuseumProps {
   onToast: (message: string) => void;
 }
 
-const fmt = (n: number) => n.toLocaleString('de-CH');
 
 export function Museum({ data, actions, onToast }: MuseumProps) {
   const { dino, profile } = data;
@@ -32,22 +32,20 @@ export function Museum({ data, actions, onToast }: MuseumProps) {
 
   const exchange = () => {
     actions.exchangeBerry();
-    onToast(`🌴 ${BERRY_COST_DUPLICATES} doppelte Schätze zu einer Ruhetag-Marke kombiniert!`);
+    onToast(t('museum.combined', { count: BERRY_COST_DUPLICATES }));
   };
 
   return (
     <main className="screen museum">
       <header className="museum__header">
-        <h1>🏛️ Schatz-Museum</h1>
-        <p className="muted">
-          {found} von {shown.length} Urzeit-Schätzen ausgestellt · {Game.masteredDinos(data).length} 🏆 Meister-Dinos
-        </p>
+        <h1>{t('museum.title')}</h1>
+        <p className="muted">{t('museum.summary', { found, total: shown.length, masters: Game.masteredDinos(data).length })}</p>
       </header>
 
       <section className="card">
-        <h2>🧭 Sidequests von {dino.name}</h2>
+        <h2>{t('museum.quests', { name: dino.name })}</h2>
         <ul className="quests">
-          {quests.map(({ quest, progress, done, claimed }) => (
+          {quests.map(({ quest, progress, value, done, claimed }) => (
             <li key={quest.id} className={`quest ${claimed ? 'quest--claimed' : ''}`}>
               <span className="quest__emoji" aria-hidden>{quest.emoji}</span>
               <div className="quest__body">
@@ -60,9 +58,11 @@ export function Museum({ data, actions, onToast }: MuseumProps) {
                     label=""
                     value={progress}
                     max={quest.target}
-                    valueLabel={`${fmt(progress)} / ${fmt(quest.target)}`}
+                    valueLabel={quest.milestone ? (done ? t('museum.milestoneDone') : t('museum.milestoneOpen')) : `${fmt(progress)} / ${fmt(quest.target)}`}
                   />
                 )}
+                {/* Single-day challenge: no partial progress, just the best day as a hint. */}
+                {!claimed && quest.milestone && !done && value > 0 && <span className="bar__note">{t('museum.bestDay', { steps: value })}</span>}
               </div>
               {claimed ? (
                 <span className="quest__done">✓</span>
@@ -73,7 +73,7 @@ export function Museum({ data, actions, onToast }: MuseumProps) {
                   disabled={!done}
                   onClick={() => {
                     actions.claimQuest(quest.id);
-                    onToast(`🪙 +${quest.coins} Dino-Münzen für „${quest.title}“!`);
+                    onToast(t('museum.questReward', { coins: quest.coins, title: quest.title }));
                   }}
                 >
                   🪙 {quest.coins}
@@ -85,18 +85,15 @@ export function Museum({ data, actions, onToast }: MuseumProps) {
       </section>
 
       <section className="card relax-card">
-        <h2>♻️ Schätze kombinieren</h2>
-        <p className="muted">
-          Kombiniere {BERRY_COST_DUPLICATES} doppelte Schätze zu einer Ruhetag-Marke. Deine Ausstellungsstücke bleiben im Museum. Doppelte
-          Schätze kannst du auch im Shop gegen Futter und Gadgets eintauschen.
-        </p>
+        <h2>{t('museum.combine.title')}</h2>
+        <p className="muted">{t('museum.combine.text', { count: BERRY_COST_DUPLICATES })}</p>
         <div className="relax-card__row">
-          <span className="pill">🌴 {profile.relaxTokens} Marken</span>
-          <span className="pill">♻️ {duplicates} doppelt</span>
+          <span className="pill">{t('museum.combine.tokens', { count: profile.relaxTokens })}</span>
+          <span className="pill">{t('museum.combine.duplicates', { count: duplicates })}</span>
         </div>
         <div className="row">
           <button type="button" className="btn" disabled={duplicates < BERRY_COST_DUPLICATES} onClick={exchange}>
-            Kombinieren
+            {t('museum.combine.button')}
           </button>
           <RelaxButton data={data} actions={actions} onToast={onToast} />
         </div>
@@ -108,30 +105,30 @@ export function Museum({ data, actions, onToast }: MuseumProps) {
         return (
           <section key={species} className={`card collection ${current ? 'collection--current' : ''}`}>
             <h2>
-              {speciesInfo(species).label}-Sammlung{' '}
+              {t('museum.collection', { species: speciesInfo(species).label })}{' '}
               <span className="muted">
                 {progress.found}/{progress.total} {progress.complete && '✓'}
               </span>
             </h2>
-            {!current && <p className="muted">🏆 Welt deines Meister-Dinos.</p>}
+            {!current && <p className="muted">{t('museum.masterWorld')}</p>}
             {expeditionsFor(species).map((exp) => (
               <div key={exp.id} className="collection__group">
                 <span className="collection__label">
                   {exp.emoji} {exp.name} {!premium && !isFreeExpedition(exp) && <Lock />}
                 </span>
                 <div className="vitrines">
-                  {exp.treasures.map((t) => {
-                    const count = profile.treasures[t.id] ?? 0;
+                  {exp.treasures.map((tr) => {
+                    const count = profile.treasures[tr.id] ?? 0;
                     return (
-                      <figure key={t.id} className={`vitrine vitrine--${t.rarity} ${count ? '' : 'vitrine--locked'}`}>
+                      <figure key={tr.id} className={`vitrine vitrine--${tr.rarity} ${count ? '' : 'vitrine--locked'}`}>
                         <div className="vitrine__glass">
-                          <TreasureIcon treasure={t} locked={!count} />
+                          <TreasureIcon treasure={tr} locked={!count} />
                           {count > 1 && <span className="vitrine__count">×{count}</span>}
                         </div>
                         <figcaption>
-                          <strong>{count ? t.name : '???'}</strong>
-                          <span className={`rarity rarity--${t.rarity}`}>{RARITY_LABEL[t.rarity]}</span>
-                          {count > 0 && <span className="vitrine__desc">{t.description}</span>}
+                          <strong>{count ? tr.name : '???'}</strong>
+                          <span className={`rarity rarity--${tr.rarity}`}>{RARITY_LABEL[tr.rarity]}</span>
+                          {count > 0 && <span className="vitrine__desc">{tr.description}</span>}
                         </figcaption>
                       </figure>
                     );

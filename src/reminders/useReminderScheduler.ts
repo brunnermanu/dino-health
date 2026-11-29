@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { daySteps } from '../domain/dino';
 import { REMINDERS } from '../domain/rules';
+import { getLang } from '../i18n';
 import type { AppData } from '../domain/types';
 import { notificationService } from './notificationService';
 import { planNotifications } from './reminderService';
@@ -19,6 +20,8 @@ export function useReminderScheduler({ dino, settings }: AppData): void {
     ? [
         settings.remindersEnabled,
         settings.officeReminders,
+        // Notification texts are localised – re-plan after a language switch.
+        getLang(),
         dino.name,
         today.date,
         today.fruit > 0,

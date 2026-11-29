@@ -1,6 +1,7 @@
 import type { ReminderKind, Settings, TimeOfDayOverride } from '../../domain/types';
 import { notificationService } from '../../reminders/notificationService';
 import { reminderText } from '../../reminders/reminderService';
+import { fmt, t } from '../../i18n';
 import type { AppActions } from '../../state/useAppStore';
 
 interface DevToolsProps {
@@ -16,119 +17,120 @@ interface DevToolsProps {
   compact?: boolean;
 }
 
-const SLEEP_OPTIONS: { label: string; minutes: number | null }[] = [
-  { label: '4 h', minutes: 240 },
-  { label: '6 h', minutes: 360 },
-  { label: '8 h', minutes: 480 },
-  { label: 'echt', minutes: null },
+// Labels are functions so they are translated at render time.
+const SLEEP_OPTIONS: { label: () => string; minutes: number | null }[] = [
+  { label: () => '4 h', minutes: 240 },
+  { label: () => '6 h', minutes: 360 },
+  { label: () => '8 h', minutes: 480 },
+  { label: () => t('dev.sleepReal'), minutes: null },
 ];
 
-const TIME_OPTIONS: { label: string; value: TimeOfDayOverride }[] = [
-  { label: 'Auto', value: 'auto' },
-  { label: '☀️ Tag', value: 'day' },
-  { label: '🌙 Nacht', value: 'night' },
+const TIME_OPTIONS: { label: () => string; value: TimeOfDayOverride }[] = [
+  { label: () => t('dev.time.auto'), value: 'auto' },
+  { label: () => t('dev.time.day'), value: 'day' },
+  { label: () => t('dev.time.night'), value: 'night' },
 ];
 
-const PREMIUM_OPTIONS: { label: string; value: boolean | null }[] = [
-  { label: '🆓 Free', value: false },
-  { label: '⭐ Premium', value: true },
-  { label: 'Echter Kauf', value: null },
+const PREMIUM_OPTIONS: { id: string; label: () => string; value: boolean | null }[] = [
+  { id: 'free', label: () => t('dev.premiumOpt.free'), value: false },
+  { id: 'premium', label: () => t('dev.premiumOpt.premium'), value: true },
+  { id: 'real', label: () => t('dev.premiumOpt.real'), value: null },
 ];
 
-const REMINDER_OPTIONS: { label: string; kind: ReminderKind }[] = [
-  { label: '🍎 Snack', kind: 'fruit' },
-  { label: '🧘 Büro', kind: 'desk' },
-  { label: '👟 Spaziergang', kind: 'walk' },
+const REMINDER_OPTIONS: { label: () => string; kind: ReminderKind }[] = [
+  { label: () => t('dev.reminder.fruit'), kind: 'fruit' },
+  { label: () => t('dev.reminder.desk'), kind: 'desk' },
+  { label: () => t('dev.reminder.walk'), kind: 'walk' },
 ];
 
 /** Simulation buttons for testing. Only rendered in dev builds, in the dev profile. */
-export function DevTools({ actions, settings, sleepMinutes, onCelebrate, onShowReminder, dinoName = 'Dein Dino', compact = false }: DevToolsProps) {
+export function DevTools({ actions, settings, sleepMinutes, onCelebrate, onShowReminder, dinoName, compact = false }: DevToolsProps) {
   const testNotification = () => {
-    const text = reminderText('desk', dinoName);
+    const text = reminderText('desk', dinoName ?? t('common.yourDino'));
     void notificationService.sendTest(text.title, text.body);
   };
 
   return (
     <div className={`devtools ${compact ? 'devtools--compact' : ''}`}>
-      {!compact && <p className="devtools__hint">Simulierte Werte ergänzen bzw. überschreiben die echten Health-Connect-Daten.</p>}
+      {!compact && <p className="devtools__hint">{t('dev.hint')}</p>}
 
-      <span className="devtools__label">Schritte & XP</span>
+      <span className="devtools__label">{t('dev.label.steps')}</span>
       <div className="devtools__buttons">
-        <button type="button" className="chip" onClick={() => actions.simulateSteps(2_000)}>+2.000 Schritte</button>
-        <button type="button" className="chip" onClick={() => actions.simulateSteps(10_000)}>+10.000 Schritte</button>
-        <button type="button" className="chip" onClick={() => actions.addBonusXp(100)}>+100 XP</button>
+        <button type="button" className="chip" onClick={() => actions.simulateSteps(2_000)}>{t('dev.addSteps', { steps: 2_000 })}</button>
+        <button type="button" className="chip" onClick={() => actions.simulateSteps(10_000)}>{t('dev.addSteps', { steps: 10_000 })}</button>
+        <button type="button" className="chip" onClick={() => actions.addBonusXp(100)}>{t('dev.addXp', { xp: 100 })}</button>
         <button type="button" className="chip" onClick={actions.skipDay}>
-          ⏭ Nächster Tag{settings.devDayOffset > 0 ? ` (+${settings.devDayOffset})` : ''}
+          {t('dev.nextDay')}{settings.devDayOffset > 0 ? ` (+${fmt(settings.devDayOffset)})` : ''}
         </button>
         {settings.devDayOffset > 0 && (
           <button type="button" className="chip" onClick={actions.resetDayOffset}>
-            ↩︎ Heute (echt)
+            {t('dev.todayReal')}
           </button>
         )}
-        {onCelebrate && <button type="button" className="chip" onClick={onCelebrate}>🎉 Jubel testen</button>}
+        {onCelebrate && <button type="button" className="chip" onClick={onCelebrate}>{t('dev.celebrate')}</button>}
       </div>
 
-      <span className="devtools__label">Schlaf letzte Nacht</span>
-      <div className="devtools__buttons" role="group" aria-label="Schlaf simulieren">
+      <span className="devtools__label">{t('dev.label.sleep')}</span>
+      <div className="devtools__buttons" role="group" aria-label={t('dev.sleepAria')}>
         {SLEEP_OPTIONS.map((o) => (
           <button
-            key={o.label}
+            key={String(o.minutes)}
             type="button"
             className={`chip ${sleepMinutes === o.minutes ? 'chip--active' : ''}`}
             onClick={() => actions.simulateSleep(o.minutes)}
           >
-            😴 {o.label}
+            😴 {o.label()}
           </button>
         ))}
       </div>
 
-      <span className="devtools__label">Erinnerungen</span>
+      <span className="devtools__label">{t('dev.label.reminders')}</span>
       <div className="devtools__buttons">
         {onShowReminder &&
           REMINDER_OPTIONS.map((o) => (
             <button key={o.kind} type="button" className="chip" onClick={() => onShowReminder(o.kind)}>
-              💬 {o.label}
+              💬 {o.label()}
             </button>
           ))}
-        <button type="button" className="chip" onClick={() => actions.setInactiveFor(120)}>🪑 2 h gesessen</button>
+        <button type="button" className="chip" onClick={() => actions.setInactiveFor(120)}>{t('dev.sat')}</button>
         {notificationService.isSupported() && (
-          <button type="button" className="chip" onClick={testNotification}>🔔 Test-Push in 5 s</button>
+          <button type="button" className="chip" onClick={testNotification}>{t('dev.testPush')}</button>
         )}
       </div>
 
-      <span className="devtools__label">Endgame</span>
+      <span className="devtools__label">{t('dev.label.endgame')}</span>
       <div className="devtools__buttons">
-        <button type="button" className="chip" onClick={actions.devMakeAdult}>🦖 Sofort ausgewachsen</button>
-        <button type="button" className="chip" onClick={() => actions.devAddCoins(100)}>🪙 +100 Münzen</button>
-        <button type="button" className="chip" onClick={actions.devFindTreasure}>💎 Schatz finden</button>
-        <button type="button" className="chip" onClick={actions.devCollectAll}>🏛️ Alle Schätze</button>
-        <button type="button" className="chip" onClick={actions.devCompleteQuests}>🧭 Quests erfüllen</button>
-        <button type="button" className="chip" onClick={actions.devResetExpedition}>🧭 Expedition wählen</button>
-        <button type="button" className="chip" onClick={actions.devFinishExpedition}>🎒 Expedition schaffen</button>
-        <button type="button" className="chip" onClick={actions.devAddRelaxToken}>🌴 +1 Ruhetag-Marke</button>
-        <button type="button" className="chip" onClick={actions.devEndRestDay}>⏹ Ruhetag beenden</button>
-        <button type="button" className="chip" onClick={() => actions.devAddGems(10)}>💎 +10 Edelsteine</button>
-        <button type="button" className="chip" onClick={actions.devAddMysteryEgg}>🥚 Geheimnisvolles Ei</button>
-        <button type="button" className="chip" onClick={actions.devResetLuckyEgg}>🎁 Glücks-Ei zurücksetzen</button>
-        <button type="button" className="chip" onClick={actions.devUnlockMinigame}>🕹️ Minigame freischalten</button>
+        <button type="button" className="chip" onClick={actions.devMakeAdult}>{t('dev.makeAdult')}</button>
+        <button type="button" className="chip" onClick={() => actions.devAddCoins(100)}>{t('dev.addCoins', { coins: 100 })}</button>
+        <button type="button" className="chip" onClick={actions.devFindTreasure}>{t('dev.findTreasure')}</button>
+        <button type="button" className="chip" onClick={actions.devCollectAll}>{t('dev.allTreasures')}</button>
+        <button type="button" className="chip" onClick={actions.devCompleteQuests}>{t('dev.completeQuests')}</button>
+        <button type="button" className="chip" onClick={actions.devResetExpedition}>{t('dev.resetExpedition')}</button>
+        <button type="button" className="chip" onClick={actions.devFinishExpedition}>{t('dev.finishExpedition')}</button>
+        <button type="button" className="chip" onClick={actions.devAddRelaxToken}>{t('dev.addRelaxToken')}</button>
+        <button type="button" className="chip" onClick={actions.devEndRestDay}>{t('dev.endRestDay')}</button>
+        <button type="button" className="chip" onClick={() => actions.devAddGems(10)}>{t('dev.addGems', { gems: 10 })}</button>
+        <button type="button" className="chip" onClick={actions.devAddMysteryEgg}>{t('dev.mysteryEgg')}</button>
+        <button type="button" className="chip" onClick={actions.devResetLuckyEgg}>{t('dev.resetLuckyEgg')}</button>
+        <button type="button" className="chip" onClick={actions.devUnlockMinigame}>{t('dev.unlockMinigame')}</button>
       </div>
 
-      <span className="devtools__label">Vollversion (isPremium)</span>
-      <div className="devtools__buttons" role="group" aria-label="Premium simulieren">
+      <span className="devtools__label">{t('dev.label.premium')}</span>
+      <div className="devtools__buttons" role="group" aria-label={t('dev.premiumAria')}>
         {PREMIUM_OPTIONS.map((o) => (
           <button
-            key={o.label}
+            key={o.id}
             type="button"
             className={`chip ${settings.devPremium === o.value ? 'chip--active' : ''}`}
             onClick={() => actions.setDevPremium(o.value)}
           >
-            {o.label}
+            {o.label()}
           </button>
         ))}
       </div>
 
-      <span className="devtools__label">Tageszeit</span>
-      <div className="devtools__buttons" role="group" aria-label="Tageszeit">
+      <span className="devtools__label">{t('dev.label.timeOfDay')}</span>
+      <div className="devtools__buttons" role="group" aria-label={t('dev.label.timeOfDay')}>
         {TIME_OPTIONS.map((o) => (
           <button
             key={o.value}
@@ -136,7 +138,7 @@ export function DevTools({ actions, settings, sleepMinutes, onCelebrate, onShowR
             className={`chip ${settings.devTimeOfDay === o.value ? 'chip--active' : ''}`}
             onClick={() => actions.setTimeOfDay(o.value)}
           >
-            {o.label}
+            {o.label()}
           </button>
         ))}
       </div>

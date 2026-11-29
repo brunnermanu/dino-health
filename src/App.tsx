@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import { TreasureReveal } from './components/TreasureReveal';
 import { EvolutionModal } from './components/ui/EvolutionModal';
 import { ExpeditionPicker } from './components/ui/ExpeditionPicker';
@@ -15,26 +15,30 @@ import { Museum } from './screens/Museum';
 import { Onboarding } from './screens/Onboarding';
 import { Settings } from './screens/Settings';
 import { Shop } from './screens/Shop';
+import { t, useLang } from './i18n';
 import { useAppStore } from './state/useAppStore';
 import { useNow } from './state/useNow';
 
 export type Tab = 'dino' | 'enclosure' | 'museum' | 'shop' | 'settings';
 
-const TABS: { id: Tab; icon: string; label: string }[] = [
-  { id: 'dino', icon: '🦖', label: 'Dino' },
-  { id: 'enclosure', icon: '🦕', label: 'Gehege' },
-  { id: 'museum', icon: '🏛️', label: 'Museum' },
-  { id: 'shop', icon: '🛍️', label: 'Shop' },
-  { id: 'settings', icon: '⚙️', label: 'Mehr' },
+/** Labels come from `common.tabs.<id>` (translated at render time). */
+const TABS: { id: Tab; icon: string }[] = [
+  { id: 'dino', icon: '🦖' },
+  { id: 'enclosure', icon: '🦕' },
+  { id: 'museum', icon: '🏛️' },
+  { id: 'shop', icon: '🛍️' },
+  { id: 'settings', icon: '⚙️' },
 ];
 
 export default function App() {
   const store = useAppStore();
+  // The whole UI re-mounts when the language changes (keyed by `lang`).
+  const lang = useLang();
   const { data, actions, devTools } = store;
   // `#museum`, `#shop` … opens a tab directly (deep links, testing).
   const [tab, setTab] = useState<Tab>(() => {
     const hash = window.location.hash.slice(1) as Tab;
-    return TABS.some((t) => t.id === hash) ? hash : 'dino';
+    return TABS.some((tb) => tb.id === hash) ? hash : 'dino';
   });
   const now = useNow();
   const [toast, setToast] = useState<string | null>(null);
@@ -72,7 +76,10 @@ export default function App() {
     const result = actions.claimExpedition();
     if (result.treasure && document.visibilityState === 'hidden') {
       void notificationService
-        .notifyNow('🎁 Schatztruhe gefunden!', `${dino?.name ?? 'Dein Dino'} hat das Ziel „${expedition?.expedition.name}“ erreicht. Öffne die Truhe!`)
+        .notifyNow(
+          t('app.notify.chestTitle'),
+          t('app.notify.chestBody', { name: dino?.name ?? t('common.yourDino'), expedition: expedition?.expedition.name ?? '' }),
+        )
         .catch(() => undefined);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -81,7 +88,10 @@ export default function App() {
   if (!dino && profile.roster.length === 0) {
     return (
       <PaywallProvider actions={actions} onToast={showToast}>
-        <Onboarding onHatch={(species, name) => actions.hatchDino(species, name)} />
+        {/* Keyed fragment: re-mounts on a language switch without an extra DOM wrapper. */}
+        <Fragment key={lang}>
+          <Onboarding onHatch={(species, name) => actions.hatchDino(species, name)} />
+        </Fragment>
         {devSwitch}
       </PaywallProvider>
     );
@@ -109,7 +119,7 @@ export default function App() {
   if (mustChoose) {
     return (
       <PaywallProvider actions={actions} onToast={showToast}>
-        <div className="app">
+        <div key={lang} className="app">
           <Enclosure data={data} actions={actions} onToast={showToast} onDone={() => setTab('dino')} />
           {toast && (
             <div className="toast" role="status">
@@ -129,7 +139,7 @@ export default function App() {
 
   return (
     <PaywallProvider actions={actions} onToast={showToast}>
-      <div className="app">
+      <div key={lang} className="app">
         {tab === 'dino' && <Dashboard store={store} onToast={showToast} onNavigate={setTab} now={now} reveal={revealNode} />}
         {tab === 'enclosure' && <Enclosure data={data} actions={actions} onToast={showToast} onDone={() => setTab('dino')} />}
         {tab === 'museum' && <Museum data={data} actions={actions} onToast={showToast} />}
@@ -137,10 +147,10 @@ export default function App() {
         {tab === 'settings' && <Settings store={store} onToast={showToast} />}
 
         <nav className="tabbar">
-          {TABS.map((t) => (
-            <button key={t.id} type="button" className={tab === t.id ? 'active' : ''} onClick={() => setTab(t.id)}>
-              <span aria-hidden>{t.icon}</span>
-              {t.label}
+          {TABS.map((tb) => (
+            <button key={tb.id} type="button" className={tab === tb.id ? 'active' : ''} onClick={() => setTab(tb.id)}>
+              <span aria-hidden>{tb.icon}</span>
+              {t(`common.tabs.${tb.id}`)}
             </button>
           ))}
         </nav>
@@ -163,7 +173,7 @@ export default function App() {
             data={data}
             onStart={(id) => {
               actions.startExpedition(id);
-              showToast(`🎒 ${dino.name} bricht auf – viel Glück!`);
+              showToast(t('app.toast.expeditionStart', { name: dino.name }));
             }}
             onSkip={actions.skipExpedition}
           />
@@ -175,7 +185,7 @@ export default function App() {
             mysteryEgg={Game.mysteryEggPossible(data)}
             onClaim={() => {
               actions.claimMastery();
-              showToast(`🏆 ${dino.name} ist jetzt ein Meister-Dino!`);
+              showToast(t('app.toast.mastered', { name: dino.name }));
             }}
           />
         )}

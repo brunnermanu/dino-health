@@ -1,5 +1,6 @@
 import type { Activity } from '../behavior/planner';
 import { DinoSprite } from '../components/dino/DinoSprite';
+import { isSkin, SHOP_ITEMS } from '../domain/catalog/shop';
 import { SPECIES, STAGE_LABELS } from '../domain/species';
 import type { Mood, Species, Stage } from '../domain/types';
 
@@ -68,6 +69,20 @@ export function Gallery() {
                   ))}
                 </tr>
               ))}
+            </tbody>
+          </table>
+          <table style={{ borderCollapse: 'collapse', marginTop: 8 }}>
+            <tbody>
+              <tr>
+                <th style={th}>Skins</th>
+                {SHOP_ITEMS.filter(isSkin)
+                  .filter((skin) => skin.species === s.id)
+                  .map((skin) => (
+                    <td key={skin.id} style={cell} title={skin.name}>
+                      <DinoSprite species={s.id} stage="adult" mood="happy" activity="walk" equipped={{ skin: skin.id }} />
+                    </td>
+                  ))}
+              </tr>
             </tbody>
           </table>
         </section>

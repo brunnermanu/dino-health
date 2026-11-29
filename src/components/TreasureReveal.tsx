@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react';
 import { RARITY_LABEL, type Treasure } from '../domain/catalog/expeditions';
+import { fmt, t } from '../i18n';
 import { TreasureIcon } from './TreasureIcon';
 
 interface TreasureRevealProps {
@@ -48,8 +49,8 @@ function Chest() {
  */
 export function TreasureReveal({ treasure, coins, duplicate, expeditionName, onClose, onMuseum }: TreasureRevealProps) {
   return (
-    <div className="reveal" role="dialog" aria-modal="false" aria-label="Expedition geschafft">
-      <div className="reveal__banner">🎉 {expeditionName} geschafft!</div>
+    <div className="reveal" role="dialog" aria-modal="false" aria-label={t('modals.reveal.aria')}>
+      <div className="reveal__banner">{t('modals.reveal.banner', { expedition: expeditionName })}</div>
 
       <div className="reveal__stage">
         <div className="reveal__rays" aria-hidden />
@@ -67,22 +68,22 @@ export function TreasureReveal({ treasure, coins, duplicate, expeditionName, onC
             />
           ))}
           <span className="reveal__plus" aria-hidden>
-            +{coins} 🪙
+            +{fmt(coins)} 🪙
           </span>
         </div>
       </div>
 
       <div className="reveal__card">
-        <span className="reveal__kicker">{duplicate ? 'Doppelt gefunden!' : 'Neu im Museum!'}</span>
+        <span className="reveal__kicker">{duplicate ? t('modals.reveal.duplicate') : t('modals.reveal.new')}</span>
         <strong className="reveal__name">
           {treasure.name} <span className={`rarity rarity--${treasure.rarity}`}>{RARITY_LABEL[treasure.rarity]}</span>
         </strong>
         <div className="reveal__actions">
           <button type="button" className="btn btn--small btn--primary" onClick={onMuseum}>
-            🏛️ Ins Museum
+            {t('modals.reveal.museum')}
           </button>
           <button type="button" className="btn btn--small" onClick={onClose}>
-            Weiter
+            {t('common.continue')}
           </button>
         </div>
       </div>

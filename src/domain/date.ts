@@ -1,3 +1,5 @@
+import { locale } from '../i18n';
+
 /** Local calendar date as YYYY-MM-DD. */
 export function toDayKey(date: Date): string {
   const y = date.getFullYear();
@@ -23,5 +25,5 @@ export function currentDayKey(offsetDays = 0, now = new Date()): string {
 }
 
 export function formatDayShort(key: string): string {
-  return fromDayKey(key).toLocaleDateString('de-CH', { weekday: 'short' });
+  return fromDayKey(key).toLocaleDateString(locale(), { weekday: 'short' });
 }

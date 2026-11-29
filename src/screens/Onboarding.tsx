@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { DinoSprite } from '../components/dino/DinoSprite';
 import { STARTER_SPECIES as SPECIES } from '../domain/species';
+import { t } from '../i18n';
 import type { Species } from '../domain/types';
 
 interface OnboardingProps {
@@ -16,11 +17,11 @@ export function Onboarding({ onHatch }: OnboardingProps) {
   return (
     <main className="screen onboarding">
       <header className="onboarding__header">
-        <h1>Wähle deinen Dino</h1>
-        <p>Er wächst mit jedem Schritt, den du gehst. Vernachlässigst du ihn, wird er schlapp …</p>
+        <h1>{t('onboarding.title')}</h1>
+        <p>{t('onboarding.intro')}</p>
       </header>
 
-      <div className="species-list" role="radiogroup" aria-label="Dino-Art">
+      <div className="species-list" role="radiogroup" aria-label={t('onboarding.speciesAria')}>
         {SPECIES.map((s) => (
           <button
             key={s.id}
@@ -43,7 +44,7 @@ export function Onboarding({ onHatch }: OnboardingProps) {
       </div>
 
       <label className="field">
-        <span>Wie soll dein Dino heissen?</span>
+        <span>{t('common.nameQuestion')}</span>
         <input
           type="text"
           value={name}
@@ -54,10 +55,10 @@ export function Onboarding({ onHatch }: OnboardingProps) {
       </label>
 
       <button type="button" className="btn btn--primary btn--big" onClick={() => onHatch(species, finalName)}>
-        🥚 {finalName}s Ei ausbrüten
+        {t('common.hatchEgg', { name: finalName })}
       </button>
       <p className="muted onboarding__note">
-        Dein erster Dino ist kostenlos. Weitere Arten – und die eine oder andere Überraschung – warten später im Gehege.
+        {t('onboarding.note')}
       </p>
     </main>
   );

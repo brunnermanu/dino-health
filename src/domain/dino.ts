@@ -1,4 +1,5 @@
 import { addDays, fromDayKey } from './date';
+import { pauseSegment, settleExpeditionDay, startSegment } from './expedition';
 import {
   COINS,
   DAILY_LIMITS,
@@ -93,14 +94,15 @@ export const creditedSteps = (day: DayLog) => Math.max(0, daySteps(day) - day.cr
 
 export const daySleep = (day: DayLog): number | null => day.simulatedSleepMinutes ?? day.sleepMinutes;
 
-/** Step goal of the day reached (expeditions only ever count steps). */
+/** Step goal of the day reached by steps alone. */
 export const goalReached = (day: DayLog) => daySteps(day) >= day.stepGoal;
 
 /** Steps for a rest-day token: 1.5 × the personal goal, rounded to 500. */
 export const restMilestone = (day: DayLog) => Math.round((day.stepGoal * RELAX.milestoneFactor) / 500) * 500;
 
 /** Workout minutes that count today: the higher of manual and synced – never the sum. */
-const syncedMinutes = (day: DayLog) => Math.max(0, day.syncedWorkoutMinutes - day.credited.syncedWorkoutMinutes);
+/** Health Connect workout minutes of today that count for this dino. */
+export const syncedMinutes = (day: DayLog) => Math.max(0, day.syncedWorkoutMinutes - day.credited.syncedWorkoutMinutes);
 export const workoutMinutes = (day: DayLog) => Math.max(day.workoutMinutes, syncedMinutes(day));
 
 /** Highest reached workout tier (0 = none). */
@@ -117,10 +119,29 @@ export function syncedTier(day: DayLog): WorkoutTier {
 export const stretchCount = (day: DayLog) => Math.max(day.stretches, day.syncedStretches - day.credited.syncedStretches);
 
 /**
- * Daily activity goal of the dino: the step goal OR a 60-minute workout
- * (synced or clicked) – keeps the dino healthy even on a low-step day.
+ * Share of the daily goal covered by today's workout: linear, 60 min = 100 %,
+ * 45 min = 75 %, 30 min = 50 % (min(minutes / 60, 1)).
  */
-export const activityGoalReached = (day: DayLog) => goalReached(day) || workoutMinutes(day) >= WORKOUT.goalMinutes;
+export const workoutShare = (day: DayLog) => Math.min(1, workoutMinutes(day) / WORKOUT.goalMinutes);
+
+/** Progress towards the daily activity goal: steps + workout share, 0..1. */
+export const goalProgress = (day: DayLog) =>
+  Math.min(1, (day.stepGoal > 0 ? daySteps(day) / day.stepGoal : 1) + workoutShare(day));
+
+/** Steps still missing today, after the workout share was taken into account. */
+export const stepsToGoal = (day: DayLog) => Math.max(0, Math.ceil(day.stepGoal * (1 - workoutShare(day))) - daySteps(day));
+
+/**
+ * Daily activity goal of the dino: steps and workout add up (see `goalProgress`).
+ * A 60-minute workout alone fulfils it, 30 minutes cover half of the steps.
+ */
+export const activityGoalReached = (day: DayLog) => goalProgress(day) >= 1 || stepsToGoal(day) === 0;
+
+/**
+ * Manual workout buttons are locked as soon as ANY workout is recorded for the
+ * day – manually or synced from Health Connect (one workout entry per day).
+ */
+export const workoutLogged = (day: DayLog) => day.workoutMinutes > 0 || syncedMinutes(day) > 0;
 
 const rewardedFruit = (day: DayLog) => Math.min(day.fruit, DAILY_LIMITS.fruit);
 const goalFruit = (day: DayLog) => Math.min(rewardedFruit(day), FRUIT_GOAL);
@@ -306,8 +327,14 @@ export function undoFruit(dino: DinoState): DinoState {
   return withToday(dino, { fruit: Math.max(0, dino.today.fruit - 1) });
 }
 
-/** Manual workout: sets today's minutes (0 removes it again). Counts as activity for the desk reminder. */
+/**
+ * Manual workout: sets today's minutes. Only possible while no workout is
+ * recorded today; `0` undoes a manual entry (not a synced one).
+ * Counts as activity for the desk reminder.
+ */
 export function setWorkout(dino: DinoState, minutes: WorkoutTier, now = new Date()): DinoState {
+  if (minutes > 0 && workoutLogged(dino.today)) return dino;
+  if (minutes === 0 && syncedMinutes(dino.today) > 0) return dino;
   const active = minutes > dino.today.workoutMinutes;
   return withToday(dino, {
     workoutMinutes: minutes,
@@ -399,6 +426,7 @@ export const emptyStats = (): DinoStats => ({
   goodSleepNights: 0,
   expeditions: 0,
   relaxDays: 0,
+  workoutDays: 0,
 });
 
 /** Adds a finished day to the dino's counters. */
@@ -409,6 +437,7 @@ function addDayToStats(stats: DinoStats, day: DayLog, streak: number): DinoStats
     ...stats,
     fruit: stats.fruit + day.fruit,
     workouts: stats.workouts + (workoutTier(day) ? 1 : 0) + stretchCount(day),
+    workoutDays: stats.workoutDays + (workoutTier(day) ? 1 : 0),
     goalDays: stats.goalDays + (activityGoalReached(day) ? 1 : 0),
     bestSteps: Math.max(stats.bestSteps, steps),
     bestStreak: Math.max(stats.bestStreak, streak),
@@ -441,11 +470,13 @@ function settleDay(dino: DinoState): DinoState {
     xpEarned,
     coinsEarned,
     relaxDay: day.relaxDay,
+    stepGoal: day.stepGoal,
   };
 
   return {
     ...dino,
     ...evaluation,
+    expedition: settleExpeditionDay(dino.expedition, day),
     xp: dino.xp + xpEarned,
     settledSteps: dino.settledSteps + creditedSteps(day),
     pendingCoins: dino.pendingCoins + coinsEarned,
@@ -479,23 +510,25 @@ function dayFromHealth(date: string, data: HealthData, stepGoal: number): DayLog
 /**
  * Settles every day between `dino.today.date` and `todayKey`.
  * Days the app was not opened count with the values from `data` (Health Connect) or 0.
+ * New days start with `stepGoal` (the goal from the settings – a change made
+ * during a day only applies from the next day on).
  */
-export function rollover(dino: DinoState, todayKey: string, data: HealthData = {}): DinoState {
+export function rollover(dino: DinoState, todayKey: string, data: HealthData = {}, stepGoal = dino.today.stepGoal): DinoState {
   if (dino.today.date >= todayKey) return dino;
   let next = dino;
   // Safety cap – after two months away the dino has seen enough misery.
   for (let i = 0; i < MAX_HISTORY_DAYS && next.today.date < todayKey; i++) {
     const settled = settleDay(next);
-    next = { ...settled, today: dayFromHealth(addDays(next.today.date, 1), data, next.today.stepGoal) };
+    next = { ...settled, today: dayFromHealth(addDays(next.today.date, 1), data, stepGoal) };
   }
   if (next.today.date < todayKey) {
-    next = { ...next, today: dayFromHealth(todayKey, data, next.today.stepGoal) };
+    next = { ...next, today: dayFromHealth(todayKey, data, stepGoal) };
   }
   return next;
 }
 
 /** Applies Health Connect data to the current day and rolls over to `todayKey`. */
-export function applyHealthSync(dino: DinoState, data: HealthData, todayKey: string): DinoState {
+export function applyHealthSync(dino: DinoState, data: HealthData, todayKey: string, stepGoal = dino.today.stepGoal): DinoState {
   const date = dino.today.date;
   const steps = data.steps?.[date];
   const sleep = data.sleep?.[date];
@@ -505,7 +538,7 @@ export function applyHealthSync(dino: DinoState, data: HealthData, todayKey: str
     sleepMinutes: sleep === undefined ? dino.today.sleepMinutes : Math.round(sleep),
     ...(workout ? { syncedWorkoutMinutes: Math.round(workout.minutes), syncedStretches: workout.stretches } : {}),
   });
-  return rollover(patched, todayKey, data);
+  return rollover(patched, todayKey, data, stepGoal);
 }
 
 // ---------------------------------------------------------------------------
@@ -519,9 +552,7 @@ export function applyHealthSync(dino: DinoState, data: HealthData, todayKey: str
  */
 export function freeze(dino: DinoState): DinoState {
   const day = dino.today;
-  const exp = dino.expedition;
-  const expedition =
-    exp && exp.status === 'active' ? { ...exp, carried: exp.carried + Math.max(0, lifetimeSteps(dino) - exp.baseline) } : exp;
+  const expedition = pauseSegment(dino.expedition, day);
   return {
     ...dino,
     xp: dino.xp + dayXp(day),
@@ -559,10 +590,10 @@ export function continueDay(day: DayLog): DayLog {
 }
 
 /** Puts a frozen dino back on duty with today's log – no days are settled in between. */
-export function thaw(dino: DinoState, today: DayLog): DinoState {
+export function thaw(dino: DinoState, today: DayLog, now = new Date()): DinoState {
   const next = { ...dino, today };
   const exp = next.expedition;
-  return exp && exp.status === 'active' ? { ...next, expedition: { ...exp, baseline: lifetimeSteps(next) } } : next;
+  return exp && exp.status === 'active' ? { ...next, expedition: startSegment(exp, today, now) } : next;
 }
 
 /** Monday (YYYY-MM-DD) of the week containing `key`. */

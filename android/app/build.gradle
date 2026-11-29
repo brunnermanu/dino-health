@@ -1,5 +1,9 @@
 apply plugin: 'com.android.application'
 
+// Single source of truth for the release version: package.json ("version" + "androidVersionCode").
+// Bump BOTH for every Play Store upload (versionCode must always increase).
+def appPackage = new groovy.json.JsonSlurper().parse(file('../../package.json'))
+
 android {
     namespace = "ch.healthdino.app"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -7,8 +11,8 @@ android {
         applicationId "ch.healthdino.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
-        versionName "1.0"
+        versionCode appPackage.androidVersionCode as Integer
+        versionName appPackage.version
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.

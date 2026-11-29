@@ -1,61 +1,44 @@
-import type { Mood, Species, Stage } from './types';
+import { t } from '../i18n';
+import { STAGE_ORDER, type Mood, type Species } from './types';
 
 export interface SpeciesInfo {
   id: Species;
-  label: string;
-  tagline: string;
-  description: string;
-  suggestedName: string;
+  /** Localised (species.<id>.label) */
+  readonly label: string;
+  /** Localised (species.<id>.tagline) */
+  readonly tagline: string;
+  /** Localised (species.<id>.description) */
+  readonly description: string;
+  /** Localised (species.<id>.suggestedName) */
+  readonly suggestedName: string;
   /** Secret species: hidden at the start, only hatch from mystery eggs. */
   secret?: boolean;
 }
 
+const species = (id: Species, secret?: boolean): SpeciesInfo => ({
+  id,
+  ...(secret ? { secret } : {}),
+  get label() {
+    return t(`species.${id}.label`);
+  },
+  get tagline() {
+    return t(`species.${id}.tagline`);
+  },
+  get description() {
+    return t(`species.${id}.description`);
+  },
+  get suggestedName() {
+    return t(`species.${id}.suggestedName`);
+  },
+});
+
 export const SPECIES: SpeciesInfo[] = [
-  {
-    id: 'trex',
-    label: 'T-Rex',
-    tagline: 'Das Kraftpaket',
-    description: 'Laut, stark und immer hungrig nach dem nächsten Schritt.',
-    suggestedName: 'Rexi',
-  },
-  {
-    id: 'triceratops',
-    label: 'Triceratops',
-    tagline: 'Der Unerschütterliche',
-    description: 'Gemütlich, aber stur – lässt sich von nichts aufhalten.',
-    suggestedName: 'Trixi',
-  },
-  {
-    id: 'brachio',
-    label: 'Langhals',
-    tagline: 'Der Ausdauernde',
-    description: 'Hat immer den Überblick und läuft und läuft und läuft …',
-    suggestedName: 'Longi',
-  },
-  {
-    id: 'stego',
-    label: 'Stegosaurus',
-    tagline: 'Der Plattenpanzer',
-    description: 'Trägt glühende Rückenplatten und liebt eisige Abenteuer.',
-    suggestedName: 'Steggi',
-    secret: true,
-  },
-  {
-    id: 'para',
-    label: 'Parasaurolophus',
-    tagline: 'Der Trompeter',
-    description: 'Tutet mit seinem Kopfkamm durch Lagunen und Nebelwälder.',
-    suggestedName: 'Tuti',
-    secret: true,
-  },
-  {
-    id: 'ankylo',
-    label: 'Ankylosaurus',
-    tagline: 'Der Keulenschwinger',
-    description: 'Gepanzert wie eine Burg, mit einer Keule am Schwanz.',
-    suggestedName: 'Anki',
-    secret: true,
-  },
+  species('trex'),
+  species('triceratops'),
+  species('brachio'),
+  species('stego', true),
+  species('para', true),
+  species('ankylo', true),
 ];
 
 export const STARTER_SPECIES = SPECIES.filter((s) => !s.secret);
@@ -63,30 +46,24 @@ export const SECRET_SPECIES = SPECIES.filter((s) => s.secret);
 
 export const speciesInfo = (id: Species) => SPECIES.find((s) => s.id === id)!;
 
-export const STAGE_LABELS: Record<Stage, string> = {
-  egg: 'Ei',
-  cracked: 'Ei mit Rissen',
-  hatchling: 'Baby',
-  toddler: 'Kind',
-  teen: 'Teenager',
-  adult: 'Ausgewachsen',
-};
+/**
+ * Record whose values are translated on every read (`labels[key]`), so a
+ * language switch takes effect without a reload.
+ */
+function localizedRecord<K extends string>(prefix: string, keys: readonly K[]): Readonly<Record<K, string>> {
+  const record = {} as Record<K, string>;
+  for (const key of keys) {
+    Object.defineProperty(record, key, { enumerable: true, get: () => t(`${prefix}.${key}`) });
+  }
+  return record;
+}
+
+// Record (not array) so the compiler checks that every mood is listed.
+const MOODS = Object.keys({ happy: 1, normal: 1, sleepy: 1, tired: 1, sick: 1, relaxed: 1 } satisfies Record<Mood, 1>) as Mood[];
+
+export const STAGE_LABELS = localizedRecord('species.stage', STAGE_ORDER);
 
 /** "Noch 4.200 Schritte …" – what happens when the next stage is reached. */
-export const NEXT_STAGE_TEXT: Record<Stage, string> = {
-  egg: 'bis zum Ei',
-  cracked: 'bis das Ei Risse bekommt',
-  hatchling: 'bis zum Schlüpfen',
-  toddler: 'bis zum Kind',
-  teen: 'bis zum Teenager',
-  adult: 'bis zum Erwachsenen',
-};
+export const NEXT_STAGE_TEXT = localizedRecord('species.nextStage', STAGE_ORDER);
 
-export const MOOD_LABELS: Record<Mood, string> = {
-  happy: 'Glücklich & voller Energie',
-  normal: 'Zufrieden',
-  sleepy: 'Noch etwas verschlafen …',
-  tired: 'Schlapp & müde',
-  sick: 'Krank – braucht Bewegung & Vitamine',
-  relaxed: 'Geniesst den Ruhetag in der Hängematte 🍹',
-};
+export const MOOD_LABELS = localizedRecord('species.mood', MOODS);

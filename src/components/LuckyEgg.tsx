@@ -1,11 +1,13 @@
 import type { LuckyLoot } from '../domain/game';
 import { shopItemById, isAccessory } from '../domain/catalog/shop';
+import { LUCKY_EGG } from '../domain/rules';
+import { fmt, t } from '../i18n';
 import { AccessoryPreview } from './dino/Accessories';
 
 /** The 5,000-steps lucky egg sitting in the scene – tap to open. */
 export function LuckyEggButton({ onOpen }: { onOpen: () => void }) {
   return (
-    <button type="button" className="lucky-egg" onClick={onOpen} aria-label="Glücks-Ei öffnen">
+    <button type="button" className="lucky-egg" onClick={onOpen} aria-label={t('modals.lucky.open')}>
       <svg viewBox="0 0 60 70" aria-hidden>
         <g stroke="#2b2836" strokeWidth={2.5} strokeLinejoin="round">
           <path d="M 30 4 C 46 4 56 28 56 44 C 56 58 44 66 30 66 C 16 66 4 58 4 44 C 4 28 14 4 30 4 Z" fill="#ffe27a" />
@@ -17,7 +19,7 @@ export function LuckyEggButton({ onOpen }: { onOpen: () => void }) {
           </g>
         </g>
       </svg>
-      <span className="lucky-egg__label">5.000 🎁</span>
+      <span className="lucky-egg__label">{fmt(LUCKY_EGG.steps)} 🎁</span>
     </button>
   );
 }
@@ -25,13 +27,14 @@ export function LuckyEggButton({ onOpen }: { onOpen: () => void }) {
 export function lootText(loot: LuckyLoot): { title: string; text: string } {
   switch (loot.kind) {
     case 'coins':
-      return { title: `+${loot.coins} Dino-Münzen!`, text: 'Ein glitzernder Münzregen für deine 5.000 Schritte.' };
+      return { title: t('modals.lucky.coinsTitle', { coins: loot.coins }), text: t('modals.lucky.coinsText', { steps: LUCKY_EGG.steps }) };
     case 'relax':
-      return { title: 'Eine Ruhetag-Marke!', text: 'Damit darf dein Dino einen Tag in der Hängematte verbringen.' };
+      return { title: t('modals.lucky.relaxTitle'), text: t('modals.lucky.relaxText') };
     case 'accessory':
-      return { title: `${shopItemById(loot.itemId)?.name ?? 'Accessoire'}!`, text: 'Ein neues Accessoire – zu finden unter Shop → Accessoires.' };
+      return { title: `${shopItemById(loot.itemId)?.name ?? t('modals.lucky.accessoryFallback')}!`, text: t('modals.lucky.accessoryText') };
     case 'minigame':
-      return { title: 'Minigame freigeschaltet!', text: '„Dino-Sprint“ – das Retro-Jump-’n’-Run. Starte es auf dem Hauptscreen.' };
+      // The lucky egg unlocks the free "Dino-Sprint" early (normally unlocked by walking).
+      return { title: t('modals.lucky.minigameTitle'), text: t('modals.lucky.minigameText') };
   }
 }
 
@@ -47,7 +50,7 @@ export function LuckyEggModal({ loot, onClose, onPlay }: { loot: LuckyLoot; onCl
             <i key={i} style={{ left: `${(i * 41) % 100}%`, animationDelay: `${(i % 5) * 0.2}s` }} />
           ))}
         </div>
-        <span className="pill">🥚 Glücks-Ei geknackt</span>
+        <span className="pill">{t('modals.lucky.cracked')}</span>
         <div className="lucky__prize" aria-hidden>
           {loot.kind === 'coins' && '🪙'}
           {loot.kind === 'relax' && '🌴'}
@@ -59,11 +62,11 @@ export function LuckyEggModal({ loot, onClose, onPlay }: { loot: LuckyLoot; onCl
         <div className="potential__actions">
           {loot.kind === 'minigame' && onPlay && (
             <button type="button" className="btn btn--primary btn--big" onClick={onPlay}>
-              🕹️ Jetzt spielen
+              {t('modals.lucky.play')}
             </button>
           )}
           <button type="button" className={`btn btn--big ${loot.kind === 'minigame' ? '' : 'btn--primary'}`} onClick={onClose} autoFocus>
-            Super!
+            {t('modals.lucky.great')}
           </button>
         </div>
       </div>

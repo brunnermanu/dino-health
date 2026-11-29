@@ -1,5 +1,6 @@
 import { Capacitor } from '@capacitor/core';
 import { LocalNotifications } from '@capacitor/local-notifications';
+import { getLang, t } from '../i18n';
 import { isReminderId, type PlannedNotification } from './reminderService';
 
 /**
@@ -15,12 +16,16 @@ export type NotificationPermission = 'unsupported' | 'granted' | 'denied' | 'pro
 const isNative = () => Capacitor.isNativePlatform();
 
 let channelReady: Promise<void> | null = null;
+/** Language the channel name was created in – re-created (= renamed) after a language switch. */
+let channelLang: string | null = null;
 
 function ensureChannel(): Promise<void> {
+  if (channelLang !== getLang()) channelReady = null;
+  channelLang = getLang();
   channelReady ??= LocalNotifications.createChannel({
     id: CHANNEL_ID,
-    name: 'Dino-Erinnerungen',
-    description: 'Snack-, Pausen- und Spaziergang-Erinnerungen deines Dinos',
+    name: t('reminders.channel.name'),
+    description: t('reminders.channel.description'),
     importance: 3,
   }).catch((error) => {
     channelReady = null;

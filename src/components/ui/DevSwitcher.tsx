@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { useAppStore } from '../../state/useAppStore';
+import { t } from '../../i18n';
 import { DevTools } from './DevTools';
 
 /**
@@ -21,7 +22,7 @@ export function DevSwitcher({ store }: { store: ReturnType<typeof useAppStore> }
         type="button"
         className={`dev-fab ${dev ? 'dev-fab--dev' : ''}`}
         onClick={() => setOpen(true)}
-        aria-label={`Dev-Mode öffnen (aktives Profil: ${dev ? 'Dev' : 'Main'})`}
+        aria-label={t('dev.fabAria', { profile: dev ? 'Dev' : 'Main' })}
       >
         🛠 {dev ? 'DEV' : 'MAIN'}
       </button>
@@ -29,18 +30,18 @@ export function DevSwitcher({ store }: { store: ReturnType<typeof useAppStore> }
       {open && (
         <div className="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="dev-title" onClick={() => setOpen(false)}>
           <div className="modal dev-sheet" onClick={(e) => e.stopPropagation()}>
-            <button type="button" className="modal__close" aria-label="Schliessen" onClick={() => setOpen(false)}>
+            <button type="button" className="modal__close" aria-label={t('common.close')} onClick={() => setOpen(false)}>
               ✕
             </button>
-            <h2 id="dev-title">🛠 Dev-Mode</h2>
-            <p className="muted">Nur im Dev-Build sichtbar. Beide Profile speichern getrennt – nichts im Dev-Profil verändert deinen echten Dino.</p>
+            <h2 id="dev-title">{t('dev.title')}</h2>
+            <p className="muted">{t('dev.intro')}</p>
             <ProfileSwitch store={store} />
             {devTools && data.dino ? (
               <DevTools actions={actions} settings={data.settings} sleepMinutes={data.dino.today.simulatedSleepMinutes} />
             ) : devTools ? (
-              <p className="muted">Brüte im Dev-Profil zuerst einen Test-Dino aus – danach erscheinen hier die Cheats.</p>
+              <p className="muted">{t('dev.hatchFirst')}</p>
             ) : (
-              <p className="muted">Cheats, Zeitreisen und der Premium-Schalter gibt es nur im Dev-Profil.</p>
+              <p className="muted">{t('dev.devOnly')}</p>
             )}
           </div>
         </div>
@@ -53,15 +54,15 @@ export function DevSwitcher({ store }: { store: ReturnType<typeof useAppStore> }
 export function ProfileSwitch({ store }: { store: ReturnType<typeof useAppStore> }) {
   const { actions, storageProfile } = store;
   return (
-    <div className="profile-switch" role="group" aria-label="Speicher-Profil">
+    <div className="profile-switch" role="group" aria-label={t('dev.profileAria')}>
       <button
         type="button"
         className={`profile-switch__option ${storageProfile === 'main' ? 'profile-switch__option--active' : ''}`}
         aria-pressed={storageProfile === 'main'}
         onClick={() => actions.switchStorageProfile('main')}
       >
-        <strong>🔒 Main-Profil</strong>
-        <span>Echter Dino · echte Health-Connect-Daten</span>
+        <strong>{t('dev.mainTitle')}</strong>
+        <span>{t('dev.mainText')}</span>
       </button>
       <button
         type="button"
@@ -69,8 +70,8 @@ export function ProfileSwitch({ store }: { store: ReturnType<typeof useAppStore>
         aria-pressed={storageProfile === 'dev'}
         onClick={() => actions.switchStorageProfile('dev')}
       >
-        <strong>🧪 Dev-Profil</strong>
-        <span>Test-Dino · Cheats & Zeitreisen</span>
+        <strong>{t('dev.devTitle')}</strong>
+        <span>{t('dev.devText')}</span>
       </button>
     </div>
   );

@@ -9,6 +9,7 @@ import { MASTER_BONUS, MYSTERY } from '../domain/rules';
 import { STAGE_LABELS, STARTER_SPECIES, speciesInfo } from '../domain/species';
 import type { AppData, DinoState, Species } from '../domain/types';
 import type { AppActions } from '../state/useAppStore';
+import { fmt, t } from '../i18n';
 
 interface EnclosureProps {
   data: AppData;
@@ -17,8 +18,6 @@ interface EnclosureProps {
   /** After a new egg / switch the app jumps to the dino screen. */
   onDone: () => void;
 }
-
-const fmt = (n: number) => n.toLocaleString('de-CH');
 
 type Hatching = { species: Species; mystery: boolean };
 
@@ -64,11 +63,9 @@ export function Enclosure({ data, actions, onToast, onDone }: EnclosureProps) {
   return (
     <main className="screen enclosure">
       <header>
-        <h1>🦕 Dino-Gehege</h1>
+        <h1>{t('enclosure.title')}</h1>
         <p className="muted">
-          {choosing
-            ? 'Wähle deinen nächsten Dino – oder brüte ein neues Ei aus.'
-            : 'Tippe auf einen Dino, um ihn zum aktiven Dino des Tages zu machen. Pausierte Dinos frieren exakt ein – sie verlieren keine Energie und werden nicht krank.'}
+          {choosing ? t('enclosure.introChoose') : t('enclosure.intro')}
         </p>
       </header>
 
@@ -76,7 +73,7 @@ export function Enclosure({ data, actions, onToast, onDone }: EnclosureProps) {
         {dino && (
           <DinoTile
             dino={dino}
-            badge={dino.mastered ? '🏆 Meister' : '⭐ Aktiv'}
+            badge={dino.mastered ? t('enclosure.badge.master') : t('enclosure.badge.active')}
             className={dino.mastered ? 'dino-tile--master' : 'dino-tile--active'}
             onClick={() => (dino.mastered ? tapDino(dino) : onDone())}
           />
@@ -85,7 +82,13 @@ export function Enclosure({ data, actions, onToast, onDone }: EnclosureProps) {
           <DinoTile
             key={d.id}
             dino={d}
-            badge={d.mastered ? '🏆 Meister' : d.expedition?.status === 'active' ? '🎒 Expedition pausiert' : '💤 Pausiert'}
+            badge={
+              d.mastered
+                ? t('enclosure.badge.master')
+                : d.expedition?.status === 'active'
+                  ? t('enclosure.badge.expeditionPaused')
+                  : t('enclosure.badge.paused')
+            }
             className={d.mastered ? 'dino-tile--master' : ''}
             locked={d.mastered && !premium}
             onClick={() => tapDino(d)}
@@ -97,8 +100,8 @@ export function Enclosure({ data, actions, onToast, onDone }: EnclosureProps) {
             <div className="dino-tile__art dino-tile__art--egg" aria-hidden>
               <MysteryEgg />
             </div>
-            <strong>Geheimnisvolles Ei{profile.mysteryEggs > 1 ? ` ×${profile.mysteryEggs}` : ''}</strong>
-            <span className="muted">Was wohl darin schlummert?</span>
+            <strong>{t('enclosure.mysteryEgg')}{profile.mysteryEggs > 1 ? ` ×${profile.mysteryEggs}` : ''}</strong>
+            <span className="muted">{t('enclosure.mysteryHint')}</span>
             {!premium && <Lock />}
           </button>
         )}
@@ -110,7 +113,7 @@ export function Enclosure({ data, actions, onToast, onDone }: EnclosureProps) {
               <div className="dino-tile__art dino-tile__art--egg" aria-hidden>
                 <DinoSprite species={s.id} stage="egg" mood="normal" showEffects={false} />
               </div>
-              <strong>Neues {s.label}-Ei</strong>
+              <strong>{t('enclosure.newEgg', { species: s.label })}</strong>
               <span className="muted">{s.tagline}</span>
               {!allowed && <Lock />}
             </button>
@@ -119,7 +122,7 @@ export function Enclosure({ data, actions, onToast, onDone }: EnclosureProps) {
       </div>
 
       <p className="muted enclosure__hint">
-        🥚 Alle {fmt(MYSTERY.stepsPerEgg)} Gesamtschritte und für jeden Meister-Dino taucht ein geheimnisvolles Ei auf. Gesamt: {fmt(Game.totalSteps(data))} Schritte.
+        {t('enclosure.hint', { steps: MYSTERY.stepsPerEgg, total: Game.totalSteps(data) })}
       </p>
 
       {hatching && (
@@ -129,7 +132,7 @@ export function Enclosure({ data, actions, onToast, onDone }: EnclosureProps) {
           onHatch={(name) => {
             actions.hatchDino(hatching.species, name, hatching.mystery);
             setHatching(null);
-            onToast(`🥚 Willkommen, ${name}!`);
+            onToast(t('enclosure.welcome', { name }));
             onDone();
           }}
         />
@@ -140,10 +143,10 @@ export function Enclosure({ data, actions, onToast, onDone }: EnclosureProps) {
             <div className="evolution__sprite">
               <DinoSprite species={confirmSwitch.species} stage={Dino.stageOf(confirmSwitch)} mood="happy" activity="celebrate" equipped={confirmSwitch.equipped} />
             </div>
-            <h2 id="switch-title">{confirmSwitch.name} als aktiven Dino wählen?</h2>
+            <h2 id="switch-title">{t('enclosure.switch.title', { name: confirmSwitch.name })}</h2>
             <p className="muted">
-              {dino && !dino.mastered ? `${dino.name} macht Pause und friert genau so ein, wie er gerade ist. ` : ''}
-              Die heutigen Schritte & Ziele zählen ab jetzt für {confirmSwitch.name}.
+              {dino && !dino.mastered ? `${t('enclosure.switch.pause', { name: dino.name })} ` : ''}
+              {t('enclosure.switch.body', { name: confirmSwitch.name })}
             </p>
             <div className="potential__actions">
               <button
@@ -151,15 +154,15 @@ export function Enclosure({ data, actions, onToast, onDone }: EnclosureProps) {
                 className="btn btn--primary btn--big"
                 onClick={() => {
                   actions.switchDino(confirmSwitch.id);
-                  onToast(`🦖 ${confirmSwitch.name} ist jetzt dein Dino des Tages!`);
+                  onToast(t('enclosure.switch.toast', { name: confirmSwitch.name }));
                   setConfirmSwitch(null);
                   onDone();
                 }}
               >
-                Los geht’s!
+                {t('enclosure.switch.confirm')}
               </button>
               <button type="button" className="btn btn--big" onClick={() => setConfirmSwitch(null)}>
-                Abbrechen
+                {t('common.cancel')}
               </button>
             </div>
           </div>
@@ -175,7 +178,7 @@ function DinoTile({ dino, badge, className = '', locked = false, onClick }: { di
   return (
     <button type="button" className={`dino-tile ${className}`} onClick={onClick}>
       {dino.mastered && (
-        <span className="dino-tile__trophy" aria-label="Durchgespielt">
+        <span className="dino-tile__trophy" aria-label={t('enclosure.completed')}>
           🏆
         </span>
       )}
@@ -219,24 +222,24 @@ function HatchModal({ hatching, onHatch, onCancel }: { hatching: Hatching; onHat
   return (
     <div className="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="hatch-title">
       <div className="modal hatch">
-        {hatching.mystery && <span className="pill pill--gold">✨ Überraschung!</span>}
+        {hatching.mystery && <span className="pill pill--gold">{t('enclosure.hatch.surprise')}</span>}
         <div className="evolution__sprite">
           <DinoSprite species={hatching.species} stage={hatching.mystery ? 'adult' : 'egg'} mood="happy" activity={hatching.mystery ? 'celebrate' : 'idle'} />
         </div>
-        <h2 id="hatch-title">{hatching.mystery ? `Im Ei schlummert ein ${info.label}!` : `Ein ${info.label}-Ei`}</h2>
+        <h2 id="hatch-title">{hatching.mystery ? t('enclosure.hatch.mysteryTitle', { species: info.label }) : t('enclosure.hatch.eggTitle', { species: info.label })}</h2>
         <p className="muted">
           {info.tagline} – {info.description}
         </p>
         <label className="field">
-          <span>Wie soll dein Dino heissen?</span>
+          <span>{t('common.nameQuestion')}</span>
           <input type="text" value={name} maxLength={20} placeholder={info.suggestedName} onChange={(e) => setName(e.target.value)} />
         </label>
         <div className="potential__actions">
           <button type="button" className="btn btn--primary btn--big" onClick={() => onHatch(finalName)}>
-            🥚 {finalName}s Ei ausbrüten
+            {t('common.hatchEgg', { name: finalName })}
           </button>
           <button type="button" className="btn btn--big" onClick={onCancel}>
-            Später
+            {t('common.later')}
           </button>
         </div>
       </div>
@@ -253,16 +256,16 @@ function WardrobeModal({ data, dino, actions, onClose }: { data: AppData; dino: 
   return (
     <div className="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="wardrobe-title" onClick={onClose}>
       <div className="modal wardrobe" onClick={(e) => e.stopPropagation()}>
-        <button type="button" className="modal__close" aria-label="Schliessen" onClick={onClose}>
+        <button type="button" className="modal__close" aria-label={t('common.close')} onClick={onClose}>
           ✕
         </button>
-        <span className="pill pill--gold">🏆 Meister-Dino</span>
+        <span className="pill pill--gold">{t('enclosure.wardrobe.pill')}</span>
         <div className="evolution__sprite">
           <DinoSprite species={dino.species} stage="adult" mood="happy" equipped={dino.equipped} showEffects={false} />
         </div>
-        <h2 id="wardrobe-title">Garderobe von {dino.name}</h2>
+        <h2 id="wardrobe-title">{t('enclosure.wardrobe.title', { name: dino.name })}</h2>
         {items.length === 0 ? (
-          <p className="muted">Noch keine passenden Accessoires oder Skins – schau im Shop vorbei!</p>
+          <p className="muted">{t('enclosure.wardrobe.empty')}</p>
         ) : (
           <div className="wardrobe__grid">
             {items.map((item) => (
@@ -286,7 +289,7 @@ function WardrobeModal({ data, dino, actions, onClose }: { data: AppData; dino: 
           </div>
         )}
         <button type="button" className="btn btn--primary btn--big" onClick={onClose}>
-          Fertig
+          {t('enclosure.wardrobe.done')}
         </button>
       </div>
     </div>
@@ -303,22 +306,19 @@ export function MasteryModal({ dino, mysteryEgg, onClaim }: { dino: DinoState; m
             <i key={i} style={{ left: `${(i * 37) % 100}%`, animationDelay: `${(i % 7) * 0.15}s` }} />
           ))}
         </div>
-        <span className="pill pill--gold">🏆 100 % durchgespielt</span>
+        <span className="pill pill--gold">{t('enclosure.mastery.pill')}</span>
         <div className="evolution__sprite">
           <DinoSprite species={dino.species} stage="adult" mood="happy" activity="celebrate" equipped={dino.equipped} />
         </div>
-        <h2 id="mastery-title">{dino.name} ist ein Meister-Dino!</h2>
-        <p className="muted">
-          Alle Sidequests erledigt, die Sammlung ist komplett. {dino.name} zieht sich in die Dino-Welt zurück, spielt dort mit den anderen
-          und trägt weiter, was du ihm anziehst.
-        </p>
+        <h2 id="mastery-title">{t('enclosure.mastery.title', { name: dino.name })}</h2>
+        <p className="muted">{t('enclosure.mastery.text', { name: dino.name })}</p>
         <div className="mastery__bonus">
-          <span>🪙 +{MASTER_BONUS.coins}</span>
-          <span>💎 +{MASTER_BONUS.gems}</span>
-          {mysteryEgg && <span>🥚 Geheimnisvolles Ei</span>}
+          <span>🪙 +{fmt(MASTER_BONUS.coins)}</span>
+          <span>💎 +{fmt(MASTER_BONUS.gems)}</span>
+          {mysteryEgg && <span>{t('enclosure.mastery.egg')}</span>}
         </div>
         <button type="button" className="btn btn--primary btn--big" onClick={onClaim} autoFocus>
-          Bonus abholen & nächsten Dino wählen
+          {t('enclosure.mastery.claim')}
         </button>
       </div>
     </div>

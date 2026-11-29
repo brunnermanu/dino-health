@@ -3,6 +3,7 @@ import { Directory, Encoding, Filesystem } from '@capacitor/filesystem';
 import { Share } from '@capacitor/share';
 import { toDayKey } from '../domain/date';
 import type { AppData } from '../domain/types';
+import { t } from '../i18n';
 import { parseAppData } from './storage';
 
 /**
@@ -18,7 +19,7 @@ interface BackupFile {
 }
 
 export function backupFileName(now = new Date()): string {
-  return `health-dino-spielstand-${toDayKey(now)}.json`;
+  return t('backup.fileName', { date: toDayKey(now) });
 }
 
 export function serializeBackup(data: AppData, now = new Date()): string {
@@ -34,7 +35,7 @@ export function parseBackup(text: string): AppData {
   try {
     json = JSON.parse(text);
   } catch {
-    throw new Error('Die Datei ist kein gültiger Spielstand (kein JSON).');
+    throw new Error(t('backup.error.noJson'));
   }
   const file = json as Partial<BackupFile>;
   return parseAppData(file.kind === BACKUP_KIND ? file.data : json);
@@ -45,7 +46,7 @@ export async function exportBackup(data: AppData): Promise<void> {
   const content = serializeBackup(data);
   if (Capacitor.isNativePlatform()) {
     const { uri } = await Filesystem.writeFile({ path: name, data: content, directory: Directory.Cache, encoding: Encoding.UTF8 });
-    await Share.share({ title: 'Health-Dino-Spielstand', text: 'Mein Health-Dino-Spielstand', url: uri, dialogTitle: 'Spielstand sichern' });
+    await Share.share({ title: t('backup.shareTitle'), text: t('backup.shareText'), url: uri, dialogTitle: t('backup.dialogTitle') });
     return;
   }
   const url = URL.createObjectURL(new Blob([content], { type: 'application/json' }));

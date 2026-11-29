@@ -1,27 +1,19 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { billingService } from '../../billing/billingService';
+import { t } from '../../i18n';
 import type { AppActions } from '../../state/useAppStore';
 import { DinoSprite } from '../dino/DinoSprite';
 
 /** Why the paywall was opened – shown as the highlighted line. */
 export type PremiumFeature = 'species' | 'mystery' | 'rest' | 'minigame' | 'expedition' | 'wardrobe' | 'general';
 
-const FEATURE_TEXT: Record<PremiumFeature, string> = {
-  species: 'Weitere Dino-Arten ausbrüten',
-  mystery: 'Geheimnisvolle Eier mit 3 Überraschungs-Dinos',
-  rest: 'Ruhetage in der Hängematte',
-  minigame: 'Das Retro-Minigame „Dino-Sprint“',
-  expedition: 'Alle Expeditions-Biome',
-  wardrobe: 'Die komplette Garderobe inkl. Styling deiner Hintergrund-Dinos',
-  general: 'Alle Inhalte von Health Dino',
-};
-
-const BENEFITS: { icon: string; text: string }[] = [
-  { icon: '🦕', text: 'Alle Dino-Arten – inklusive der 3 geheimen Überraschungs-Dinos' },
-  { icon: '🌴', text: 'Ruhetage-System mit Hängematte & kühlem Drink' },
-  { icon: '🕹️', text: 'Retro-Minigame „Dino-Sprint“' },
-  { icon: '🌋', text: 'Alle Expeditions-Biome: Vulkan, Gletscher, Lagune, Canyon …' },
-  { icon: '🎩', text: 'Komplette Garderobe & Styling der Hintergrund-Dinos' },
+/** Benefits of the full version – texts in `paywall.benefit.<id>`. */
+const BENEFITS: { icon: string; id: string }[] = [
+  { icon: '🦕', id: 'species' },
+  { icon: '🌴', id: 'rest' },
+  { icon: '🕹️', id: 'minigame' },
+  { icon: '🌋', id: 'expedition' },
+  { icon: '🎩', id: 'wardrobe' },
 ];
 
 const PaywallContext = createContext<(feature?: PremiumFeature) => void>(() => undefined);
@@ -40,7 +32,7 @@ export function PaywallProvider({ actions, children, onToast }: { actions: AppAc
 }
 
 /** Small lock badge for locked features. */
-export function Lock({ label = 'Vollversion' }: { label?: string }) {
+export function Lock({ label = t('paywall.lock') }: { label?: string }) {
   return (
     <span className="lock" title={label} aria-label={label}>
       🔒
@@ -62,10 +54,10 @@ function PaywallModal({ feature, actions, onToast, onClose }: { feature: Premium
     try {
       const outcome = await actions.purchasePremium();
       if (outcome === 'purchased') {
-        onToast('🎉 Vollversion freigeschaltet – danke für deine Unterstützung!');
+        onToast(t('paywall.toast.purchased'));
         onClose();
-      } else if (outcome === 'pending') onToast('⏳ Zahlung ausstehend – die Vollversion wird freigeschaltet, sobald Google Play sie bestätigt.');
-      else if (outcome === 'unavailable') onToast('Google Play Billing ist auf diesem Gerät nicht verfügbar.');
+      } else if (outcome === 'pending') onToast(t('paywall.toast.pending'));
+      else if (outcome === 'unavailable') onToast(t('paywall.toast.unavailable'));
     } finally {
       setBusy(false);
     }
@@ -75,7 +67,7 @@ function PaywallModal({ feature, actions, onToast, onClose }: { feature: Premium
     setBusy(true);
     try {
       const owned = await actions.restorePurchases();
-      onToast(owned ? '✅ Kauf wiederhergestellt!' : 'Kein Kauf für dieses Google-Konto gefunden.');
+      onToast(owned ? t('paywall.toast.restored') : t('paywall.toast.notFound'));
       if (owned) onClose();
     } finally {
       setBusy(false);
@@ -85,7 +77,7 @@ function PaywallModal({ feature, actions, onToast, onClose }: { feature: Premium
   return (
     <div className="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="paywall-title" onClick={onClose}>
       <div className="modal paywall" onClick={(e) => e.stopPropagation()}>
-        <button type="button" className="modal__close" aria-label="Schliessen" onClick={onClose}>
+        <button type="button" className="modal__close" aria-label={t('common.close')} onClick={onClose}>
           ✕
         </button>
         <div className="paywall__art" aria-hidden>
@@ -94,32 +86,30 @@ function PaywallModal({ feature, actions, onToast, onClose }: { feature: Premium
           <div><DinoSprite species="trex" stage="adult" mood="happy" activity="celebrate" equipped={{ head: 'acc-wizard' }} showEffects={false} /></div>
           <div><DinoSprite species="brachio" stage="adult" mood="happy" equipped={{ face: 'acc-sunglasses', skin: 'skin-brachio-aurora' }} showEffects={false} /></div>
         </div>
-        <span className="pill pill--gold">⭐ Einmalzahlung · kein Abo</span>
-        <h2 id="paywall-title">Vollversion freischalten</h2>
-        <p className="paywall__feature">🔒 {FEATURE_TEXT[feature]}</p>
+        <span className="pill pill--gold">{t('paywall.pill')}</span>
+        <h2 id="paywall-title">{t('paywall.title')}</h2>
+        <p className="paywall__feature">🔒 {t(`paywall.feature.${feature}`)}</p>
         <ul className="paywall__list">
           {BENEFITS.map((b) => (
-            <li key={b.text}>
-              <span aria-hidden>{b.icon}</span> {b.text}
+            <li key={b.id}>
+              <span aria-hidden>{b.icon}</span> {t(`paywall.benefit.${b.id}`)}
             </li>
           ))}
         </ul>
-        <p className="muted paywall__note">
-          Schritt-, Workout- und Ernährungstracking, dein erster Dino, die ersten 2 Biome und die Basis-Artikel bleiben immer kostenlos.
-        </p>
+        <p className="muted paywall__note">{t('paywall.freeNote')}</p>
         {supported ? (
           <>
             <button type="button" className="btn btn--primary btn--big" disabled={busy} onClick={() => void buy()}>
-              {price ? `Für ${price} freischalten` : 'Jetzt freischalten'}
+              {price ? t('paywall.buyFor', { price }) : t('paywall.buy')}
             </button>
             <button type="button" className="link paywall__restore" disabled={busy} onClick={() => void restore()}>
-              Käufe wiederherstellen
+              {t('paywall.restore')}
             </button>
           </>
         ) : (
-          <p className="muted">Der Kauf ist nur in der Android-App über Google Play möglich.</p>
+          <p className="muted">{t('paywall.unsupported')}</p>
         )}
-        <p className="paywall__legal">Abgerechnet über dein Google-Play-Konto. Einmaliger Kauf, dauerhaft gültig auf allen deinen Geräten mit diesem Konto.</p>
+        <p className="paywall__legal">{t('paywall.legal')}</p>
       </div>
     </div>
   );
