@@ -1,0 +1,297 @@
+{
+  "rarity": {
+    "common": "Common",
+    "rare": "Rare",
+    "legendary": "Legendary"
+  },
+  "trex-cave": {
+    "name": "Crystal Cave",
+    "description": "Deep beneath the volcano, crystals glow in the dark."
+  },
+  "trex-jungle": {
+    "name": "Prehistoric Jungle",
+    "description": "Giant ferns, vines and the buzz of ancient insects."
+  },
+  "trex-mist": {
+    "name": "Lava Fields",
+    "description": "Glowing rivers of lava wind their way through black basalt."
+  },
+  "tri-meadow": {
+    "name": "Blossom Meadow",
+    "description": "An endless sea of ancient flowers and dragonflies."
+  },
+  "tri-lake": {
+    "name": "Crystal Lake",
+    "description": "Water so clear you can see all the way to the bottom."
+  },
+  "tri-canyon": {
+    "name": "Thunder Gorge",
+    "description": "Steep cliffs where every step echoes like thunder."
+  },
+  "brachio-canopy": {
+    "name": "Treetop Trail",
+    "description": "High up, where only long-necks can reach, grow the sweetest leaves."
+  },
+  "brachio-plateau": {
+    "name": "Star Plateau",
+    "description": "A high plateau where the stars feel close enough to touch at night."
+  },
+  "brachio-forest": {
+    "name": "Redwood Forest",
+    "description": "Ancient trees so tall their tops vanish into the clouds."
+  },
+  "stego-glacier": {
+    "name": "Glacier Pass",
+    "description": "A pass of eternal ice with northern lights dancing above at night."
+  },
+  "stego-lava": {
+    "name": "Lava Streams",
+    "description": "Where the earth glows, the stegosaurus recharges its plates."
+  },
+  "stego-grotto": {
+    "name": "Echo Grotto",
+    "description": "A grotto where every step echoes a thousand times."
+  },
+  "para-lagoon": {
+    "name": "Coral Lagoon",
+    "description": "Turquoise water, warm sand and a waterfall splashing into the lagoon."
+  },
+  "para-mistwood": {
+    "name": "Misty Forest",
+    "description": "Ancient trees with mist hanging between them like cotton wool."
+  },
+  "para-fern": {
+    "name": "Fern Gorge",
+    "description": "A dense fern jungle full of buzzing dragonflies."
+  },
+  "ankylo-canyon": {
+    "name": "Red Canyons",
+    "description": "Mighty red and orange cliffs as far as the eye can see."
+  },
+  "ankylo-crater": {
+    "name": "Ember Crater",
+    "description": "A steaming crater – only an armoured dino dares to go in."
+  },
+  "ankylo-tundra": {
+    "name": "Ice Age Tundra",
+    "description": "Icy wind, endless snowfields and crunching ice underfoot."
+  },
+  "treasure": {
+    "glow-crystal": {
+      "name": "Ember Crystal",
+      "description": "Stores the volcano's heat – it glows softly at night."
+    },
+    "smoke-quartz": {
+      "name": "Smoky Quartz",
+      "description": "Tiny wisps of smoke swirl around inside it."
+    },
+    "fire-opal": {
+      "name": "Fire Opal",
+      "description": "Shows every colour of a sunset when you turn it."
+    },
+    "giant-fern": {
+      "name": "Giant Fern Leaf",
+      "description": "A fossilised leaf as big as an umbrella."
+    },
+    "mosquito-amber": {
+      "name": "Mosquito in Amber",
+      "description": "A mosquito trapped in golden resin for millions of years."
+    },
+    "magic-resin": {
+      "name": "Magic Resin",
+      "description": "Sparkles and smells of thunderstorms and cinnamon."
+    },
+    "mist-pearl": {
+      "name": "Mist Pearl",
+      "description": "Always feels a little cool and damp."
+    },
+    "thunder-stone": {
+      "name": "Thunder Pebble",
+      "description": "Crackles softly when a storm is coming."
+    },
+    "star-shard": {
+      "name": "Star Shard",
+      "description": "A piece of a star that fell into the misty valley."
+    },
+    "ancient-orchid": {
+      "name": "Ancient Orchid",
+      "description": "Has been blooming for 70 million years – and still smells lovely."
+    },
+    "honey-resin": {
+      "name": "Honey Resin",
+      "description": "Sweet, sticky and golden like a summer afternoon."
+    },
+    "dragonfly-amber": {
+      "name": "Dragonfly in Amber",
+      "description": "Its wings still shimmer in rainbow colours."
+    },
+    "sea-glass": {
+      "name": "Lake Glass",
+      "description": "Polished smooth by the water, a milky turquoise."
+    },
+    "snail-pearl": {
+      "name": "Snail Pearl",
+      "description": "A spiral shell with a mother-of-pearl shine."
+    },
+    "moon-pebble": {
+      "name": "Moon Pebble",
+      "description": "Glows a gentle blue at full moon."
+    },
+    "iron-flower": {
+      "name": "Iron Flower",
+      "description": "A rock that grew in the shape of a blossom."
+    },
+    "storm-feather": {
+      "name": "Storm Feather",
+      "description": "Light as a feather – yet it never blows away in the wind."
+    },
+    "lightning-crystal": {
+      "name": "Lightning Crystal",
+      "description": "A real bolt of lightning is frozen inside it."
+    },
+    "gold-leaf": {
+      "name": "Golden Leaf",
+      "description": "A leaf from the very top of the canopy – it shines like gold."
+    },
+    "nectar-drop": {
+      "name": "Nectar Drop",
+      "description": "A drop so sweet it never evaporates."
+    },
+    "cloud-resin": {
+      "name": "Cloud Resin",
+      "description": "Soft as a cloud and almost weightless."
+    },
+    "meteorite": {
+      "name": "Meteorite",
+      "description": "Still a little warm from its trip through space."
+    },
+    "aurora-crystal": {
+      "name": "Aurora Crystal",
+      "description": "Green and purple lights dance inside it."
+    },
+    "blue-star-shard": {
+      "name": "Blue Star Shard",
+      "description": "A splinter of a blue giant star."
+    },
+    "ancient-cone": {
+      "name": "Ancient Cone",
+      "description": "The cone of a tree that was already old in prehistoric times."
+    },
+    "feather-amber": {
+      "name": "Feather in Amber",
+      "description": "A fluffy prehistoric feather in honey-coloured resin."
+    },
+    "moon-dew": {
+      "name": "Moon Dew",
+      "description": "Only gathers on redwood leaves on moonlit nights."
+    },
+    "frost-plate": {
+      "name": "Frost Plate",
+      "description": "A back plate made of clear ice – it never melts."
+    },
+    "aurora-feather": {
+      "name": "Aurora Feather",
+      "description": "Shimmers green and purple like the sky above the pass."
+    },
+    "ice-heart": {
+      "name": "Ice Heart",
+      "description": "Beats very softly when you hold it to your ear."
+    },
+    "basalt-egg": {
+      "name": "Basalt Egg",
+      "description": "Black, smooth and still a little warm inside."
+    },
+    "ember-amber": {
+      "name": "Ember Amber",
+      "description": "A spark, trapped in resin forever."
+    },
+    "sun-plate": {
+      "name": "Sun Plate",
+      "description": "Shines as bright as the midday sun."
+    },
+    "echo-shell": {
+      "name": "Echo Shell",
+      "description": "Whispers the sounds of the grotto into your ear."
+    },
+    "night-crystal": {
+      "name": "Night Crystal",
+      "description": "Gets darker the brighter it is outside."
+    },
+    "spike-meteor": {
+      "name": "Spike Meteorite",
+      "description": "Shaped like a tail spike – coincidence?"
+    },
+    "coral-branch": {
+      "name": "Coral Branch",
+      "description": "Pink like a sunrise over the lagoon."
+    },
+    "lagoon-pearl": {
+      "name": "Lagoon Pearl",
+      "description": "So round and smooth it rolls away in the sand."
+    },
+    "song-shell": {
+      "name": "Singing Shell",
+      "description": "Sounds exactly like the call of a parasaurolophus."
+    },
+    "moss-stone": {
+      "name": "Moss Stone",
+      "description": "Soft as a pillow and always a little damp."
+    },
+    "mist-horn": {
+      "name": "Mist Horn",
+      "description": "Blow into it and the mist starts to dance."
+    },
+    "ghost-moonstone": {
+      "name": "Ghost Moonstone",
+      "description": "Only found in the thickest fog."
+    },
+    "spiral-fern": {
+      "name": "Spiral Fern",
+      "description": "A curled-up fern leaf, perfect as a snail shell."
+    },
+    "beetle-amber": {
+      "name": "Beetle in Amber",
+      "description": "A shimmering green beetle from prehistoric times."
+    },
+    "crest-resin": {
+      "name": "Crest Resin",
+      "description": "Golden resin shaped like a head crest."
+    },
+    "desert-rose": {
+      "name": "Desert Rose",
+      "description": "A blossom made of sand and crystal."
+    },
+    "club-geode": {
+      "name": "Club Geode",
+      "description": "Rough as armour outside, sparkling inside."
+    },
+    "sun-meteor": {
+      "name": "Desert Meteor",
+      "description": "Crashed right into the canyon in prehistoric times."
+    },
+    "lava-pebble": {
+      "name": "Lava Pebble",
+      "description": "Glowing red, but luckily it has already cooled down."
+    },
+    "obsidian": {
+      "name": "Obsidian Shard",
+      "description": "Black volcanic glass with a purple shimmer."
+    },
+    "phoenix-feather": {
+      "name": "Phoenix Feather",
+      "description": "Rose from the ashes of the crater."
+    },
+    "frozen-cone": {
+      "name": "Frozen Cone",
+      "description": "A cone frozen since the last ice age."
+    },
+    "snow-crystal": {
+      "name": "Snow Crystal",
+      "description": "Six perfect points – and it never melts."
+    },
+    "mammoth-amber": {
+      "name": "Ice Amber",
+      "description": "Amber encased in ancient glacier ice."
+    }
+  }
+}

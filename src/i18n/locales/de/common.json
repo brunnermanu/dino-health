@@ -1,0 +1,22 @@
+{
+  "tabs": {
+    "dino": "Dino",
+    "enclosure": "Gehege",
+    "museum": "Museum",
+    "shop": "Shop",
+    "settings": "Mehr"
+  },
+  "steps": "Schritte",
+  "premium": "Vollversion",
+  "cancel": "Abbrechen",
+  "close": "Schliessen",
+  "save": "Speichern",
+  "today": "Heute",
+  "back": "Zurück",
+  "later": "Später",
+  "continue": "Weiter",
+  "yourDino": "Dein Dino",
+  "nameQuestion": "Wie soll dein Dino heissen?",
+  "hatchEgg": "🥚 {name}s Ei ausbrüten",
+  "yawn": "*gähn*"
+}

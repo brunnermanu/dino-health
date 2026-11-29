@@ -1,0 +1,122 @@
+{
+  "trex-power": {
+    "title": "Kraftprotz",
+    "description": "Gehe an einem einzigen Tag 15.000 Schritte."
+  },
+  "trex-streak": {
+    "title": "Unaufhaltsam",
+    "description": "Erreiche 5 Tage in Folge dein Schrittziel."
+  },
+  "trex-veggie": {
+    "title": "Fleischfresser? Nein danke!",
+    "description": "Logge insgesamt 25 Portionen Obst oder Gemüse."
+  },
+  "trex-roar": {
+    "title": "Brüllend fit",
+    "description": "Absolviere 10 Workouts (mind. 30 Minuten, Stretching zählt nicht)."
+  },
+  "trex-explorer": {
+    "title": "Expeditionsleiter",
+    "description": "Schliesse 4 Expeditionen erfolgreich ab."
+  },
+  "tri-sleep": {
+    "title": "Gemütlicher Geniesser",
+    "description": "Schlafe in 7 Nächten mindestens 7 Stunden."
+  },
+  "tri-garden": {
+    "title": "Gemüsegarten",
+    "description": "Logge insgesamt 40 Portionen Obst oder Gemüse."
+  },
+  "tri-steady": {
+    "title": "Unerschütterlich",
+    "description": "Erreiche an 10 Tagen dein Schrittziel."
+  },
+  "tri-stretch": {
+    "title": "Dehnkünstler",
+    "description": "Mache 15 Workouts oder Stretching-Pausen."
+  },
+  "tri-travel": {
+    "title": "Weltenbummler",
+    "description": "Schliesse 5 Expeditionen erfolgreich ab."
+  },
+  "brachio-far": {
+    "title": "Weitwanderer",
+    "description": "Gehe an einem einzigen Tag 20.000 Schritte."
+  },
+  "brachio-week": {
+    "title": "Marathon-Woche",
+    "description": "Erreiche 7 Tage in Folge dein Schrittziel."
+  },
+  "brachio-summit": {
+    "title": "Gipfelstürmer",
+    "description": "Sammle insgesamt 200.000 Schritte mit diesem Dino."
+  },
+  "brachio-calm": {
+    "title": "Ruhepol",
+    "description": "Geniesse 2 Relax-Days – Erholung gehört dazu!"
+  },
+  "brachio-discover": {
+    "title": "Entdecker",
+    "description": "Schliesse 6 Expeditionen erfolgreich ab."
+  },
+  "stego-plates": {
+    "title": "Plattenpanzer",
+    "description": "Erreiche an 8 Tagen dein Aktivitätsziel."
+  },
+  "stego-ice": {
+    "title": "Eisläufer",
+    "description": "Gehe an einem einzigen Tag 14.000 Schritte."
+  },
+  "stego-sleep": {
+    "title": "Polarnacht",
+    "description": "Schlafe in 5 Nächten mindestens 7 Stunden."
+  },
+  "stego-fit": {
+    "title": "Stachel-Training",
+    "description": "Mache 12 Workouts oder Stretching-Pausen."
+  },
+  "stego-explore": {
+    "title": "Feuer & Eis",
+    "description": "Schliesse 5 Expeditionen erfolgreich ab."
+  },
+  "para-veggie": {
+    "title": "Lagunen-Salat",
+    "description": "Logge insgesamt 30 Portionen Obst oder Gemüse."
+  },
+  "para-streak": {
+    "title": "Trompeten-Serie",
+    "description": "Erreiche 4 Tage in Folge dein Aktivitätsziel."
+  },
+  "para-calm": {
+    "title": "Strandtag",
+    "description": "Geniesse 1 Ruhetag in der Hängematte."
+  },
+  "para-walk": {
+    "title": "Küstenwanderer",
+    "description": "Sammle insgesamt 150.000 Schritte mit diesem Dino."
+  },
+  "para-explore": {
+    "title": "Nebelforscher",
+    "description": "Schliesse 5 Expeditionen erfolgreich ab."
+  },
+  "ankylo-armor": {
+    "title": "Unknackbar",
+    "description": "Erreiche an 10 Tagen dein Aktivitätsziel."
+  },
+  "ankylo-power": {
+    "title": "Keulenschwung",
+    "description": "Gehe an einem einzigen Tag 16.000 Schritte."
+  },
+  "ankylo-fit": {
+    "title": "Panzer-Workout",
+    "description": "Mache 10 Workouts oder Stretching-Pausen."
+  },
+  "ankylo-veggie": {
+    "title": "Wüstengärtner",
+    "description": "Logge insgesamt 25 Portionen Obst oder Gemüse."
+  },
+  "ankylo-explore": {
+    "title": "Canyon-Kenner",
+    "description": "Schliesse 5 Expeditionen erfolgreich ab."
+  }
+}

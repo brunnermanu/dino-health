@@ -1,0 +1,10 @@
+{
+  "notify": {
+    "chestTitle": "🎁 Schatztruhe gefunden!",
+    "chestBody": "{name} hat das Ziel „{expedition}“ erreicht. Öffne die Truhe!"
+  },
+  "toast": {
+    "expeditionStart": "🎒 {name} bricht auf – viel Glück!",
+    "mastered": "🏆 {name} ist jetzt ein Meister-Dino!"
+  }
+}

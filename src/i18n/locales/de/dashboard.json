@@ -1,0 +1,89 @@
+{
+  "toast": {
+    "goal": "🎉 Tagesziel erreicht! {name} ist ausser sich vor Freude!",
+    "restToken": "🌴 Schritt-Meilenstein! Du hast dir eine Ruhetag-Marke verdient.",
+    "fruitGoal": "🥦 Früchte-Ziel geschafft! {goal} Portionen – Bonuspunkte!",
+    "fruitExtra": "🍎 Extra-Portion! Zusatzpunkte für {name}.",
+    "fruit": "🍎 {name} freut sich über die Vitamine! ({portion}/{goal})",
+    "fruitLimit": "Tageslimit für Obst-Punkte erreicht – trotzdem super! 🥦",
+    "stretch": "🧘 {name} streckt sich mit dir!",
+    "stretchLimit": "Tageslimit für Stretching-Punkte erreicht – stark! 🧘",
+    "workoutFull": "💪 {minutes} Minuten! Das Tagesziel ist erfüllt – {name} bleibt topfit.",
+    "workout": "💪 {minutes} Minuten Workout eingetragen – {percent} % deines Tagesziels geschafft!",
+    "walk": "👟 Viel Spass! {name} freut sich auf jeden Schritt."
+  },
+  "stage": {
+    "adult": "Voll ausgewachsen – ein echtes Kraftpaket!",
+    "remaining": "Noch {steps} Schritte {next}"
+  },
+  "mood": {
+    "eggNight": "Das Ei ruht im Mondschein …",
+    "sleeping": "{name} schläft tief und fest 💤",
+    "egg": "Das Ei wartet auf deine Schritte …",
+    "cracked": "Es knackt und bewegt sich im Ei!"
+  },
+  "badge": {
+    "level": "Stärke-Level",
+    "lvl": "Lvl {level}",
+    "streak": "Tage in Folge",
+    "coins": "Dino-Münzen",
+    "gems": "Edelsteine"
+  },
+  "resting": "🌴 Ruhetag bis morgen 06:00 Uhr – {name} schlürft einen kühlen Drink in der Hängematte.",
+  "expeditionCta": "🧭 Auf Expedition gehen?",
+  "lockedUntilAdult": "🔒 Gadgets & Expeditionen gibt’s, sobald {name} ausgewachsen ist.",
+  "stepsToday": "Schritte heute",
+  "workoutShare": "💪 Dein Workout deckt {percent} % des Tagesziels ab – noch {steps} Schritte.",
+  "workoutShareDone": "💪 Dein Workout hat {percent} % zum Tagesziel beigetragen.",
+  "luckyEggIn": "🎁 Noch {steps} Schritte bis zum Glücks-Ei",
+  "energy": "Energie",
+  "health": "Gesundheit",
+  "sleep": {
+    "none": "😴 Keine Schlafdaten – Start mit {energy} %. Früchte, Schritte & Workouts füllen auf.",
+    "lastNight": "😴 Letzte Nacht: {sleep}",
+    "lastNightGroggy": "😴 Letzte Nacht: {sleep} – ein Spaziergang macht wach!"
+  },
+  "growth": "Wachstum: {from} → {to}",
+  "growthNote": "🐾 Noch {steps} Schritte {next} · {total} Schritte gesammelt",
+  "grownUp": "🌳 {name} ist ausgewachsen – {total} Schritte gesammelt.",
+  "goals": {
+    "title": "Tagesziele",
+    "fruit": "Obst/Gemüse +1",
+    "fruitExtra": "+{count} extra",
+    "stretch": "Stretching",
+    "stretchCount": "{count} heute",
+    "undoFruit": "Portion zurücknehmen"
+  },
+  "workout": {
+    "today": "💪 Workout heute:",
+    "synced": "✓ Health Connect",
+    "syncedBonus": "✓ Health Connect · +Bonus",
+    "aria": "Workout eintragen",
+    "undo": "Workout-Eintrag zurücknehmen",
+    "note": "Workouts zählen anteilig zum Tagesziel: 30 min = ½, 45 min = ¾, 60 min = volles Ziel. Ein Workout pro Tag. Expeditionen zählen nur Schritte.",
+    "lockedNote": "✓ Das heutige Workout ist erfasst – morgen kannst du wieder eins eintragen."
+  },
+  "feed": "{emoji} Füttern ×{count}",
+  "arcade": "🕹️ Dino-Spielhalle",
+  "relaxOffer": "🌴 {count}× Ruhetag-Marke – heute ein Ruhetag?",
+  "history": {
+    "title": "Letzte Tage",
+    "empty": "Hier erscheint dein Verlauf, sobald der erste Tag abgeschlossen ist."
+  },
+  "exp": {
+    "confirmAbandon": "Expedition „{name}“ wirklich abbrechen? Die gesammelten Schritte gehen verloren.",
+    "label": "Expedition: {name}",
+    "remaining": "noch {steps}",
+    "done": "geschafft!",
+    "startedToday": "Heute gestartet · {steps} Schritte seit dem Start – sie zählen über mehrere Tage.",
+    "since": "Seit {day} unterwegs · {steps} Schritte seit dem Start – sie zählen über mehrere Tage.",
+    "brought": "🎁 Mitgebracht: {treasure} – jetzt im Museum ausgestellt."
+  },
+  "sync": {
+    "error": "Schritte konnten nicht geladen werden",
+    "disconnected": "Health Connect nicht verbunden – siehe Einstellungen.",
+    "syncing": "Synchronisiere …",
+    "connected": "Health Connect verbunden",
+    "refresh": "Aktualisieren"
+  }
+}

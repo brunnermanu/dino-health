@@ -1,0 +1,34 @@
+{
+  "exp": {
+    "adultsOnly": "Nur ausgewachsene Dinos gehen auf Expedition.",
+    "alreadyAway": "{name} ist schon unterwegs.",
+    "doneToday": "Heute hat dein Dino schon einen Schatz gefunden. Morgen geht’s weiter!"
+  },
+  "rest": {
+    "noDino": "Kein Dino aktiv.",
+    "premium": "Ruhetage gibt es in der Vollversion.",
+    "already": "Heute ist schon Ruhetag.",
+    "noToken": "Keine Ruhetag-Marke vorhanden.",
+    "weekLimit": "Diese Woche hattest du schon {max} Ruhetage."
+  },
+  "shop": {
+    "notForSale": "Diesen Artikel kann man nicht kaufen.",
+    "premium": "Dieser Artikel ist Teil der Vollversion.",
+    "otherDino": "Dieser Artikel ist für einen anderen Dino.",
+    "owned": "Schon gekauft.",
+    "tooExpensive": "Nicht genug Münzen, Edelsteine oder doppelte Schätze."
+  },
+  "feed": {
+    "unknown": "Unbekannter Snack.",
+    "egg": "Ein Ei kann noch nicht fressen.",
+    "empty": "Kein Snack mehr im Vorrat.",
+    "full": "{name} ist pappsatt – morgen wieder!"
+  },
+  "hatch": {
+    "mysteryPremium": "Geheimnisvolle Eier gibt es in der Vollversion.",
+    "noMystery": "Kein geheimnisvolles Ei vorhanden.",
+    "secret": "Diese Art schlüpft nur aus geheimnisvollen Eiern.",
+    "premium": "Weitere Dino-Arten gibt es in der Vollversion.",
+    "duplicate": "Diesen Dino hast du schon im Gehege."
+  }
+}

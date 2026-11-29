@@ -1,0 +1,22 @@
+{
+  "runner": {
+    "name": "Dino Sprint",
+    "description": "Jump over rocks and ferns and collect coins – how far can you get?"
+  },
+  "meteor": {
+    "name": "Meteor Shower",
+    "description": "Reaction game: dodge the falling meteors and grab the berries."
+  },
+  "fossil": {
+    "name": "Fossil Memory",
+    "description": "Dig up fossils and find matching pairs – in as few moves as possible."
+  },
+  "hurdles": {
+    "name": "Prehistoric Hurdles",
+    "description": "Rhythm obstacle run: jump and duck at the right moment."
+  },
+  "req": {
+    "steps": "From {value} steps (all dinos)",
+    "goalDays": "From {value} daily goals reached (all dinos)"
+  }
+}

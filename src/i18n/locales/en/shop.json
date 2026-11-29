@@ -1,0 +1,84 @@
+{
+  "title": "🛍️ Dino Shop",
+  "subtitle": "Pay with coins, gems or trade in duplicate treasures.",
+  "category": {
+    "accessory": "🎩 Gadgets",
+    "skin": "🎨 Skins",
+    "food": "🥗 Snacks",
+    "relax": "🌴 Rest days"
+  },
+  "price": {
+    "duplicates": "♻️ {count} duplicates"
+  },
+  "toast": {
+    "bought": "🛍️ {name} bought!",
+    "stocked": "🛍️ {name} added to your pantry!"
+  },
+  "dressing": {
+    "adult": "This is how {name} looks right now.",
+    "young": "{name} can only wear gadgets & skins once fully grown – but you can shop already!"
+  },
+  "relax": {
+    "tokens": "🌴 You have {count} rest-day tokens.",
+    "tokens_one": "🌴 You have {count} rest-day token.",
+    "info": "Each week you can earn up to {max} tokens with step milestones ({steps} steps in one day). A rest day lasts until 6:00 the next morning."
+  },
+  "foodHint": "Snacks go into your pantry. Feed them on the Dino screen – they top up energy and health.",
+  "forSpecies": "🏆 For {species}",
+  "onlySpecies": "Only for {species}",
+  "stock": "In pantry: {count}",
+  "equip": "Wear",
+  "unequip": "Take off",
+  "equipInEnclosure": "Wear in enclosure",
+  "equipInEnclosureHint": "Put it on your master dino in the enclosure",
+  "item": {
+    "acc-sunglasses": { "name": "Sunglasses", "description": "For cool dinos and sunny walks." },
+    "acc-headband": { "name": "Sports headband", "description": "Keeps the sweat out of your eyes – very sporty!" },
+    "acc-wizard": { "name": "Wizard hat", "description": "With real (drawn) stars." },
+    "acc-flowers": { "name": "Flower crown", "description": "Fresh from the prehistoric meadow." },
+    "acc-backpack": { "name": "Expedition backpack", "description": "Room for crystals, snacks and adventures." },
+    "acc-goggles": { "name": "Adventure goggles", "description": "Against sand, snow and lava sparks." },
+    "acc-beanie-red": { "name": "Red bobble hat", "description": "From the lucky egg – snug and warm." },
+    "acc-beanie-blue": { "name": "Blue bobble hat", "description": "From the lucky egg – goes with any weather." },
+    "acc-beanie-yellow": { "name": "Yellow bobble hat", "description": "From the lucky egg – sunny good mood." },
+    "acc-beanie-rainbow": { "name": "Purple bobble hat", "description": "From the lucky egg – very rare!" },
+    "acc-stego-crown": { "name": "Ice crystal crown", "description": "For the queen or king of the glacier pass." },
+    "acc-para-goggles": { "name": "Lagoon diving mask", "description": "Spot every pearl on the seabed." },
+    "acc-ankylo-cape": { "name": "Hero cape", "description": "Flutters heroically in the canyon wind." },
+    "acc-trex-cape": { "name": "Royal cape", "description": "For the king of prehistory." },
+    "acc-tri-crown": { "name": "Golden crown", "description": "Fits perfectly between the horns." },
+    "acc-brachio-beanie": { "name": "Cloud hat", "description": "For the thin air way up high." },
+
+    "skin-trex-fire": { "name": "Fire T-Rex", "description": "Glowing red like lava." },
+    "skin-trex-night": { "name": "Night T-Rex", "description": "Dark as the starry sky." },
+    "skin-tri-ice": { "name": "Ice Triceratops", "description": "Frosty blue with a snowflake frill." },
+    "skin-tri-blossom": { "name": "Blossom Triceratops", "description": "Pink like the prehistoric orchid." },
+    "skin-brachio-gold": { "name": "Golden Brachiosaurus", "description": "Shines like the golden leaves of the treetops." },
+    "skin-brachio-aurora": { "name": "Aurora Brachiosaurus", "description": "Green and violet like the northern lights." },
+    "skin-stego-frost": { "name": "Frost Stegosaurus", "description": "Ice blue with sparkling crystal plates." },
+    "skin-stego-magma": { "name": "Magma Stegosaurus", "description": "Dark basalt with glowing plates." },
+    "skin-para-coral": { "name": "Coral Parasaurolophus", "description": "Bright as the reef." },
+    "skin-para-mist": { "name": "Mist Parasaurolophus", "description": "Silvery grey like the cloud forest." },
+    "skin-ankylo-sand": { "name": "Sandstone Ankylosaurus", "description": "Red-orange like the canyon walls." },
+    "skin-ankylo-jade": { "name": "Jade Ankylosaurus", "description": "A green armour of precious jade." },
+
+    "skin-trex-rainbow": { "name": "Rainbow T-Rex", "description": "Every colour at once – from tail to snout. With glitter!" },
+    "skin-trex-neon": { "name": "Neon Rex", "description": "Acid green to turquoise with hot pink spikes – made for the disco." },
+    "skin-tri-galaxy": { "name": "Galaxy Triceratops", "description": "A whole universe on three horns. Sparkles like the Milky Way." },
+    "skin-tri-candy": { "name": "Candy Floss Triceratops", "description": "Pink and sky blue like fresh candy floss from the fair." },
+    "skin-brachio-rainbow": { "name": "Rainbow Brachiosaurus", "description": "A neck full of rainbow – from the toes up into the clouds." },
+    "skin-brachio-sunset": { "name": "Neon Sunset Brachiosaurus", "description": "Yellow, orange, pink and violet like an evening at the beach." },
+    "skin-stego-opal": { "name": "Opal Stegosaurus", "description": "Shimmers in soft pastels, with plates glowing like a rainbow." },
+    "skin-stego-cyber": { "name": "Cyber Stegosaurus", "description": "Jet black with cyan and magenta neon plates – straight from the future." },
+    "skin-para-unicorn": { "name": "Unicorn Parasaurolophus", "description": "Soft white with a rainbow crest. Almost as magical as a real unicorn!" },
+    "skin-para-tropic": { "name": "Tropical Neon Parasaurolophus", "description": "Turquoise like the lagoon, with a mango and pink crest." },
+    "skin-ankylo-galaxy": { "name": "Starshell Ankylosaurus", "description": "Armour made of night sky and twinkling nebulae." },
+    "skin-ankylo-toxic": { "name": "Toxic Ankylosaurus", "description": "Lime green with a purple club – looks dangerous!" },
+
+    "food-fern": { "name": "Fern salad", "description": "+{energy} % energy, +{health} health for today." },
+    "food-berries": { "name": "Prehistoric berries", "description": "+{energy} % energy, +{health} health for today." },
+    "food-starfruit": { "name": "Starfruit", "description": "+{energy} % energy, +{health} health – a feast!" },
+
+    "relax-ticket": { "name": "Rest-day token", "description": "A rest day in the hammock: stay below your goal without making your dino sad." }
+  }
+}

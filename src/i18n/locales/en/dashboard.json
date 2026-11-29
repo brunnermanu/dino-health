@@ -1,0 +1,89 @@
+{
+  "toast": {
+    "goal": "🎉 Daily goal reached! {name} is beside themselves with joy!",
+    "restToken": "🌴 Step milestone! You earned a rest-day token.",
+    "fruitGoal": "🥦 Fruit goal done! {goal} portions – bonus points!",
+    "fruitExtra": "🍎 Extra portion! Bonus points for {name}.",
+    "fruit": "🍎 {name} loves the vitamins! ({portion}/{goal})",
+    "fruitLimit": "Daily limit for fruit points reached – still great! 🥦",
+    "stretch": "🧘 {name} stretches with you!",
+    "stretchLimit": "Daily limit for stretching points reached – strong! 🧘",
+    "workoutFull": "💪 {minutes} minutes! Your daily goal is done – {name} stays in top shape.",
+    "workout": "💪 {minutes}-minute workout logged – {percent} % of your daily goal done!",
+    "walk": "👟 Have fun! {name} is looking forward to every step."
+  },
+  "stage": {
+    "adult": "Fully grown – a real powerhouse!",
+    "remaining": "{steps} more steps {next}"
+  },
+  "mood": {
+    "eggNight": "The egg rests in the moonlight …",
+    "sleeping": "{name} is fast asleep 💤",
+    "egg": "The egg is waiting for your steps …",
+    "cracked": "Something is cracking and moving inside the egg!"
+  },
+  "badge": {
+    "level": "Strength level",
+    "lvl": "Lvl {level}",
+    "streak": "Days in a row",
+    "coins": "Dino coins",
+    "gems": "Gems"
+  },
+  "resting": "🌴 Rest day until 6:00 tomorrow – {name} is sipping a cool drink in the hammock.",
+  "expeditionCta": "🧭 Go on an expedition?",
+  "lockedUntilAdult": "🔒 Gadgets & expeditions unlock once {name} is fully grown.",
+  "stepsToday": "Steps today",
+  "workoutShare": "💪 Your workout covers {percent} % of your daily goal – {steps} steps to go.",
+  "workoutShareDone": "💪 Your workout contributed {percent} % to your daily goal.",
+  "luckyEggIn": "🎁 {steps} more steps to the lucky egg",
+  "energy": "Energy",
+  "health": "Health",
+  "sleep": {
+    "none": "😴 No sleep data – starting at {energy} %. Fruit, steps & workouts top it up.",
+    "lastNight": "😴 Last night: {sleep}",
+    "lastNightGroggy": "😴 Last night: {sleep} – a walk will wake you up!"
+  },
+  "growth": "Growth: {from} → {to}",
+  "growthNote": "🐾 {steps} more steps {next} · {total} steps collected",
+  "grownUp": "🌳 {name} is fully grown – {total} steps collected.",
+  "goals": {
+    "title": "Daily goals",
+    "fruit": "Fruit/veg +1",
+    "fruitExtra": "+{count} extra",
+    "stretch": "Stretching",
+    "stretchCount": "{count} today",
+    "undoFruit": "Undo portion"
+  },
+  "workout": {
+    "today": "💪 Workout today:",
+    "synced": "✓ Health Connect",
+    "syncedBonus": "✓ Health Connect · +bonus",
+    "aria": "Log a workout",
+    "undo": "Undo workout entry",
+    "note": "Workouts count towards your daily goal: 30 min = ½, 45 min = ¾, 60 min = the whole goal. One workout per day. Expeditions only count steps.",
+    "lockedNote": "✓ Today's workout is logged – you can log the next one tomorrow."
+  },
+  "feed": "{emoji} Feed ×{count}",
+  "arcade": "🕹️ Dino Arcade",
+  "relaxOffer": "🌴 {count}× rest-day token – take a rest day today?",
+  "history": {
+    "title": "Last days",
+    "empty": "Your history appears here once the first day is completed."
+  },
+  "exp": {
+    "confirmAbandon": "Really cancel the expedition “{name}”? The collected steps will be lost.",
+    "label": "Expedition: {name}",
+    "remaining": "{steps} to go",
+    "done": "done!",
+    "startedToday": "Started today · {steps} steps since the start – they count over several days.",
+    "since": "On the way since {day} · {steps} steps since the start – they count over several days.",
+    "brought": "🎁 Brought back: {treasure} – now on display in the museum."
+  },
+  "sync": {
+    "error": "Steps could not be loaded",
+    "disconnected": "Health Connect not connected – see settings.",
+    "syncing": "Syncing …",
+    "connected": "Health Connect connected",
+    "refresh": "Refresh"
+  }
+}

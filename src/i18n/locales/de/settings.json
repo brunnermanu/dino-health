@@ -1,0 +1,90 @@
+{
+  "title": "Einstellungen",
+  "premium": {
+    "title": "⭐ Vollversion",
+    "unlocked": "✅ Die Vollversion ist freigeschaltet – danke! Alle Dinos, Expeditions-Landschaften, Ruhetage, die exklusiven Minispiele und die komplette Garderobe gehören dir.",
+    "free": "Kostenlos: dein erster Dino, das komplette Schritt-, Workout- & Ernährungstracking, die ersten 2 Expeditions-Landschaften, das Minispiel „Dino-Sprint“ und Basis-Artikel. Die Vollversion ist eine Einmalzahlung – kein Abo.",
+    "show": "Vollversion ansehen",
+    "restore": "Käufe wiederherstellen",
+    "restored": "✅ Vollversion wiederhergestellt!",
+    "notFound": "Für dieses Google-Konto wurde kein Kauf gefunden."
+  },
+  "language": {
+    "title": "🌐 Sprache"
+  },
+  "goal": {
+    "title": "🎯 Tages-Schrittziel",
+    "intro": "Dein persönliches Ziel für den Schritte-Balken und die Gesundheit deines Dinos ({min}–{max} Schritte). Das Glücks-Ei gibt es weiterhin ab {lucky} Schritten.",
+    "decrease": "Ziel um 500 Schritte senken",
+    "increase": "Ziel um 500 Schritte erhöhen",
+    "appliesToday": "✓ Heute gilt dein Ziel von {goal} Schritten. Änderungen gelten jeweils ab dem nächsten Tag (00:00 Uhr).",
+    "fromTomorrow": "📅 Neues Ziel {goal} gilt ab morgen (00:00 Uhr). Heute zählt noch dein bisheriges Ziel von {today} Schritten – vergangene Tage bleiben unverändert.",
+    "restToken": "🌴 Ruhetag-Marke ab {steps} Schritten an einem Tag",
+    "default": "Standardwert"
+  },
+  "health": {
+    "steps": "Schritte",
+    "sleep": "Schlaf",
+    "workouts": "Workouts",
+    "denied": "Berechtigung nicht erteilt – du kannst sie in Health Connect freigeben.",
+    "connected": "✅ Verbunden: {parts}",
+    "openFailed": "Health Connect konnte nicht geöffnet werden.",
+    "checking": "Prüfe Verfügbarkeit …",
+    "webOnly": "Health Connect ist nur in der Android-App verfügbar.",
+    "notInstalled": "Health Connect ist auf diesem Gerät nicht installiert oder nicht aktuell.",
+    "playStore": "Im Play Store öffnen",
+    "on": "verbunden ✅",
+    "off": "nicht verbunden",
+    "privacy": "Die App liest nur Schritte, Schlaf und Trainingseinheiten (z. B. von Garmin oder Technogym) – sie schreibt nichts und teilt keine Daten. Alle Dino-Daten bleiben auf deinem Handy.",
+    "disconnect": "Trennen",
+    "more": "Weitere Daten freigeben",
+    "connect": "Health Connect verbinden",
+    "open": "Health Connect öffnen",
+    "syncNow": "🔄 Jetzt synchronisieren"
+  },
+  "reminders": {
+    "title": "🔔 Erinnerungen",
+    "intro": "{name} meldet sich mit einer Sprechblase, wenn die App offen ist. Zusätzlich kann dich das Handy erinnern.",
+    "enable": "Erinnerungen aktivieren",
+    "enableHint": "Benachrichtigungen auch, wenn die App geschlossen ist (auch für gefundene Schatztruhen).",
+    "androidOnly": "Push-Benachrichtigungen gibt es nur in der Android-App.",
+    "office": "Büro-Erinnerungen (Stretching & Pausen)",
+    "officeHint": "Mo–Fr, {from}–{to} Uhr: nach {minutes} Minuten ohne Bewegung. Gilt für Sprechblase und Benachrichtigung.",
+    "fruit": "🍎 {time} Uhr: Snack-Erinnerung, falls noch kein Obst/Gemüse geloggt ist.",
+    "walk": "👟 {time} Uhr: Spaziergang-Impuls unter {steps} Schritten.",
+    "blocked": "Benachrichtigungen sind blockiert – erlaube sie in den Android-Einstellungen der App.",
+    "on": "🔔 {name} erinnert dich ab jetzt.",
+    "failed": "Benachrichtigungen konnten nicht eingerichtet werden."
+  },
+  "dino": {
+    "title": "🦖 Dein Dino",
+    "name": "Name"
+  },
+  "save": {
+    "title": "💾 Spielstand",
+    "intro": "Alles bleibt offline auf deinem Handy – ohne Konto und ohne Server. Sichere deinen Spielstand als Datei (z. B. in Google Drive), um ihn bei einem Handywechsel mitzunehmen.",
+    "export": "📤 Spielstand sichern",
+    "import": "📥 Spielstand laden",
+    "reset": "App zurücksetzen",
+    "exported": "💾 Spielstand exportiert.",
+    "exportFailed": "Der Spielstand konnte nicht exportiert werden.",
+    "confirmImport": "Spielstand laden? Dein aktueller Fortschritt auf diesem Gerät wird dabei ersetzt.",
+    "imported": "✅ Spielstand geladen",
+    "importedHello": "✅ Spielstand geladen – hallo {name}!",
+    "readFailed": "Die Datei konnte nicht gelesen werden.",
+    "confirmReset": "App wirklich zurücksetzen? Alle Dinos, Münzen, Schätze und Einstellungen auf diesem Gerät werden gelöscht. Tipp: Sichere vorher deinen Spielstand. Ein Kauf der Vollversion bleibt über Google Play erhalten."
+  },
+  "rules": {
+    "title": "📖 So funktioniert's",
+    "growth": "Wachstum nur über die Schritte deines Dinos: Risse ab {cracked}, Schlüpfen bei {hatchling}, Kind ab {toddler}, Teenager ab {teen}, ausgewachsen ab {adult} Schritten – dann gibt es Gadgets & Expeditionen.",
+    "goal": "Tagesziel: dein Schrittziel ({goal}). Workouts zählen anteilig dazu: 30 min = die Hälfte, 45 min = drei Viertel, {minutes} min = das ganze Ziel. Expeditionen zählen nur Schritte – ab dem Start, über mehrere Tage.",
+    "fruit": "Früchte/Gemüse: {goal} Portionen am Tag geben die Tagespunkte, jede weitere Portion Zusatzpunkte.",
+    "workouts": "Workouts: 30 / 45 / 60 Minuten, eins pro Tag. Synchronisierte Workouts zählen automatisch (nie doppelt) und geben einen Verifizierungs-Bonus.",
+    "sleep": "Ab {hours} h Schlaf startet dein Dino um 06:00 Uhr mit 100 % Energie, ohne Schlafdaten mit {fallback} %. Den Rest füllen Schritte (voll nach {recovery}), Früchte und Workouts auf.",
+    "lucky": "Ab {steps} Schritten wartet jeden Tag ein Glücks-Ei.",
+    "rest": "Ruhetage: bis zu {max} pro Woche verdienen (an Tagen mit {steps} Schritten = 1,5 × dein Ziel). Sie gelten bis zum nächsten Morgen um 06:00 Uhr.",
+    "night": "Von {time} Uhr schlafen alle Dinos.",
+    "neglect": "Mehrere Tage unter dem Ziel machen deinen Dino schlapp und schliesslich krank."
+  },
+  "privacy": "Datenschutzerklärung"
+}

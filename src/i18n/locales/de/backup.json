@@ -1,0 +1,11 @@
+{
+  "fileName": "health-dino-spielstand-{date}.json",
+  "shareTitle": "Health-Dino-Spielstand",
+  "shareText": "Mein Health-Dino-Spielstand",
+  "dialogTitle": "Spielstand sichern",
+  "error": {
+    "noJson": "Die Datei ist kein gültiger Spielstand (kein JSON).",
+    "invalid": "Keine gültige Spielstand-Datei.",
+    "version": "Unbekannte Spielstand-Version."
+  }
+}

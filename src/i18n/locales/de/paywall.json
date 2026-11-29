@@ -1,0 +1,34 @@
+{
+  "feature": {
+    "species": "Weitere Dino-Arten ausbrüten",
+    "mystery": "Geheimnisvolle Eier mit 3 Überraschungs-Dinos",
+    "rest": "Ruhetage in der Hängematte",
+    "minigame": "3 exklusive Dino-Minispiele – nach und nach durch deine Schritte freigeschaltet",
+    "expedition": "Alle Expeditionsgebiete",
+    "wardrobe": "Die komplette Garderobe mit knalligen Regenbogen- & Verlaufs-Skins und Styling deiner Hintergrund-Dinos",
+    "general": "Alle Inhalte von Health Dino"
+  },
+  "benefit": {
+    "species": "Alle Dino-Arten – inklusive der 3 geheimen Überraschungs-Dinos",
+    "rest": "Ruhetage-System mit Hängematte & kühlem Drink",
+    "minigame": "3 exklusive Minispiele: „Meteoritenschauer“, „Fossilien-Memory“ & „Urzeit-Hürdenlauf“ – nach und nach durch deine Schritte & Ziele freigeschaltet",
+    "expedition": "Alle Expeditionsgebiete: Vulkan, Gletscher, Lagune, Canyon …",
+    "wardrobe": "Komplette Garderobe mit knalligen Regenbogen- & Verlaufs-Skins & Styling der Hintergrund-Dinos"
+  },
+  "lock": "Vollversion",
+  "pill": "⭐ Einmalzahlung · kein Abo",
+  "title": "Vollversion freischalten",
+  "freeNote": "Schritt-, Workout- und Ernährungstracking, dein erster Dino, das Minispiel „Dino-Sprint“, die ersten 2 Expeditionsgebiete und die Basis-Artikel bleiben immer kostenlos.",
+  "buyFor": "Für {price} freischalten",
+  "buy": "Jetzt freischalten",
+  "restore": "Käufe wiederherstellen",
+  "unsupported": "Der Kauf ist nur in der Android-App über Google Play möglich.",
+  "legal": "Abgerechnet über dein Google-Play-Konto. Einmaliger Kauf, dauerhaft gültig auf allen deinen Geräten mit diesem Konto.",
+  "toast": {
+    "purchased": "🎉 Vollversion freigeschaltet – danke für deine Unterstützung!",
+    "pending": "⏳ Zahlung ausstehend – die Vollversion wird freigeschaltet, sobald Google Play sie bestätigt.",
+    "unavailable": "Google Play Billing ist auf diesem Gerät nicht verfügbar.",
+    "restored": "✅ Kauf wiederhergestellt!",
+    "notFound": "Kein Kauf für dieses Google-Konto gefunden."
+  }
+}

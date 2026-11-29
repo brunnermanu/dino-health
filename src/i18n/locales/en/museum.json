@@ -1,0 +1,19 @@
+{
+  "title": "🏛️ Treasure museum",
+  "summary": "{found} of {total} prehistoric treasures on display · {masters} 🏆 master dinos",
+  "combined": "🌴 Combined {count} duplicate treasures into a rest-day token!",
+  "quests": "🧭 Side quests of {name}",
+  "milestoneDone": "done!",
+  "milestoneOpen": "on one day – still open",
+  "bestDay": "Best day so far: {steps} steps",
+  "questReward": "🪙 +{coins} dino coins for “{title}”!",
+  "combine": {
+    "title": "♻️ Combine treasures",
+    "text": "Combine {count} duplicate treasures into a rest-day token. Your exhibits stay in the museum. You can also trade duplicates for food and gadgets in the shop.",
+    "tokens": "🌴 {count} tokens",
+    "duplicates": "♻️ {count} duplicates",
+    "button": "Combine"
+  },
+  "collection": "{species} collection",
+  "masterWorld": "🏆 World of your master dino."
+}

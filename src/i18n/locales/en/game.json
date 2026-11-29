@@ -1,0 +1,34 @@
+{
+  "exp": {
+    "adultsOnly": "Only adult dinos go on expeditions.",
+    "alreadyAway": "{name} is already on the way.",
+    "doneToday": "Your dino already found a treasure today. More tomorrow!"
+  },
+  "rest": {
+    "noDino": "No active dino.",
+    "premium": "Rest days are part of the full version.",
+    "already": "Today is already a rest day.",
+    "noToken": "No rest-day token available.",
+    "weekLimit": "You already had {max} rest days this week."
+  },
+  "shop": {
+    "notForSale": "This item can't be bought.",
+    "premium": "This item is part of the full version.",
+    "otherDino": "This item is for another dino.",
+    "owned": "Already bought.",
+    "tooExpensive": "Not enough coins, gems or duplicate treasures."
+  },
+  "feed": {
+    "unknown": "Unknown snack.",
+    "egg": "An egg can't eat yet.",
+    "empty": "No snacks left.",
+    "full": "{name} is stuffed – more tomorrow!"
+  },
+  "hatch": {
+    "mysteryPremium": "Mystery eggs are part of the full version.",
+    "noMystery": "No mystery egg available.",
+    "secret": "This species only hatches from mystery eggs.",
+    "premium": "More dino species are part of the full version.",
+    "duplicate": "You already have this dino in your enclosure."
+  }
+}

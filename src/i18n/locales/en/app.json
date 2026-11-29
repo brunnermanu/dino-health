@@ -1,0 +1,10 @@
+{
+  "notify": {
+    "chestTitle": "🎁 Treasure chest found!",
+    "chestBody": "{name} reached the goal “{expedition}”. Open the chest!"
+  },
+  "toast": {
+    "expeditionStart": "🎒 {name} is setting off – good luck!",
+    "mastered": "🏆 {name} is now a master dino!"
+  }
+}

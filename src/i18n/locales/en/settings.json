@@ -1,0 +1,90 @@
+{
+  "title": "Settings",
+  "premium": {
+    "title": "⭐ Full version",
+    "unlocked": "✅ The full version is unlocked – thank you! All dinos, expedition landscapes, rest days, the exclusive minigames and the complete wardrobe are yours.",
+    "free": "Free: your first dino, complete step, workout & nutrition tracking, the first 2 expedition landscapes, the minigame “Dino Sprint” and basic items. The full version is a one-time payment – no subscription.",
+    "show": "See full version",
+    "restore": "Restore purchases",
+    "restored": "✅ Full version restored!",
+    "notFound": "No purchase was found for this Google account."
+  },
+  "language": {
+    "title": "🌐 Language"
+  },
+  "goal": {
+    "title": "🎯 Daily step goal",
+    "intro": "Your personal goal for the steps bar and your dino's health ({min}–{max} steps). The lucky egg still appears from {lucky} steps.",
+    "decrease": "Lower the goal by 500 steps",
+    "increase": "Raise the goal by 500 steps",
+    "appliesToday": "✓ Today your goal is {goal} steps. Changes always apply from the next day (00:00).",
+    "fromTomorrow": "📅 The new goal of {goal} applies from tomorrow (00:00). Today your previous goal of {today} steps still counts – past days stay unchanged.",
+    "restToken": "🌴 Rest-day token from {steps} steps in one day",
+    "default": "default"
+  },
+  "health": {
+    "steps": "Steps",
+    "sleep": "Sleep",
+    "workouts": "Workouts",
+    "denied": "Permission not granted – you can allow it in Health Connect.",
+    "connected": "✅ Connected: {parts}",
+    "openFailed": "Health Connect could not be opened.",
+    "checking": "Checking availability …",
+    "webOnly": "Health Connect is only available in the Android app.",
+    "notInstalled": "Health Connect is not installed or not up to date on this device.",
+    "playStore": "Open in Play Store",
+    "on": "connected ✅",
+    "off": "not connected",
+    "privacy": "The app only reads steps, sleep and exercise sessions (e.g. from Garmin or Technogym) – it writes nothing and shares no data. All dino data stays on your phone.",
+    "disconnect": "Disconnect",
+    "more": "Allow more data",
+    "connect": "Connect Health Connect",
+    "open": "Open Health Connect",
+    "syncNow": "🔄 Sync now"
+  },
+  "reminders": {
+    "title": "🔔 Reminders",
+    "intro": "{name} speaks up with a speech bubble while the app is open. Your phone can remind you as well.",
+    "enable": "Enable reminders",
+    "enableHint": "Notifications even when the app is closed (also for found treasure chests).",
+    "androidOnly": "Push notifications are only available in the Android app.",
+    "office": "Office reminders (stretching & breaks)",
+    "officeHint": "Mon–Fri, {from}–{to} h: after {minutes} minutes without moving. Applies to speech bubble and notification.",
+    "fruit": "🍎 {time}: snack reminder if no fruit/veg has been logged yet.",
+    "walk": "👟 {time}: walk nudge below {steps} steps.",
+    "blocked": "Notifications are blocked – allow them in the app's Android settings.",
+    "on": "🔔 {name} will remind you from now on.",
+    "failed": "Notifications could not be set up."
+  },
+  "dino": {
+    "title": "🦖 Your dino",
+    "name": "Name"
+  },
+  "save": {
+    "title": "💾 Save game",
+    "intro": "Everything stays offline on your phone – no account, no server. Back up your save game as a file (e.g. to Google Drive) to take it with you to a new phone.",
+    "export": "📤 Back up save game",
+    "import": "📥 Load save game",
+    "reset": "Reset app",
+    "exported": "💾 Save game exported.",
+    "exportFailed": "The save game could not be exported.",
+    "confirmImport": "Load save game? Your current progress on this device will be replaced.",
+    "imported": "✅ Save game loaded",
+    "importedHello": "✅ Save game loaded – hello {name}!",
+    "readFailed": "The file could not be read.",
+    "confirmReset": "Really reset the app? All dinos, coins, treasures and settings on this device will be deleted. Tip: back up your save game first. A full-version purchase stays valid via Google Play."
+  },
+  "rules": {
+    "title": "📖 How it works",
+    "growth": "Your dino grows only with its steps: cracks from {cracked}, hatches at {hatchling}, child from {toddler}, teen from {teen}, adult from {adult} steps – then gadgets & expeditions unlock.",
+    "goal": "Daily goal: your step goal ({goal}). Workouts count proportionally: 30 min = half, 45 min = three quarters, {minutes} min = the whole goal. Expeditions only count steps – from their start, over several days.",
+    "fruit": "Fruit/veg: {goal} portions a day give the daily points, every extra portion gives bonus points.",
+    "workouts": "Workouts: 30 / 45 / 60 minutes, one per day. Synced workouts count automatically (never twice) and earn a verification bonus.",
+    "sleep": "With {hours} h of sleep your dino starts at 6:00 with 100 % energy, without sleep data with {fallback} %. Steps (full after {recovery}), fruit and workouts top up the rest.",
+    "lucky": "From {steps} steps a lucky egg is waiting every day.",
+    "rest": "Rest days: earn up to {max} per week (on days with {steps} steps = 1.5 × your goal). They last until 6:00 the next morning.",
+    "night": "All dinos sleep from {time}.",
+    "neglect": "Several days below the goal make your dino tired and eventually sick."
+  },
+  "privacy": "Privacy policy"
+}

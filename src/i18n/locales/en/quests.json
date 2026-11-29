@@ -1,0 +1,122 @@
+{
+  "trex-power": {
+    "title": "Powerhouse",
+    "description": "Walk 15,000 steps on a single day."
+  },
+  "trex-streak": {
+    "title": "Unstoppable",
+    "description": "Reach your step goal 5 days in a row."
+  },
+  "trex-veggie": {
+    "title": "Carnivore? No thanks!",
+    "description": "Log 25 portions of fruit or vegetables in total."
+  },
+  "trex-roar": {
+    "title": "Roaring fit",
+    "description": "Complete 10 workouts (at least 30 minutes, stretching doesn't count)."
+  },
+  "trex-explorer": {
+    "title": "Expedition leader",
+    "description": "Successfully complete 4 expeditions."
+  },
+  "tri-sleep": {
+    "title": "Cosy connoisseur",
+    "description": "Sleep at least 7 hours on 7 nights."
+  },
+  "tri-garden": {
+    "title": "Vegetable garden",
+    "description": "Log 40 portions of fruit or vegetables in total."
+  },
+  "tri-steady": {
+    "title": "Unshakeable",
+    "description": "Reach your step goal on 10 days."
+  },
+  "tri-stretch": {
+    "title": "Stretch artist",
+    "description": "Do 15 workouts or stretching breaks."
+  },
+  "tri-travel": {
+    "title": "Globetrotter",
+    "description": "Successfully complete 5 expeditions."
+  },
+  "brachio-far": {
+    "title": "Long-distance walker",
+    "description": "Walk 20,000 steps on a single day."
+  },
+  "brachio-week": {
+    "title": "Marathon week",
+    "description": "Reach your step goal 7 days in a row."
+  },
+  "brachio-summit": {
+    "title": "Summit stormer",
+    "description": "Collect 200,000 steps in total with this dino."
+  },
+  "brachio-calm": {
+    "title": "Calm centre",
+    "description": "Enjoy 2 rest days – recovery matters too!"
+  },
+  "brachio-discover": {
+    "title": "Discoverer",
+    "description": "Successfully complete 6 expeditions."
+  },
+  "stego-plates": {
+    "title": "Plate armour",
+    "description": "Reach your activity goal on 8 days."
+  },
+  "stego-ice": {
+    "title": "Ice skater",
+    "description": "Walk 14,000 steps on a single day."
+  },
+  "stego-sleep": {
+    "title": "Polar night",
+    "description": "Sleep at least 7 hours on 5 nights."
+  },
+  "stego-fit": {
+    "title": "Spike training",
+    "description": "Do 12 workouts or stretching breaks."
+  },
+  "stego-explore": {
+    "title": "Fire & ice",
+    "description": "Successfully complete 5 expeditions."
+  },
+  "para-veggie": {
+    "title": "Lagoon salad",
+    "description": "Log 30 portions of fruit or vegetables in total."
+  },
+  "para-streak": {
+    "title": "Trumpet streak",
+    "description": "Reach your activity goal 4 days in a row."
+  },
+  "para-calm": {
+    "title": "Beach day",
+    "description": "Enjoy 1 rest day in the hammock."
+  },
+  "para-walk": {
+    "title": "Coastal hiker",
+    "description": "Collect 150,000 steps in total with this dino."
+  },
+  "para-explore": {
+    "title": "Mist explorer",
+    "description": "Successfully complete 5 expeditions."
+  },
+  "ankylo-armor": {
+    "title": "Uncrackable",
+    "description": "Reach your activity goal on 10 days."
+  },
+  "ankylo-power": {
+    "title": "Club swing",
+    "description": "Walk 16,000 steps on a single day."
+  },
+  "ankylo-fit": {
+    "title": "Armour workout",
+    "description": "Do 10 workouts or stretching breaks."
+  },
+  "ankylo-veggie": {
+    "title": "Desert gardener",
+    "description": "Log 25 portions of fruit or vegetables in total."
+  },
+  "ankylo-explore": {
+    "title": "Canyon expert",
+    "description": "Successfully complete 5 expeditions."
+  }
+}

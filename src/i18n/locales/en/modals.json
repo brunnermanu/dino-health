@@ -1,0 +1,45 @@
+{
+  "evolution": {
+    "newStage": "New stage: {stage}",
+    "egg": "{name} is an egg again?!",
+    "cracked": "The egg has a crack – something's moving in there! 🥚",
+    "hatchling": "{name} has hatched! 🎉",
+    "toddler": "{name} is taking their very first steps! 🐾",
+    "teen": "{name} is a teenager now!",
+    "adult": "{name} is fully grown – a real powerhouse! 💪"
+  },
+  "picker": {
+    "greeting": "☀️ Good morning!",
+    "title": "Would you like to start an expedition?",
+    "text": "Your steps count over several days until the goal is reached – then {name} brings back a prehistoric treasure.",
+    "loot": "Possible treasures",
+    "skip": "No expedition today"
+  },
+  "reveal": {
+    "aria": "Expedition complete",
+    "banner": "🎉 {expedition} complete!",
+    "duplicate": "Found it again!",
+    "new": "New in the museum!",
+    "museum": "🏛️ To the museum"
+  },
+  "lucky": {
+    "open": "Open lucky egg",
+    "cracked": "🥚 Lucky egg cracked",
+    "play": "🕹️ Play now",
+    "great": "Awesome!",
+    "coinsTitle": "+{coins} dino coins!",
+    "coinsText": "A sparkling shower of coins for your {steps} steps.",
+    "relaxTitle": "A rest day token!",
+    "relaxText": "Your dino can now spend a day in the hammock.",
+    "accessoryFallback": "Accessory",
+    "accessoryText": "A new accessory – you'll find it under Shop → Accessories.",
+    "minigameTitle": "“Dino Sprint” unlocked early!",
+    "minigameText": "The lucky egg unlocked the retro jump 'n' run ahead of time. Start it on the home screen."
+  },
+  "relax": {
+    "active": "🌴 Rest day until {time}",
+    "button": "🌴 Activate rest day",
+    "confirm": "Take a rest day until {time} tomorrow? {name} stays fit even if you stay below your step goal (max. {max} per week).",
+    "toast": "🌴 Rest day activated – {name} settles into the hammock with a cool drink."
+  }
+}

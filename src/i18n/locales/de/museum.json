@@ -1,0 +1,19 @@
+{
+  "title": "🏛️ Schatz-Museum",
+  "summary": "{found} von {total} Urzeit-Schätzen ausgestellt · {masters} 🏆 Meister-Dinos",
+  "combined": "🌴 {count} doppelte Schätze zu einer Ruhetag-Marke kombiniert!",
+  "quests": "🧭 Sidequests von {name}",
+  "milestoneDone": "geschafft!",
+  "milestoneOpen": "an einem Tag – noch offen",
+  "bestDay": "Bester Tag bisher: {steps} Schritte",
+  "questReward": "🪙 +{coins} Dino-Münzen für „{title}“!",
+  "combine": {
+    "title": "♻️ Schätze kombinieren",
+    "text": "Kombiniere {count} doppelte Schätze zu einer Ruhetag-Marke. Deine Ausstellungsstücke bleiben im Museum. Doppelte Schätze kannst du auch im Shop gegen Futter und Gadgets eintauschen.",
+    "tokens": "🌴 {count} Marken",
+    "duplicates": "♻️ {count} doppelt",
+    "button": "Kombinieren"
+  },
+  "collection": "{species}-Sammlung",
+  "masterWorld": "🏆 Welt deines Meister-Dinos."
+}

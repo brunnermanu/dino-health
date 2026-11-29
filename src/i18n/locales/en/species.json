@@ -1,0 +1,62 @@
+{
+  "trex": {
+    "label": "T-Rex",
+    "tagline": "The Powerhouse",
+    "description": "Loud, strong and always hungry for the next step.",
+    "suggestedName": "Rexi"
+  },
+  "triceratops": {
+    "label": "Triceratops",
+    "tagline": "The Unshakeable",
+    "description": "Easy-going but stubborn – nothing can stop it.",
+    "suggestedName": "Trixi"
+  },
+  "brachio": {
+    "label": "Brachiosaurus",
+    "tagline": "The Endurance Pro",
+    "description": "Always has the big picture and keeps walking and walking and walking …",
+    "suggestedName": "Longi"
+  },
+  "stego": {
+    "label": "Stegosaurus",
+    "tagline": "The Plated Tank",
+    "description": "Wears glowing back plates and loves icy adventures.",
+    "suggestedName": "Steggi"
+  },
+  "para": {
+    "label": "Parasaurolophus",
+    "tagline": "The Trumpeter",
+    "description": "Toots its head crest through lagoons and misty forests.",
+    "suggestedName": "Tooty"
+  },
+  "ankylo": {
+    "label": "Ankylosaurus",
+    "tagline": "The Club Swinger",
+    "description": "Armoured like a castle, with a club on its tail.",
+    "suggestedName": "Anki"
+  },
+  "stage": {
+    "egg": "Egg",
+    "cracked": "Cracked egg",
+    "hatchling": "Baby",
+    "toddler": "Kid",
+    "teen": "Teenager",
+    "adult": "Grown-up"
+  },
+  "nextStage": {
+    "egg": "until it's an egg",
+    "cracked": "until the egg cracks",
+    "hatchling": "until it hatches",
+    "toddler": "until it's a kid",
+    "teen": "until it's a teenager",
+    "adult": "until it's grown up"
+  },
+  "mood": {
+    "happy": "Happy & full of energy",
+    "normal": "Content",
+    "sleepy": "Still a bit sleepy …",
+    "tired": "Worn out & tired",
+    "sick": "Sick – needs exercise & vitamins",
+    "relaxed": "Enjoying the rest day in the hammock 🍹"
+  }
+}

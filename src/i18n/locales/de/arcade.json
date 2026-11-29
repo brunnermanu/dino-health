@@ -1,0 +1,45 @@
+{
+  "title": "Dino-Spielhalle",
+  "subtitle": "Mit deinen Schritten schaltest du neue Spiele frei.",
+  "dailyCoins": "Spielmünzen heute",
+  "capReached": "Tageslimit erreicht – morgen gibt es wieder Münzen. Spielen kannst du trotzdem!",
+  "capToast": "Tageslimit an Spielmünzen erreicht – morgen geht's weiter.",
+  "coinsWon": "+{coins} 🪙 gewonnen!",
+  "noCoins": "Diesmal keine Münzen – versuch es nochmal!",
+  "play": "Spielen",
+  "highScore": "Rekord: {score}",
+  "progress": "{current} / {value}",
+  "teaser": "{count} weitere Spiele in der Vollversion",
+  "teaserText": "Meteoritenschauer, Fossilien-Memory und Urzeit-Hürdenlauf.",
+  "teaserCta": "Ansehen",
+  "shell": {
+    "close": "Schliessen",
+    "again": "Nochmal",
+    "tapToStart": "Tippen zum Starten",
+    "score": "Punkte",
+    "coins": "Münzen",
+    "record": "Neuer Rekord!"
+  },
+  "runner": {
+    "howTo": "Tippen / Leertaste = Springen (halten = höher) · ↓ = Ducken",
+    "over": "Autsch!"
+  },
+  "meteor": {
+    "howTo": "Tippe oder ziehe, wohin dein Dino laufen soll (← → auf der Tastatur). Weiche den Meteoriten aus, Beeren geben +{points}, Münzen zählen extra.",
+    "over": "Getroffen!"
+  },
+  "fossil": {
+    "howTo": "Tippe auf den Sand, um Fossilien freizulegen, und finde alle 8 Paare. Wenige Züge und Tempo bringen Bonuspunkte. (Pfeiltasten + Leertaste)",
+    "over": "Alle Fossilien gefunden!",
+    "hud": "Züge {moves} · {seconds}s",
+    "detail": "{moves} Züge in {seconds} Sekunden"
+  },
+  "hurdles": {
+    "howTo": "Oben tippen / nach oben wischen = Springen über Baumstämme. Unten tippen / nach unten wischen = Ducken unter Ästen und Flugsauriern. Handle an der grünen Linie für PERFEKT-Kombos! 3 Leben.",
+    "over": "Aus der Puste!",
+    "perfect": "PERFEKT",
+    "good": "GUT",
+    "ok": "OK",
+    "combo": "Kombo ×{mult}"
+  }
+}

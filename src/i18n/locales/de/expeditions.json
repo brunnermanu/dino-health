@@ -1,0 +1,297 @@
+{
+  "rarity": {
+    "common": "Häufig",
+    "rare": "Selten",
+    "legendary": "Legendär"
+  },
+  "trex-cave": {
+    "name": "Kristall-Höhle",
+    "description": "Tief unter dem Vulkan glühen Kristalle in der Dunkelheit."
+  },
+  "trex-jungle": {
+    "name": "Urzeit-Dschungel",
+    "description": "Riesenfarne, Lianen und das Summen urzeitlicher Insekten."
+  },
+  "trex-mist": {
+    "name": "Lavafelder",
+    "description": "Glühende Lavaflüsse schlängeln sich zwischen schwarzem Basalt hindurch."
+  },
+  "tri-meadow": {
+    "name": "Blütenwiese",
+    "description": "Ein endloses Meer aus urzeitlichen Blumen und Libellen."
+  },
+  "tri-lake": {
+    "name": "Kristallsee",
+    "description": "So klares Wasser, dass man bis zum Grund sehen kann."
+  },
+  "tri-canyon": {
+    "name": "Donnerschlucht",
+    "description": "Steile Felswände, in denen das Echo jedes Schrittes dröhnt."
+  },
+  "brachio-canopy": {
+    "name": "Baumkronen-Pfad",
+    "description": "Hoch oben, wo nur Langhälse hinkommen, wachsen die süssesten Blätter."
+  },
+  "brachio-plateau": {
+    "name": "Sternenplateau",
+    "description": "Ein Hochplateau, auf dem nachts die Sterne zum Greifen nah sind."
+  },
+  "brachio-forest": {
+    "name": "Mammutwald",
+    "description": "Uralte Bäume, so hoch, dass ihre Spitzen in den Wolken verschwinden."
+  },
+  "stego-glacier": {
+    "name": "Gletscherpass",
+    "description": "Ein Pass aus ewigem Eis, über dem nachts Polarlichter tanzen."
+  },
+  "stego-lava": {
+    "name": "Lavaströme",
+    "description": "Wo die Erde glüht, lädt der Stegosaurus seine Platten auf."
+  },
+  "stego-grotto": {
+    "name": "Echo-Grotte",
+    "description": "Eine Grotte, in der jeder Schritt tausendfach widerhallt."
+  },
+  "para-lagoon": {
+    "name": "Korallenlagune",
+    "description": "Türkises Wasser, warmer Sand und ein Wasserfall, der in die Lagune rauscht."
+  },
+  "para-mistwood": {
+    "name": "Nebelwald",
+    "description": "Uralte Bäume, zwischen denen der Nebel wie Watte hängt."
+  },
+  "para-fern": {
+    "name": "Farnschlucht",
+    "description": "Ein dichter Farn-Dschungel voller summender Libellen."
+  },
+  "ankylo-canyon": {
+    "name": "Rote Canyons",
+    "description": "Gewaltige Felswände in Rot und Orange, so weit das Auge reicht."
+  },
+  "ankylo-crater": {
+    "name": "Glutkrater",
+    "description": "Ein dampfender Krater – nur ein gepanzerter Dino traut sich hinein."
+  },
+  "ankylo-tundra": {
+    "name": "Eiszeit-Tundra",
+    "description": "Kalter Wind, endlose Schneefelder und knirschendes Eis unter den Füssen."
+  },
+  "treasure": {
+    "glow-crystal": {
+      "name": "Glutkristall",
+      "description": "Speichert die Wärme des Vulkans – nachts leuchtet er sanft."
+    },
+    "smoke-quartz": {
+      "name": "Rauchquarz",
+      "description": "In seinem Inneren wirbeln winzige Rauchschwaden."
+    },
+    "fire-opal": {
+      "name": "Feueropal",
+      "description": "Zeigt beim Drehen alle Farben eines Sonnenuntergangs."
+    },
+    "giant-fern": {
+      "name": "Riesenfarn-Blatt",
+      "description": "Ein versteinertes Blatt, so gross wie ein Regenschirm."
+    },
+    "mosquito-amber": {
+      "name": "Bernstein mit Mücke",
+      "description": "Eine Mücke, seit Jahrmillionen in goldenem Harz gefangen."
+    },
+    "magic-resin": {
+      "name": "Zauber-Harz",
+      "description": "Glitzert und duftet nach Gewitter und Zimt."
+    },
+    "mist-pearl": {
+      "name": "Nebelperle",
+      "description": "Fühlt sich immer ein bisschen kühl und feucht an."
+    },
+    "thunder-stone": {
+      "name": "Donnerkiesel",
+      "description": "Knistert leise, wenn ein Gewitter naht."
+    },
+    "star-shard": {
+      "name": "Sternensplitter",
+      "description": "Ein Stück eines Sterns, der ins Nebeltal gefallen ist."
+    },
+    "ancient-orchid": {
+      "name": "Urzeit-Orchidee",
+      "description": "Blüht seit 70 Millionen Jahren – und duftet immer noch."
+    },
+    "honey-resin": {
+      "name": "Honig-Harz",
+      "description": "Süss, klebrig und golden wie ein Sommernachmittag."
+    },
+    "dragonfly-amber": {
+      "name": "Libelle in Bernstein",
+      "description": "Ihre Flügel schimmern noch immer in Regenbogenfarben."
+    },
+    "sea-glass": {
+      "name": "Seeglas",
+      "description": "Vom Wasser rund geschliffen und milchig türkis."
+    },
+    "snail-pearl": {
+      "name": "Schneckenperle",
+      "description": "Ein spiralförmiges Gehäuse mit perlmuttfarbenem Glanz."
+    },
+    "moon-pebble": {
+      "name": "Mondkiesel",
+      "description": "Leuchtet bei Vollmond in sanftem Blau."
+    },
+    "iron-flower": {
+      "name": "Eisenblume",
+      "description": "Ein Gestein, das wie eine Blüte gewachsen ist."
+    },
+    "storm-feather": {
+      "name": "Sturmfeder",
+      "description": "Federleicht – und trotzdem tanzt sie im Wind nie davon."
+    },
+    "lightning-crystal": {
+      "name": "Blitzkristall",
+      "description": "In ihm ist ein echter Blitz eingefroren."
+    },
+    "gold-leaf": {
+      "name": "Goldblatt",
+      "description": "Ein Blatt aus der allerhöchsten Baumkrone – es glänzt wie Gold."
+    },
+    "nectar-drop": {
+      "name": "Nektartropfen",
+      "description": "Ein Tropfen, so süss, dass er nie verdunstet."
+    },
+    "cloud-resin": {
+      "name": "Wolkenharz",
+      "description": "Weich wie eine Wolke und fast schwerelos."
+    },
+    "meteorite": {
+      "name": "Meteorit",
+      "description": "Noch ein bisschen warm von seiner Reise durchs All."
+    },
+    "aurora-crystal": {
+      "name": "Polarlicht-Kristall",
+      "description": "In ihm tanzen grüne und violette Lichter."
+    },
+    "blue-star-shard": {
+      "name": "Blauer Sternensplitter",
+      "description": "Ein Splitter eines blauen Riesensterns."
+    },
+    "ancient-cone": {
+      "name": "Uralter Zapfen",
+      "description": "Der Zapfen eines Baumes, der schon zu Urzeiten alt war."
+    },
+    "feather-amber": {
+      "name": "Feder in Bernstein",
+      "description": "Eine flauschige Urzeitfeder in honigfarbenem Harz."
+    },
+    "moon-dew": {
+      "name": "Mondtau",
+      "description": "Sammelt sich nur in mondhellen Nächten auf Mammutblättern."
+    },
+    "frost-plate": {
+      "name": "Frostplatte",
+      "description": "Eine Rückenplatte aus klarem Eis – sie schmilzt nie."
+    },
+    "aurora-feather": {
+      "name": "Polarlicht-Feder",
+      "description": "Schimmert grün und violett wie der Himmel über dem Pass."
+    },
+    "ice-heart": {
+      "name": "Eisherz",
+      "description": "Pocht ganz leise, wenn man es ans Ohr hält."
+    },
+    "basalt-egg": {
+      "name": "Basalt-Ei",
+      "description": "Schwarz, glatt und innen noch ein bisschen warm."
+    },
+    "ember-amber": {
+      "name": "Glut-Bernstein",
+      "description": "Ein Funke, für immer in Harz gefangen."
+    },
+    "sun-plate": {
+      "name": "Sonnenplatte",
+      "description": "Leuchtet so hell wie die Mittagssonne."
+    },
+    "echo-shell": {
+      "name": "Echomuschel",
+      "description": "Flüstert dir die Geräusche der Grotte ins Ohr."
+    },
+    "night-crystal": {
+      "name": "Nachtkristall",
+      "description": "Wird dunkler, je heller es draussen ist."
+    },
+    "spike-meteor": {
+      "name": "Stachel-Meteorit",
+      "description": "Hat die Form eines Schwanzstachels – Zufall?"
+    },
+    "coral-branch": {
+      "name": "Korallenzweig",
+      "description": "Rosa wie ein Sonnenaufgang über der Lagune."
+    },
+    "lagoon-pearl": {
+      "name": "Lagunenperle",
+      "description": "So rund und glatt, dass sie im Sand davonrollt."
+    },
+    "song-shell": {
+      "name": "Singende Muschel",
+      "description": "Klingt genau wie der Ruf eines Parasaurolophus."
+    },
+    "moss-stone": {
+      "name": "Moosstein",
+      "description": "Weich wie ein Kissen und immer ein bisschen feucht."
+    },
+    "mist-horn": {
+      "name": "Nebelhorn",
+      "description": "Wer hineinbläst, lässt den Nebel tanzen."
+    },
+    "ghost-moonstone": {
+      "name": "Geister-Mondstein",
+      "description": "Nur im dichtesten Nebel zu finden."
+    },
+    "spiral-fern": {
+      "name": "Spiralfarn",
+      "description": "Ein eingerolltes Farnblatt, perfekt wie eine Schnecke."
+    },
+    "beetle-amber": {
+      "name": "Käfer in Bernstein",
+      "description": "Ein grün schillernder Käfer aus der Urzeit."
+    },
+    "crest-resin": {
+      "name": "Kamm-Harz",
+      "description": "Goldenes Harz in Form eines Kopfkamms."
+    },
+    "desert-rose": {
+      "name": "Wüstenrose",
+      "description": "Eine Blüte aus Sand und Kristall."
+    },
+    "club-geode": {
+      "name": "Keulen-Geode",
+      "description": "Aussen rau wie ein Panzer, innen funkelnd."
+    },
+    "sun-meteor": {
+      "name": "Wüstenmeteor",
+      "description": "Vor Urzeiten mitten in den Canyon gestürzt."
+    },
+    "lava-pebble": {
+      "name": "Lavakiesel",
+      "description": "Rot glühend, aber zum Glück schon abgekühlt."
+    },
+    "obsidian": {
+      "name": "Obsidian-Splitter",
+      "description": "Schwarzes Vulkanglas mit violettem Schimmer."
+    },
+    "phoenix-feather": {
+      "name": "Phönixfeder",
+      "description": "Ist aus der Asche des Kraters emporgestiegen."
+    },
+    "frozen-cone": {
+      "name": "Gefrorener Zapfen",
+      "description": "Ein Zapfen, eingefroren seit der letzten Eiszeit."
+    },
+    "snow-crystal": {
+      "name": "Schneekristall",
+      "description": "Sechs perfekte Zacken – und er schmilzt nie."
+    },
+    "mammoth-amber": {
+      "name": "Eis-Bernstein",
+      "description": "Bernstein, umschlossen von uraltem Gletschereis."
+    }
+  }
+}

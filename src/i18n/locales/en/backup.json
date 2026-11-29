@@ -1,0 +1,11 @@
+{
+  "fileName": "health-dino-save-{date}.json",
+  "shareTitle": "Health Dino save game",
+  "shareText": "My Health Dino save game",
+  "dialogTitle": "Back up save game",
+  "error": {
+    "noJson": "This file is not a valid save game (not JSON).",
+    "invalid": "Not a valid save game file.",
+    "version": "Unknown save game version."
+  }
+}

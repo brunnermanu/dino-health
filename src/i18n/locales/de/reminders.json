@@ -1,0 +1,24 @@
+{
+  "fruit": {
+    "title": "{name} hat Hunger auf Vitamine! 🍎",
+    "body": "Zeit für einen gesunden Snack zwischendurch – Obst oder Gemüse?",
+    "bubble": "Ich hab Hunger auf Vitamine! 🍎 Zeit für einen gesunden Snack?",
+    "action": "🍎 Gegessen!"
+  },
+  "desk": {
+    "title": "Schreibtisch-Pause! 🧘",
+    "body": "{name} möchte sich strecken. Wie wäre es mit 2 Minuten Stretching?",
+    "bubble": "Schreibtisch-Pause! 🧘 Strecken wir uns 2 Minuten?",
+    "action": "🧘 Gestretcht!"
+  },
+  "walk": {
+    "title": "{name} scharrt schon mit den Füssen! 👟",
+    "body": "Schnapp dir deine Schuhe für einen kurzen Feierabend-Spaziergang.",
+    "bubble": "Ich scharre schon mit den Füssen! 👟 Kurzer Spaziergang?",
+    "action": "👟 Los geht's!"
+  },
+  "channel": {
+    "name": "Dino-Erinnerungen",
+    "description": "Snack-, Pausen- und Spaziergang-Erinnerungen deines Dinos"
+  }
+}

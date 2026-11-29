@@ -1,0 +1,34 @@
+{
+  "feature": {
+    "species": "Hatch more dino species",
+    "mystery": "Mystery eggs with 3 surprise dinos",
+    "rest": "Rest days in the hammock",
+    "minigame": "3 exclusive dino minigames – unlocked one by one with your steps",
+    "expedition": "All expedition areas",
+    "wardrobe": "The complete wardrobe with bold rainbow & gradient skins and styling for your background dinos",
+    "general": "All Health Dino content"
+  },
+  "benefit": {
+    "species": "All dino species – including the 3 secret surprise dinos",
+    "rest": "Rest day system with hammock & a cool drink",
+    "minigame": "3 exclusive minigames: “Meteor Shower”, “Fossil Memory” & “Prehistoric Hurdles” – unlocked one by one with your steps & goals",
+    "expedition": "All expedition areas: volcano, glacier, lagoon, canyon …",
+    "wardrobe": "Complete wardrobe with bold rainbow & gradient skins & styling for the background dinos"
+  },
+  "lock": "Full version",
+  "pill": "⭐ One-time payment · no subscription",
+  "title": "Unlock the full version",
+  "freeNote": "Step, workout and nutrition tracking, your first dino, the minigame “Dino Sprint”, the first 2 expedition areas and the basic items always stay free.",
+  "buyFor": "Unlock for {price}",
+  "buy": "Unlock now",
+  "restore": "Restore purchases",
+  "unsupported": "Purchases are only possible in the Android app via Google Play.",
+  "legal": "Billed through your Google Play account. One-time purchase, valid forever on all your devices with this account.",
+  "toast": {
+    "purchased": "🎉 Full version unlocked – thanks for your support!",
+    "pending": "⏳ Payment pending – the full version will be unlocked as soon as Google Play confirms it.",
+    "unavailable": "Google Play Billing is not available on this device.",
+    "restored": "✅ Purchase restored!",
+    "notFound": "No purchase found for this Google account."
+  }
+}

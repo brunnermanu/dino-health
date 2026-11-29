@@ -1,0 +1,351 @@
+/* =====================================================================
+   Seasonal home meadow (SeasonalBackdrop.tsx)
+   Drawn after .scene__ground and before the dinos – no z-index, so the dinos
+   (later in the DOM) and the speech bubble (z-index 2) stay on top.
+   Only transform/opacity animations; few elements.
+   ===================================================================== */
+
+/* ---------- Scene modifiers: sky + ground per season ---------- */
+.scene--day.scene--spring .scene__sky {
+  background: linear-gradient(180deg, #a6dcff 0%, #e8f8ef 75%);
+}
+.scene--spring .scene__ground {
+  background: linear-gradient(180deg, #b4e88a 0%, #94d46c 100%);
+}
+
+.scene--day.scene--summer .scene__sky {
+  background: linear-gradient(180deg, #7cc6ff 0%, #fff4d6 78%);
+}
+.scene--day.scene--summer .scene__sun {
+  box-shadow: 0 0 40px 14px rgba(255, 210, 70, 0.55);
+}
+.scene--summer .scene__ground {
+  background: linear-gradient(180deg, #8ed65a 0%, #6dbd43 100%);
+}
+
+.scene--day.scene--autumn .scene__sky {
+  background: linear-gradient(180deg, #a9cbe6 0%, #f7e6cc 78%);
+}
+.scene--autumn .scene__ground {
+  background:
+    radial-gradient(ellipse 18% 12% at 30% 40%, rgba(230, 130, 40, 0.35), transparent 70%),
+    radial-gradient(ellipse 14% 10% at 72% 64%, rgba(200, 80, 40, 0.28), transparent 70%),
+    linear-gradient(180deg, #c8c66c 0%, #aea04c 100%);
+}
+.scene--day.scene--autumn .scene__cloud {
+  opacity: 0.8;
+}
+
+.scene--day.scene--winter .scene__sky {
+  background: linear-gradient(180deg, #bfd6ea 0%, #f0f5f9 75%);
+}
+.scene--day.scene--winter .scene__sun {
+  background: radial-gradient(circle, #fffbe6 0 45%, #fde9a0 46% 100%);
+  box-shadow: 0 0 22px 4px rgba(255, 240, 190, 0.4);
+}
+.scene--day.scene--winter .scene__cloud {
+  background: #eef2f6;
+}
+.scene--winter .scene__ground {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.75) 0 6%, transparent 14%),
+    linear-gradient(180deg, #b3c9bd 0%, #97b0a6 100%);
+}
+
+/* ---------- Layer ---------- */
+.sb,
+.sb-art,
+.sb-fx {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.sb {
+  overflow: hidden;
+}
+.sb-art {
+  overflow: visible;
+  transition: filter 1.2s;
+}
+.sb--night .sb-art {
+  filter: brightness(0.5) saturate(0.75);
+}
+.sb--night .sb-fx {
+  opacity: 0.45;
+}
+
+/* ---------- Palette per season ---------- */
+.sb {
+  --sb-crown: #5cb85a;
+  --sb-crown-dark: #47a14a;
+  --sb-crown-light: #7fcf6e;
+  --sb-bush: #5fbf5a;
+  --sb-bush-dark: #4aa84b;
+  --sb-grass: #4f9e3e;
+  --sb-far: #6ea489;
+  --sb-far-dark: #5a917a;
+  --sb-trunk: #8a5a3c;
+  --sb-flower-0: #ff8fb8;
+  --sb-flower-1: #ffd84d;
+  --sb-flower-2: #ffffff;
+}
+.sb--spring {
+  --sb-crown: #8fd66b;
+  --sb-crown-dark: #74c45a;
+  --sb-crown-light: #b2e889;
+  --sb-bush: #86d164;
+  --sb-bush-dark: #6dbd52;
+  --sb-grass: #5fb44a;
+  --sb-far: #84bfa0;
+  --sb-far-dark: #6ead8e;
+}
+.sb--summer {
+  --sb-crown: #3f9f45;
+  --sb-crown-dark: #2f8a3a;
+  --sb-crown-light: #5ab858;
+  --sb-bush: #45a648;
+  --sb-bush-dark: #348f3c;
+  --sb-grass: #3c8f30;
+  --sb-far: #4f8f72;
+  --sb-far-dark: #3f7d63;
+  --sb-flower-0: #ff5a5a;
+  --sb-flower-1: #ffc93c;
+  --sb-flower-2: #c77dff;
+}
+.sb--autumn {
+  --sb-crown: #e88a2e;
+  --sb-crown-dark: #c9502f;
+  --sb-crown-light: #f2b544;
+  --sb-bush: #d9762c;
+  --sb-bush-dark: #b34a2a;
+  --sb-grass: #9a8a3a;
+  --sb-far: #b9813f;
+  --sb-far-dark: #7d8a4a;
+  --sb-trunk: #7a4e33;
+  --sb-flower-0: #a46bd6;
+  --sb-flower-1: #e0a030;
+  --sb-flower-2: #c95b3a;
+}
+.sb--winter {
+  --sb-bush: #4f8a6a;
+  --sb-bush-dark: #3f7559;
+  --sb-grass: #7d9a88;
+  --sb-far: #3f6f5c;
+  --sb-far-dark: #335f4e;
+  --sb-trunk: #6e5444;
+  --sb-flower-0: #ffffff;
+  --sb-flower-1: #ffffff;
+  --sb-flower-2: #ffffff;
+}
+
+.sb-crown { fill: var(--sb-crown); }
+.sb-crown-dark { fill: var(--sb-crown-dark); }
+.sb-crown-light { fill: var(--sb-crown-light); }
+.sb-bush { fill: var(--sb-bush); }
+.sb-bush-dark { fill: var(--sb-bush-dark); }
+.sb-far { fill: var(--sb-far); }
+.sb-far-dark { fill: var(--sb-far-dark); }
+.sb-trunk { fill: var(--sb-trunk); }
+.sb-trunk-line {
+  fill: none;
+  stroke: var(--sb-trunk);
+  stroke-linecap: round;
+}
+.sb-grass path {
+  fill: none;
+  stroke: var(--sb-grass);
+  stroke-width: 0.45;
+  stroke-linecap: round;
+}
+.sb-blossom { fill: #ffc4dc; }
+.sb-berry { fill: #e8344a; }
+.sb-fruit { fill: #ff5f4a; }
+.sb-snow { fill: #fbfdff; }
+.sb-snow--patch { opacity: 0.85; }
+.sb-fallen--0 { fill: #e07a2a; }
+.sb-fallen--1 { fill: #c8452e; }
+.sb-fallen--2 { fill: #e9b23a; }
+.sb-stone { fill: #9aa3a8; }
+.sb-stone-light { fill: #c3cacd; }
+.sb-pond-edge { fill: #7b8f6a; opacity: 0.5; }
+.sb-pond { fill: #6cc3e8; }
+.sb--winter .sb-pond { fill: #cfe8f5; }
+.sb-pond-shine {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.75);
+  stroke-width: 0.35;
+  stroke-linecap: round;
+}
+.sb-reed path {
+  fill: none;
+  stroke: var(--sb-grass);
+  stroke-width: 0.4;
+  stroke-linecap: round;
+}
+.sb-reed-head { fill: #7a5236; }
+.sb-stem { fill: #f3ead8; }
+.sb-cap { fill: #e0463a; }
+.sb--autumn .sb-cap { fill: #b8642e; }
+.sb-cap-dots { fill: #fff; }
+.sb-flower-stem {
+  fill: none;
+  stroke: var(--sb-grass);
+  stroke-width: 0.35;
+}
+.sb-flower--0 { fill: var(--sb-flower-0); }
+.sb-flower--1 { fill: var(--sb-flower-1); }
+.sb-flower--2 { fill: var(--sb-flower-2); }
+.sb-flower-eye { fill: #ffb43a; }
+.sb-birds path {
+  fill: none;
+  stroke: #4a4f5c;
+  stroke-width: 0.4;
+  stroke-linecap: round;
+}
+.sb-birds {
+  animation: sb-birds 18s ease-in-out infinite alternate;
+}
+
+/* ---------- Summer: sun glow + slowly turning rays ---------- */
+.sb-glow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 84.5% 17%, rgba(255, 226, 120, 0.45) 0%, rgba(255, 226, 120, 0.12) 35%, transparent 60%);
+  animation: sb-pulse 7s ease-in-out infinite;
+}
+.sb-rays {
+  position: absolute;
+  left: 84.5%;
+  top: 17%;
+  width: 80%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: repeating-conic-gradient(rgba(255, 238, 160, 0.3) 0deg 7deg, transparent 7deg 22.5deg);
+  -webkit-mask: radial-gradient(circle, #000 8%, rgba(0, 0, 0, 0.5) 30%, transparent 62%);
+  mask: radial-gradient(circle, #000 8%, rgba(0, 0, 0, 0.5) 30%, transparent 62%);
+  transform: translate(-50%, -50%);
+  animation: sb-spin 90s linear infinite;
+}
+.sb--night .sb-fx--sky {
+  opacity: 0;
+}
+.sb-fx--sky {
+  transition: opacity 1.2s;
+}
+
+/* ---------- Falling leaves / snow ---------- */
+.sb-drop {
+  position: absolute;
+  top: 0;
+  width: 0;
+  height: 100%;
+  opacity: 0;
+  animation: sb-fall 12s linear infinite;
+  will-change: transform;
+}
+.sb-drop i {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  animation: sb-sway 3.2s ease-in-out infinite alternate;
+}
+.sb-leaf {
+  width: 9px;
+  height: 6px;
+  border-radius: 0 100% 0 100%;
+}
+.sb-leaf--0 { background: #e9802c; }
+.sb-leaf--1 { background: #cc4a2c; }
+.sb-leaf--2 { background: #eab23a; }
+.sb-drop--leaf i {
+  animation-duration: 2.6s;
+}
+.sb-flake {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 2px rgba(150, 180, 210, 0.6);
+}
+.sb-flake--big {
+  width: 7px;
+  height: 7px;
+}
+
+/* ---------- Spring: a butterfly ---------- */
+.sb-fly {
+  position: absolute;
+  inset: 0;
+  animation: sb-fly 22s ease-in-out infinite;
+}
+.sb-butterfly {
+  position: absolute;
+  left: 22%;
+  top: 52%;
+  width: 4.5%;
+  overflow: visible;
+}
+.sb-wings {
+  fill: #ffb347;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sb-flap 0.32s ease-in-out infinite alternate;
+}
+.sb-wing-low {
+  fill: #ff8fb8;
+}
+
+@keyframes sb-fall {
+  0% { transform: translate3d(0, -6%, 0); opacity: 0; }
+  8% { opacity: 1; }
+  88% { opacity: 1; }
+  100% { transform: translate3d(0, 100%, 0); opacity: 0; }
+}
+@keyframes sb-sway {
+  from { transform: translateX(calc(var(--sway, 8px) * -1)) rotate(-25deg); }
+  to { transform: translateX(var(--sway, 8px)) rotate(35deg); }
+}
+@keyframes sb-spin {
+  from { transform: translate(-50%, -50%) rotate(0deg); }
+  to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+@keyframes sb-pulse {
+  50% { opacity: 0.7; }
+}
+@keyframes sb-flap {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0.35); }
+}
+@keyframes sb-fly {
+  0%, 100% { transform: translate(0, 0); }
+  20% { transform: translate(18%, -10%); }
+  40% { transform: translate(42%, -4%); }
+  60% { transform: translate(58%, -14%); }
+  80% { transform: translate(26%, -2%); }
+}
+@keyframes sb-birds {
+  from { transform: translate(0, 0); }
+  to { transform: translate(14px, -3px); }
+}
+
+/* Night: calmer – slower particles, no butterfly/birds (handled in TSX), dimmer fx. */
+.sb--night .sb-drop {
+  animation-duration: 18s !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sb-rays,
+  .sb-glow,
+  .sb-birds,
+  .sb-wings,
+  .sb-fly {
+    animation: none;
+  }
+  .sb-drop,
+  .sb-fly {
+    display: none;
+  }
+}

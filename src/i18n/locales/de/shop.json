@@ -1,0 +1,84 @@
+{
+  "title": "🛍️ Dino-Shop",
+  "subtitle": "Bezahle mit Münzen, Edelsteinen oder tausche doppelte Schätze ein.",
+  "category": {
+    "accessory": "🎩 Gadgets",
+    "skin": "🎨 Skins",
+    "food": "🥗 Futter",
+    "relax": "🌴 Ruhetage"
+  },
+  "price": {
+    "duplicates": "♻️ {count} doppelte"
+  },
+  "toast": {
+    "bought": "🛍️ {name} gekauft!",
+    "stocked": "🛍️ {name} in den Vorrat gelegt!"
+  },
+  "dressing": {
+    "adult": "So sieht {name} gerade aus.",
+    "young": "Gadgets & Skins kann {name} erst als ausgewachsener Dino tragen – shoppen geht schon jetzt!"
+  },
+  "relax": {
+    "tokens": "🌴 Du hast {count} Ruhetag-Marken.",
+    "tokens_one": "🌴 Du hast {count} Ruhetag-Marke.",
+    "info": "Pro Woche kannst du dir bis zu {max} Marken mit Schritt-Meilensteinen ({steps} Schritte an einem Tag) verdienen. Ein Ruhetag gilt bis zum nächsten Morgen um 06:00 Uhr."
+  },
+  "foodHint": "Snacks landen im Vorrat. Füttern kannst du sie auf dem Dino-Screen – sie füllen Energie und Gesundheit auf.",
+  "forSpecies": "🏆 Für {species}",
+  "onlySpecies": "Nur für {species}",
+  "stock": "Im Vorrat: {count}",
+  "equip": "Anlegen",
+  "unequip": "Ablegen",
+  "equipInEnclosure": "Im Gehege anziehen",
+  "equipInEnclosureHint": "Im Gehege beim Meister-Dino anziehen",
+  "item": {
+    "acc-sunglasses": { "name": "Sonnenbrille", "description": "Für coole Dinos und sonnige Spaziergänge." },
+    "acc-headband": { "name": "Sport-Stirnband", "description": "Hält den Schweiss aus den Augen – sehr sportlich!" },
+    "acc-wizard": { "name": "Zauberhut", "description": "Mit echten (gezeichneten) Sternen." },
+    "acc-flowers": { "name": "Blütenkranz", "description": "Frisch von der Urzeit-Blumenwiese." },
+    "acc-backpack": { "name": "Expeditions-Rucksack", "description": "Platz für Kristalle, Proviant und Abenteuer." },
+    "acc-goggles": { "name": "Abenteuer-Brille", "description": "Gegen Sand, Schnee und Lavafunken." },
+    "acc-beanie-red": { "name": "Rote Bommelmütze", "description": "Aus dem Glücks-Ei – kuschelig warm." },
+    "acc-beanie-blue": { "name": "Blaue Bommelmütze", "description": "Aus dem Glücks-Ei – passt zu jedem Wetter." },
+    "acc-beanie-yellow": { "name": "Gelbe Bommelmütze", "description": "Aus dem Glücks-Ei – sonnig gute Laune." },
+    "acc-beanie-rainbow": { "name": "Lila Bommelmütze", "description": "Aus dem Glücks-Ei – sehr selten!" },
+    "acc-stego-crown": { "name": "Eiskristall-Krone", "description": "Für die Königin oder den König des Gletscherpasses." },
+    "acc-para-goggles": { "name": "Lagunen-Taucherbrille", "description": "Damit sieht man jede Perle am Grund." },
+    "acc-ankylo-cape": { "name": "Helden-Umhang", "description": "Flattert heldenhaft im Canyon-Wind." },
+    "acc-trex-cape": { "name": "Königsumhang", "description": "Für den König der Urzeit." },
+    "acc-tri-crown": { "name": "Goldkrone", "description": "Passt genau zwischen die Hörner." },
+    "acc-brachio-beanie": { "name": "Wolken-Mütze", "description": "Für die Höhenluft ganz oben." },
+
+    "skin-trex-fire": { "name": "Feuer-T-Rex", "description": "Glühend rot wie Lava." },
+    "skin-trex-night": { "name": "Nacht-T-Rex", "description": "Dunkel wie der Sternenhimmel." },
+    "skin-tri-ice": { "name": "Eis-Triceratops", "description": "Frostig blau mit Schneeflocken-Kragen." },
+    "skin-tri-blossom": { "name": "Blüten-Triceratops", "description": "Rosa wie die Urzeit-Orchidee." },
+    "skin-brachio-gold": { "name": "Gold-Brachiosaurus", "description": "Glänzt wie das Goldblatt der Baumkronen." },
+    "skin-brachio-aurora": { "name": "Polarlicht-Brachiosaurus", "description": "Grün-violett wie das Nordlicht." },
+    "skin-stego-frost": { "name": "Frost-Stegosaurus", "description": "Eisblau mit funkelnden Kristallplatten." },
+    "skin-stego-magma": { "name": "Magma-Stegosaurus", "description": "Dunkler Basalt mit glühenden Platten." },
+    "skin-para-coral": { "name": "Korallen-Parasaurolophus", "description": "Leuchtend wie das Riff." },
+    "skin-para-mist": { "name": "Nebel-Parasaurolophus", "description": "Silbrig-grau wie der Nebelwald." },
+    "skin-ankylo-sand": { "name": "Sandstein-Ankylosaurus", "description": "Rot-orange wie die Canyonwände." },
+    "skin-ankylo-jade": { "name": "Jade-Ankylosaurus", "description": "Grüner Panzer aus edlem Jade." },
+
+    "skin-trex-rainbow": { "name": "Regenbogen-T-Rex", "description": "Alle Farben auf einmal – vom Schwanz bis zur Schnauze. Mit Glitzer!" },
+    "skin-trex-neon": { "name": "Neon-Rex", "description": "Giftgrün bis Türkis mit pinken Zacken – leuchtet sogar in der Disco." },
+    "skin-tri-galaxy": { "name": "Galaxie-Triceratops", "description": "Ein ganzes Universum auf drei Hörnern. Funkelt wie die Milchstrasse." },
+    "skin-tri-candy": { "name": "Zuckerwatte-Triceratops", "description": "Pink und himmelblau wie frische Zuckerwatte vom Jahrmarkt." },
+    "skin-brachio-rainbow": { "name": "Regenbogen-Brachiosaurus", "description": "Ein Hals voller Regenbogen – von den Füssen bis in die Wolken." },
+    "skin-brachio-sunset": { "name": "Neon-Sonnenuntergang-Brachiosaurus", "description": "Gelb, Orange, Pink und Violett wie ein Abend am Strand." },
+    "skin-stego-opal": { "name": "Opal-Stegosaurus", "description": "Schimmert in sanften Pastellfarben, die Platten leuchten wie ein Regenbogen." },
+    "skin-stego-cyber": { "name": "Cyber-Stegosaurus", "description": "Nachtschwarz mit Neonplatten in Cyan und Magenta – direkt aus der Zukunft." },
+    "skin-para-unicorn": { "name": "Einhorn-Parasaurolophus", "description": "Zartweiss mit Regenbogen-Kamm. Fast so magisch wie ein echtes Einhorn!" },
+    "skin-para-tropic": { "name": "Tropen-Neon-Parasaurolophus", "description": "Türkis wie die Lagune, mit Kamm in Mango und Pink." },
+    "skin-ankylo-galaxy": { "name": "Sternenpanzer-Ankylosaurus", "description": "Ein Panzer aus Nachthimmel und funkelnden Sternennebeln." },
+    "skin-ankylo-toxic": { "name": "Giftgrün-Ankylosaurus", "description": "Knallgrün mit lila Keule – Achtung, sieht gefährlich aus!" },
+
+    "food-fern": { "name": "Farnsalat", "description": "+{energy} % Energie, +{health} Gesundheit für heute." },
+    "food-berries": { "name": "Urzeit-Beeren", "description": "+{energy} % Energie, +{health} Gesundheit für heute." },
+    "food-starfruit": { "name": "Sternenfrucht", "description": "+{energy} % Energie, +{health} Gesundheit – ein Festmahl!" },
+
+    "relax-ticket": { "name": "Ruhetag-Marke", "description": "Ein Ruhetag in der Hängematte: unter dem Ziel bleiben, ohne dass dein Dino traurig wird." }
+  }
+}

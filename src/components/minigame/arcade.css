@@ -1,0 +1,120 @@
+.arcade {
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+  text-align: left;
+  padding: 1.2rem 1rem 1rem;
+}
+
+.arcade__title {
+  margin: 0 2.4rem 0.2rem 0;
+  font-size: 1.25rem;
+}
+
+.arcade__subtitle,
+.arcade__note,
+.arcade__desc,
+.arcade__meta {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.arcade__daily {
+  margin: 0.8rem 0;
+  padding: 0.6rem 0.8rem;
+  border-radius: 14px;
+  background: #fff6d6;
+}
+
+.arcade__daily-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+  color: #9a6a00;
+}
+
+.arcade__bar {
+  height: 8px;
+  margin: 0.35rem 0;
+  border-radius: 999px;
+  background: rgba(43, 40, 54, 0.1);
+  overflow: hidden;
+}
+
+.arcade__bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--energy);
+}
+
+.arcade__bar--lock i {
+  background: var(--steps);
+}
+
+.arcade__list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.arcade__game {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.7rem;
+  border: 2px solid var(--line);
+  border-radius: 16px;
+  background: #fff;
+}
+
+.arcade__game--locked {
+  background: #f7f7f4;
+}
+
+.arcade__game--teaser {
+  border-style: dashed;
+  border-color: #f2d27a;
+  background: #fffbea;
+}
+
+.arcade__emoji {
+  flex: none;
+  font-size: 1.8rem;
+  line-height: 1;
+}
+
+.arcade__body {
+  flex: 1;
+  min-width: 0;
+}
+
+.arcade__body h3 {
+  margin: 0 0 0.15rem;
+  font-size: 0.98rem;
+}
+
+.arcade__game .btn {
+  flex: none;
+}
+
+.arcade-toast {
+  position: fixed;
+  left: 50%;
+  top: calc(env(safe-area-inset-top) + 1rem);
+  z-index: 1001;
+  transform: translateX(-50%);
+  max-width: calc(100% - 2rem);
+  padding: 0.6rem 1rem;
+  border-radius: 14px;
+  background: var(--ink);
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.9rem;
+  pointer-events: none;
+  animation: fade-in 0.2s;
+}

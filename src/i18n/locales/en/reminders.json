@@ -1,0 +1,24 @@
+{
+  "fruit": {
+    "title": "{name} is craving vitamins! 🍎",
+    "body": "Time for a healthy snack – some fruit or veggies?",
+    "bubble": "I'm craving vitamins! 🍎 Time for a healthy snack?",
+    "action": "🍎 Eaten!"
+  },
+  "desk": {
+    "title": "Desk break! 🧘",
+    "body": "{name} wants to stretch. How about 2 minutes of stretching?",
+    "bubble": "Desk break! 🧘 Shall we stretch for 2 minutes?",
+    "action": "🧘 Stretched!"
+  },
+  "walk": {
+    "title": "{name} is itching to get moving! 👟",
+    "body": "Grab your shoes for a quick after-work walk.",
+    "bubble": "I'm itching to get moving! 👟 Quick walk?",
+    "action": "👟 Let's go!"
+  },
+  "channel": {
+    "name": "Dino reminders",
+    "description": "Snack, break and walk reminders from your dino"
+  }
+}

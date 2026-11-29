@@ -1,0 +1,42 @@
+{
+  "title": "🦕 Dino-Gehege",
+  "introChoose": "Wähle deinen nächsten Dino – oder brüte ein neues Ei aus.",
+  "intro": "Tippe auf einen Dino, um ihn zum aktiven Dino des Tages zu machen. Pausierte Dinos frieren exakt ein – sie verlieren keine Energie und werden nicht krank.",
+  "badge": {
+    "master": "🏆 Meister",
+    "active": "⭐ Aktiv",
+    "expeditionPaused": "🎒 Expedition pausiert",
+    "paused": "💤 Pausiert"
+  },
+  "mysteryEgg": "Geheimnisvolles Ei",
+  "mysteryHint": "Was wohl darin schlummert?",
+  "newEgg": "Neues {species}-Ei",
+  "hint": "🥚 Alle {steps} Gesamtschritte und für jeden Meister-Dino taucht ein geheimnisvolles Ei auf. Gesamt: {total} Schritte.",
+  "welcome": "🥚 Willkommen, {name}!",
+  "switch": {
+    "title": "{name} als aktiven Dino wählen?",
+    "pause": "{name} macht Pause und friert genau so ein, wie er gerade ist.",
+    "body": "Die heutigen Schritte & Ziele zählen ab jetzt für {name}.",
+    "confirm": "Los geht’s!",
+    "toast": "🦖 {name} ist jetzt dein Dino des Tages!"
+  },
+  "completed": "Durchgespielt",
+  "hatch": {
+    "surprise": "✨ Überraschung!",
+    "mysteryTitle": "Im Ei schlummert ein {species}!",
+    "eggTitle": "Ein {species}-Ei"
+  },
+  "wardrobe": {
+    "pill": "🏆 Meister-Dino",
+    "title": "Garderobe von {name}",
+    "empty": "Noch keine passenden Accessoires oder Skins – schau im Shop vorbei!",
+    "done": "Fertig"
+  },
+  "mastery": {
+    "pill": "🏆 100 % durchgespielt",
+    "title": "{name} ist ein Meister-Dino!",
+    "text": "Alle Sidequests erledigt, die Sammlung ist komplett. {name} zieht sich in die Dino-Welt zurück, spielt dort mit den anderen und trägt weiter, was du ihm anziehst.",
+    "egg": "🥚 Geheimnisvolles Ei",
+    "claim": "Bonus abholen & nächsten Dino wählen"
+  }
+}

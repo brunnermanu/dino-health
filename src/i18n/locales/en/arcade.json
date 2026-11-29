@@ -1,0 +1,45 @@
+{
+  "title": "Dino Arcade",
+  "subtitle": "Your steps unlock new games.",
+  "dailyCoins": "Game coins today",
+  "capReached": "Daily limit reached – more coins tomorrow. You can still play!",
+  "capToast": "Daily game coin limit reached – see you tomorrow.",
+  "coinsWon": "+{coins} 🪙 won!",
+  "noCoins": "No coins this time – try again!",
+  "play": "Play",
+  "highScore": "Best: {score}",
+  "progress": "{current} / {value}",
+  "teaser": "{count} more games in the full version",
+  "teaserText": "Meteor Shower, Fossil Memory and Prehistoric Hurdles.",
+  "teaserCta": "Show me",
+  "shell": {
+    "close": "Close",
+    "again": "Again",
+    "tapToStart": "Tap to start",
+    "score": "Score",
+    "coins": "Coins",
+    "record": "New record!"
+  },
+  "runner": {
+    "howTo": "Tap / Space = jump (hold = higher) · ↓ = duck",
+    "over": "Ouch!"
+  },
+  "meteor": {
+    "howTo": "Tap or drag where your dino should run (← → on the keyboard). Dodge the meteors, berries give +{points}, coins count extra.",
+    "over": "Hit!"
+  },
+  "fossil": {
+    "howTo": "Tap the sand to dig up fossils and find all 8 pairs. Few moves and speed earn bonus points. (Arrow keys + Space)",
+    "over": "All fossils found!",
+    "hud": "Moves {moves} · {seconds}s",
+    "detail": "{moves} moves in {seconds} seconds"
+  },
+  "hurdles": {
+    "howTo": "Tap the top / swipe up = jump over logs. Tap the bottom / swipe down = duck under branches and pterosaurs. Act on the green line for PERFECT combos! 3 lives.",
+    "over": "Out of breath!",
+    "perfect": "PERFECT",
+    "good": "GOOD",
+    "ok": "OK",
+    "combo": "Combo ×{mult}"
+  }
+}

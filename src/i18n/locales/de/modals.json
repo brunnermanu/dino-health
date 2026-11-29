@@ -1,0 +1,45 @@
+{
+  "evolution": {
+    "newStage": "Neue Stufe: {stage}",
+    "egg": "{name} ist wieder ein Ei?!",
+    "cracked": "Das Ei hat einen Riss – da bewegt sich was! 🥚",
+    "hatchling": "{name} ist geschlüpft! 🎉",
+    "toddler": "{name} macht die ersten eigenen Schritte! 🐾",
+    "teen": "{name} ist jetzt ein Teenager!",
+    "adult": "{name} ist ausgewachsen – ein echtes Kraftpaket! 💪"
+  },
+  "picker": {
+    "greeting": "☀️ Guten Morgen!",
+    "title": "Möchtest du eine Expedition starten?",
+    "text": "Deine Schritte zählen über mehrere Tage, bis das Ziel erreicht ist – dann bringt {name} einen Urzeit-Schatz mit.",
+    "loot": "Mögliche Schätze",
+    "skip": "Heute ohne Expedition"
+  },
+  "reveal": {
+    "aria": "Expedition geschafft",
+    "banner": "🎉 {expedition} geschafft!",
+    "duplicate": "Doppelt gefunden!",
+    "new": "Neu im Museum!",
+    "museum": "🏛️ Ins Museum"
+  },
+  "lucky": {
+    "open": "Glücks-Ei öffnen",
+    "cracked": "🥚 Glücks-Ei geknackt",
+    "play": "🕹️ Jetzt spielen",
+    "great": "Super!",
+    "coinsTitle": "+{coins} Dino-Münzen!",
+    "coinsText": "Ein glitzernder Münzregen für deine {steps} Schritte.",
+    "relaxTitle": "Eine Ruhetag-Marke!",
+    "relaxText": "Damit darf dein Dino einen Tag in der Hängematte verbringen.",
+    "accessoryFallback": "Accessoire",
+    "accessoryText": "Ein neues Accessoire – zu finden unter Shop → Accessoires.",
+    "minigameTitle": "„Dino-Sprint“ schon jetzt freigeschaltet!",
+    "minigameText": "Das Glücks-Ei hat das Retro-Jump-’n’-Run früher freigeschaltet. Starte es auf dem Hauptscreen."
+  },
+  "relax": {
+    "active": "🌴 Ruhetag bis {time} Uhr",
+    "button": "🌴 Ruhetag aktivieren",
+    "confirm": "Ruhetag bis morgen {time} Uhr einlegen? {name} bleibt fit, auch wenn du unter dem Schrittziel bleibst (max. {max} pro Woche).",
+    "toast": "🌴 Ruhetag aktiviert – {name} legt sich mit einem kühlen Drink in die Hängematte."
+  }
+}

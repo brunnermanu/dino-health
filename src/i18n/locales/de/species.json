@@ -1,0 +1,62 @@
+{
+  "trex": {
+    "label": "T-Rex",
+    "tagline": "Das Kraftpaket",
+    "description": "Laut, stark und immer hungrig nach dem nächsten Schritt.",
+    "suggestedName": "Rexi"
+  },
+  "triceratops": {
+    "label": "Triceratops",
+    "tagline": "Der Unerschütterliche",
+    "description": "Gemütlich, aber stur – lässt sich von nichts aufhalten.",
+    "suggestedName": "Trixi"
+  },
+  "brachio": {
+    "label": "Brachiosaurus",
+    "tagline": "Der Ausdauernde",
+    "description": "Hat immer den Überblick und läuft und läuft und läuft …",
+    "suggestedName": "Longi"
+  },
+  "stego": {
+    "label": "Stegosaurus",
+    "tagline": "Der Plattenpanzer",
+    "description": "Trägt glühende Rückenplatten und liebt eisige Abenteuer.",
+    "suggestedName": "Steggi"
+  },
+  "para": {
+    "label": "Parasaurolophus",
+    "tagline": "Der Trompeter",
+    "description": "Tutet mit seinem Kopfkamm durch Lagunen und Nebelwälder.",
+    "suggestedName": "Tuti"
+  },
+  "ankylo": {
+    "label": "Ankylosaurus",
+    "tagline": "Der Keulenschwinger",
+    "description": "Gepanzert wie eine Burg, mit einer Keule am Schwanz.",
+    "suggestedName": "Anki"
+  },
+  "stage": {
+    "egg": "Ei",
+    "cracked": "Ei mit Rissen",
+    "hatchling": "Baby",
+    "toddler": "Kind",
+    "teen": "Teenager",
+    "adult": "Ausgewachsen"
+  },
+  "nextStage": {
+    "egg": "bis zum Ei",
+    "cracked": "bis das Ei Risse bekommt",
+    "hatchling": "bis zum Schlüpfen",
+    "toddler": "bis zum Kind",
+    "teen": "bis zum Teenager",
+    "adult": "bis zum Erwachsenen"
+  },
+  "mood": {
+    "happy": "Glücklich & voller Energie",
+    "normal": "Zufrieden",
+    "sleepy": "Noch etwas verschlafen …",
+    "tired": "Schlapp & müde",
+    "sick": "Krank – braucht Bewegung & Vitamine",
+    "relaxed": "Geniesst den Ruhetag in der Hängematte 🍹"
+  }
+}

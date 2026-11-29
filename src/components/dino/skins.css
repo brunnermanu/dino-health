@@ -1,0 +1,38 @@
+/* Flashy shop skins – cheap CSS-only extras (transform + opacity). */
+.skin-sparkle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: skin-twinkle 2.8s ease-in-out infinite;
+  opacity: 0;
+}
+
+@keyframes skin-twinkle {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(0.3) rotate(0deg);
+  }
+  45%,
+  55% {
+    opacity: 1;
+    transform: scale(1) rotate(45deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skin-sparkle {
+    animation: none;
+    opacity: 0.85;
+  }
+}
+
+/* Neon/rainbow skins: punchier colours + a soft coloured glow around the dino.
+   Placed on the svg root so it combines with the mood filters on .dino-jump. */
+.skin-glow {
+  filter: saturate(1.3) contrast(1.05) drop-shadow(0 0 3px var(--skin-glow)) drop-shadow(0 0 7px var(--skin-glow));
+}
+/* Tired / sick dinos still look a bit weaker, but stay colourful. */
+.skin-glow.mood-tired,
+.skin-glow.mood-sick {
+  filter: saturate(1.1) drop-shadow(0 0 3px var(--skin-glow));
+}

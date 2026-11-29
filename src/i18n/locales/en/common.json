@@ -1,0 +1,22 @@
+{
+  "tabs": {
+    "dino": "Dino",
+    "enclosure": "Enclosure",
+    "museum": "Museum",
+    "shop": "Shop",
+    "settings": "More"
+  },
+  "steps": "steps",
+  "premium": "Full version",
+  "cancel": "Cancel",
+  "close": "Close",
+  "save": "Save",
+  "today": "Today",
+  "back": "Back",
+  "later": "Later",
+  "continue": "Continue",
+  "yourDino": "Your dino",
+  "nameQuestion": "What should your dino be called?",
+  "hatchEgg": "🥚 Hatch {name}'s egg",
+  "yawn": "*yawn*"
+}

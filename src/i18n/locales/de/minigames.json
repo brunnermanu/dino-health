@@ -1,0 +1,22 @@
+{
+  "runner": {
+    "name": "Dino-Sprint",
+    "description": "Spring über Steine und Farne und sammle Münzen – wie weit kommst du?"
+  },
+  "meteor": {
+    "name": "Meteoritenschauer",
+    "description": "Reaktionsspiel: Weiche den fallenden Meteoriten aus und schnapp dir die Beeren."
+  },
+  "fossil": {
+    "name": "Fossilien-Memory",
+    "description": "Grabe Fossilien aus und finde die passenden Paare – mit möglichst wenigen Zügen."
+  },
+  "hurdles": {
+    "name": "Urzeit-Hürdenlauf",
+    "description": "Hindernislauf im Rhythmus: Springe und ducke dich im richtigen Moment."
+  },
+  "req": {
+    "steps": "Ab {value} Schritten (alle Dinos)",
+    "goalDays": "Ab {value} erreichten Tageszielen (alle Dinos)"
+  }
+}

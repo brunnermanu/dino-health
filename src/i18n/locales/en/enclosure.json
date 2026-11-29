@@ -1,0 +1,42 @@
+{
+  "title": "🦕 Dino enclosure",
+  "introChoose": "Choose your next dino – or hatch a new egg.",
+  "intro": "Tap a dino to make it your active dino of the day. Paused dinos freeze exactly as they are – they don't lose energy and don't get sick.",
+  "badge": {
+    "master": "🏆 Master",
+    "active": "⭐ Active",
+    "expeditionPaused": "🎒 Expedition paused",
+    "paused": "💤 Paused"
+  },
+  "mysteryEgg": "Mystery egg",
+  "mysteryHint": "What might be sleeping inside?",
+  "newEgg": "New {species} egg",
+  "hint": "🥚 A mystery egg appears every {steps} total steps and for every master dino. Total: {total} steps.",
+  "welcome": "🥚 Welcome, {name}!",
+  "switch": {
+    "title": "Make {name} your active dino?",
+    "pause": "{name} takes a break and freezes exactly as they are right now.",
+    "body": "From now on, today's steps & goals count for {name}.",
+    "confirm": "Let's go!",
+    "toast": "🦖 {name} is now your dino of the day!"
+  },
+  "completed": "Completed",
+  "hatch": {
+    "surprise": "✨ Surprise!",
+    "mysteryTitle": "A {species} was sleeping in the egg!",
+    "eggTitle": "A {species} egg"
+  },
+  "wardrobe": {
+    "pill": "🏆 Master dino",
+    "title": "{name}'s wardrobe",
+    "empty": "No matching accessories or skins yet – take a look in the shop!",
+    "done": "Done"
+  },
+  "mastery": {
+    "pill": "🏆 100 % complete",
+    "title": "{name} is a master dino!",
+    "text": "All side quests done, the collection is complete. {name} retires to the dino world, plays with the others there and keeps wearing whatever you dress them in.",
+    "egg": "🥚 Mystery egg",
+    "claim": "Collect bonus & choose the next dino"
+  }
+}
