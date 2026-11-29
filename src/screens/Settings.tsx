@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { DevTools } from '../components/ui/DevTools';
+import { ProfileSwitch } from '../components/ui/DevSwitcher';
 import { usePaywall } from '../components/ui/Paywall';
 import * as Game from '../domain/game';
-import { DAILY_STEP_GOAL, ENERGY, FRUIT_GOAL, LUCKY_EGG, RELAX, REMINDERS, SLEEP, STAGE_STEPS, STAGE_XP, WORKOUT } from '../domain/rules';
+import { restMilestone } from '../domain/dino';
+import { clampStepGoal, ENERGY, FRUIT_GOAL, LUCKY_EGG, RELAX, REMINDERS, SLEEP, STAGE_STEPS, STEP_GOAL, WORKOUT } from '../domain/rules';
 import { healthService, type HealthAvailability } from '../health/healthService';
 import { notificationService } from '../reminders/notificationService';
 import { NIGHT_LABEL } from '../state/useIsNight';
@@ -17,7 +19,7 @@ interface SettingsProps {
 }
 
 export function Settings({ store, onToast }: SettingsProps) {
-  const { data, actions, devTools, storageProfile } = store;
+  const { data, actions, devTools } = store;
   const dino = data.dino!;
   const { settings } = data;
   const paywall = usePaywall();
@@ -26,6 +28,7 @@ export function Settings({ store, onToast }: SettingsProps) {
   const [name, setName] = useState(dino.name);
   const fileInput = useRef<HTMLInputElement>(null);
   const premium = Game.isPremium(settings);
+  const stepGoal = clampStepGoal(settings.stepGoal);
 
   useEffect(() => {
     void healthService.availability().then(setAvailability);
@@ -128,6 +131,49 @@ export function Settings({ store, onToast }: SettingsProps) {
         <button type="button" className="link" disabled={busy} onClick={() => void restore()}>
           Käufe wiederherstellen
         </button>
+      </section>
+
+      <section className="card step-goal">
+        <h2>🎯 Tages-Schrittziel</h2>
+        <p className="muted">
+          Dein persönliches Ziel für den Schritte-Balken und die Gesundheit deines Dinos ({fmt(STEP_GOAL.min)}–{fmt(STEP_GOAL.max)} Schritte). Das
+          Glücks-Ei gibt es weiterhin ab {fmt(LUCKY_EGG.steps)} Schritten.
+        </p>
+        <div className="step-goal__row">
+          <button
+            type="button"
+            className="btn step-goal__btn"
+            aria-label="Ziel um 500 Schritte senken"
+            disabled={stepGoal <= STEP_GOAL.min}
+            onClick={() => actions.setStepGoal(stepGoal - STEP_GOAL.step)}
+          >
+            −
+          </button>
+          <strong className="step-goal__value">{fmt(stepGoal)}</strong>
+          <button
+            type="button"
+            className="btn step-goal__btn"
+            aria-label="Ziel um 500 Schritte erhöhen"
+            disabled={stepGoal >= STEP_GOAL.max}
+            onClick={() => actions.setStepGoal(stepGoal + STEP_GOAL.step)}
+          >
+            +
+          </button>
+        </div>
+        <input
+          type="range"
+          className="step-goal__slider"
+          min={STEP_GOAL.min}
+          max={STEP_GOAL.max}
+          step={STEP_GOAL.step}
+          value={stepGoal}
+          aria-label="Tages-Schrittziel"
+          onChange={(e) => actions.setStepGoal(Number(e.target.value))}
+        />
+        <p className="bar__note">
+          🌴 Ruhetag-Marke ab {fmt(restMilestone({ ...dino.today, stepGoal }))} Schritten an einem Tag
+          {stepGoal === STEP_GOAL.default ? ' · Standardwert' : ''}
+        </p>
       </section>
 
       <section className="card">
@@ -260,14 +306,7 @@ export function Settings({ store, onToast }: SettingsProps) {
         <section className="card card--dev">
           <h2>🛠 Entwicklung</h2>
           <p className="muted">Nur im Dev-Build sichtbar. Das Main-Profil enthält echte Daten, das Dev-Profil einen Experimentier-Dino mit Cheats.</p>
-          <div className="devtools__buttons" role="group" aria-label="Speicher-Profil">
-            <button type="button" className={`chip ${storageProfile === 'main' ? 'chip--active' : ''}`} onClick={() => actions.switchStorageProfile('main')}>
-              🔒 Main-Profil
-            </button>
-            <button type="button" className={`chip ${storageProfile === 'dev' ? 'chip--active' : ''}`} onClick={() => actions.switchStorageProfile('dev')}>
-              🧪 Dev-Profil
-            </button>
-          </div>
+          <ProfileSwitch store={store} />
           {devTools && <DevTools actions={actions} settings={settings} sleepMinutes={dino.today.simulatedSleepMinutes} />}
         </section>
       )}
@@ -276,12 +315,13 @@ export function Settings({ store, onToast }: SettingsProps) {
         <h2>📖 So funktioniert's</h2>
         <ul className="rules">
           <li>
-            Ab {fmt(STAGE_STEPS.cracked)} Schritten bekommt das Ei einen Riss, ab {fmt(STAGE_STEPS.hatchling)} schlüpft der Dino, ab{' '}
-            {fmt(STAGE_STEPS.toddler)} macht er seine ersten Schritte. Teenager ab {fmt(STAGE_XP.teen)} XP, ausgewachsen ab {fmt(STAGE_XP.adult)} XP.
+            Wachstum nur über die Schritte deines Dinos: Risse ab {fmt(STAGE_STEPS.cracked)}, Schlüpfen bei {fmt(STAGE_STEPS.hatchling)}, Kind ab{' '}
+            {fmt(STAGE_STEPS.toddler)}, Teenager ab {fmt(STAGE_STEPS.teen)}, ausgewachsen ab {fmt(STAGE_STEPS.adult)} Schritten – dann gibt es
+            Gadgets & Expeditionen.
           </li>
           <li>
-            Aktivitätsziel: {fmt(DAILY_STEP_GOAL)} Schritte – oder ein {WORKOUT.goalMinutes}-Minuten-Workout. Expeditionen zählen nur Schritte, dafür
-            über mehrere Tage.
+            Aktivitätsziel: dein Schrittziel ({fmt(stepGoal)}) – oder ein {WORKOUT.goalMinutes}-Minuten-Workout. Expeditionen zählen nur Schritte,
+            dafür über mehrere Tage.
           </li>
           <li>Früchte/Gemüse: {FRUIT_GOAL} Portionen am Tag geben die Tagespunkte, jede weitere Portion Zusatzpunkte.</li>
           <li>Workouts: 30 / 45 / 60 Minuten. Synchronisierte Workouts zählen automatisch (nie doppelt) und geben einen Verifizierungs-Bonus.</li>
@@ -291,7 +331,7 @@ export function Settings({ store, onToast }: SettingsProps) {
           </li>
           <li>Ab {fmt(LUCKY_EGG.steps)} Schritten wartet jeden Tag ein Glücks-Ei.</li>
           <li>
-            Ruhetage: bis zu {RELAX.maxEarnedPerWeek} pro Woche verdienen (an Tagen mit {fmt(RELAX.milestoneSteps)} Schritten). Sie gelten bis zum nächsten
+            Ruhetage: bis zu {RELAX.maxEarnedPerWeek} pro Woche verdienen (an Tagen mit {fmt(restMilestone({ ...dino.today, stepGoal }))} Schritten = 1,5 × dein Ziel). Sie gelten bis zum nächsten
             Morgen um 06:00 Uhr.
           </li>
           <li>Von {NIGHT_LABEL} Uhr schlafen alle Dinos.</li>
@@ -302,6 +342,8 @@ export function Settings({ store, onToast }: SettingsProps) {
             Datenschutzerklärung
           </a>
         </p>
+        {/* Shows which web bundle runs – the dev mode only exists in the dev build (npm run android). */}
+        <p className="muted build-info">Health Dino · {import.meta.env.DEV ? '🛠 Dev-Build (Dev-Mode verfügbar)' : 'Release-Build'}</p>
       </section>
     </main>
   );

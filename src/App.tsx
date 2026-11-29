@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { TreasureReveal } from './components/TreasureReveal';
 import { EvolutionModal } from './components/ui/EvolutionModal';
 import { ExpeditionPicker } from './components/ui/ExpeditionPicker';
+import { DevSwitcher } from './components/ui/DevSwitcher';
 import { PaywallProvider } from './components/ui/Paywall';
 import { treasureById } from './domain/catalog/expeditions';
 import { stageOf } from './domain/dino';
@@ -47,6 +48,9 @@ export default function App() {
 
   useEffect(() => () => window.clearTimeout(toastTimer.current), []);
 
+  /** Dev mode switch on every screen – only in dev builds (stripped from the production bundle). */
+  const devSwitch = import.meta.env.DEV ? <DevSwitcher store={store} /> : null;
+
   const { dino, profile } = data;
   const stage = dino ? stageOf(dino) : null;
   const lastSeen = dino?.lastSeenStage;
@@ -78,6 +82,7 @@ export default function App() {
     return (
       <PaywallProvider actions={actions} onToast={showToast}>
         <Onboarding onHatch={(species, name) => actions.hatchDino(species, name)} />
+        {devSwitch}
       </PaywallProvider>
     );
   }
@@ -112,6 +117,7 @@ export default function App() {
             </div>
           )}
         </div>
+        {devSwitch}
       </PaywallProvider>
     );
   }
@@ -174,6 +180,7 @@ export default function App() {
           />
         )}
       </div>
+      {devSwitch}
     </PaywallProvider>
   );
 }

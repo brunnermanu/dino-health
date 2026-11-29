@@ -2,7 +2,6 @@ import { addDays, fromDayKey } from './date';
 import {
   COINS,
   DAILY_LIMITS,
-  DAILY_STEP_GOAL,
   ENERGY,
   FRUIT_GOAL,
   HEALTH,
@@ -14,7 +13,7 @@ import {
   REMINDERS,
   SLEEP,
   STAGE_STEPS,
-  STAGE_XP,
+  STEP_GOAL,
   WORKOUT,
   XP,
 } from './rules';
@@ -22,9 +21,10 @@ import type { DayLog, DayRecord, DinoState, DinoStats, Mood, ReminderKind, Speci
 
 const clamp = (value: number, min = 0, max = 100) => Math.min(max, Math.max(min, value));
 
-export function emptyDay(date: string, healthSteps = 0, sleepMinutes: number | null = null): DayLog {
+export function emptyDay(date: string, healthSteps = 0, sleepMinutes: number | null = null, stepGoal: number = STEP_GOAL.default): DayLog {
   return {
     date,
+    stepGoal,
     healthSteps,
     simulatedSteps: 0,
     sleepMinutes,
@@ -94,7 +94,10 @@ export const creditedSteps = (day: DayLog) => Math.max(0, daySteps(day) - day.cr
 export const daySleep = (day: DayLog): number | null => day.simulatedSleepMinutes ?? day.sleepMinutes;
 
 /** Step goal of the day reached (expeditions only ever count steps). */
-export const goalReached = (day: DayLog) => daySteps(day) >= DAILY_STEP_GOAL;
+export const goalReached = (day: DayLog) => daySteps(day) >= day.stepGoal;
+
+/** Steps for a rest-day token: 1.5 × the personal goal, rounded to 500. */
+export const restMilestone = (day: DayLog) => Math.round((day.stepGoal * RELAX.milestoneFactor) / 500) * 500;
 
 /** Workout minutes that count today: the higher of manual and synced – never the sum. */
 const syncedMinutes = (day: DayLog) => Math.max(0, day.syncedWorkoutMinutes - day.credited.syncedWorkoutMinutes);
@@ -167,15 +170,15 @@ export const lifetimeSteps = (dino: DinoState) => dino.settledSteps + creditedSt
 
 export const level = (dino: DinoState) => Math.floor(totalXp(dino) / XP.perLevel) + 1;
 
+/** Growth stage – purely from the steps this dino has collected. */
 export function stageOf(dino: DinoState): Stage {
   const steps = lifetimeSteps(dino);
-  if (steps < STAGE_STEPS.cracked) return 'egg';
-  if (steps < STAGE_STEPS.hatchling) return 'cracked';
-  if (steps < STAGE_STEPS.toddler) return 'hatchling';
-  const xp = totalXp(dino);
-  if (xp >= STAGE_XP.adult) return 'adult';
-  if (xp >= STAGE_XP.teen) return 'teen';
-  return 'toddler';
+  if (steps >= STAGE_STEPS.adult) return 'adult';
+  if (steps >= STAGE_STEPS.teen) return 'teen';
+  if (steps >= STAGE_STEPS.toddler) return 'toddler';
+  if (steps >= STAGE_STEPS.hatchling) return 'hatchling';
+  if (steps >= STAGE_STEPS.cracked) return 'cracked';
+  return 'egg';
 }
 
 export const isAdult = (dino: DinoState) => stageOf(dino) === 'adult';
@@ -183,37 +186,34 @@ export const isAdult = (dino: DinoState) => stageOf(dino) === 'adult';
 export interface StageProgress {
   stage: Stage;
   next: Stage | null;
-  /** Progress inside the current stage (steps or XP). */
+  /** Steps collected inside the current stage. */
   current: number;
+  /** Steps the current stage needs in total. */
   target: number;
+  /** Steps still missing until the next stage. */
+  remaining: number;
   ratio: number;
-  unit: 'steps' | 'xp';
 }
 
-function progressBetween(stage: Stage, next: Stage, value: number, from: number, to: number, unit: 'steps' | 'xp'): StageProgress {
-  const current = Math.max(0, value - from);
-  const target = to - from;
-  return { stage, next, current, target, ratio: Math.min(1, current / target), unit };
-}
+const STAGE_START: Record<Stage, number> = {
+  egg: 0,
+  cracked: STAGE_STEPS.cracked,
+  hatchling: STAGE_STEPS.hatchling,
+  toddler: STAGE_STEPS.toddler,
+  teen: STAGE_STEPS.teen,
+  adult: STAGE_STEPS.adult,
+};
+const NEXT_STAGE: Record<Stage, Stage | null> = { egg: 'cracked', cracked: 'hatchling', hatchling: 'toddler', toddler: 'teen', teen: 'adult', adult: null };
 
 export function stageProgress(dino: DinoState): StageProgress {
   const stage = stageOf(dino);
   const steps = lifetimeSteps(dino);
-  const xp = totalXp(dino);
-  switch (stage) {
-    case 'egg':
-      return progressBetween(stage, 'cracked', steps, 0, STAGE_STEPS.cracked, 'steps');
-    case 'cracked':
-      return progressBetween(stage, 'hatchling', steps, STAGE_STEPS.cracked, STAGE_STEPS.hatchling, 'steps');
-    case 'hatchling':
-      return progressBetween(stage, 'toddler', steps, STAGE_STEPS.hatchling, STAGE_STEPS.toddler, 'steps');
-    case 'toddler':
-      return progressBetween(stage, 'teen', xp, 0, STAGE_XP.teen, 'xp');
-    case 'teen':
-      return progressBetween(stage, 'adult', xp, STAGE_XP.teen, STAGE_XP.adult, 'xp');
-    case 'adult':
-      return { stage, next: null, current: xp, target: xp, ratio: 1, unit: 'xp' };
-  }
+  const next = NEXT_STAGE[stage];
+  if (!next) return { stage, next, current: steps, target: steps, remaining: 0, ratio: 1 };
+  const from = STAGE_START[stage];
+  const target = STAGE_START[next] - from;
+  const current = Math.max(0, steps - from);
+  return { stage, next, current, target, remaining: Math.max(0, target - current), ratio: Math.min(1, current / target) };
 }
 
 /** Morning energy after a night with `minutes` of sleep. */
@@ -382,7 +382,7 @@ export function evaluateDinoHealth(dino: DinoState, day: DayLog): HealthEvaluati
   } else if (day.relaxDay) {
     energy += RELAX.energyBonus;
   } else {
-    energy += steps >= DAILY_STEP_GOAL / 2 ? ENERGY.partial : ENERGY.missed;
+    energy += steps >= day.stepGoal / 2 ? ENERGY.partial : ENERGY.missed;
     missedDays += 1;
     streak = 0;
     if (missedDays >= HEALTH.neglectAfterDays) health -= HEALTH.neglectPerDay;
@@ -470,8 +470,8 @@ export interface HealthData {
   workouts?: Record<string, WorkoutDay>;
 }
 
-function dayFromHealth(date: string, data: HealthData): DayLog {
-  const day = emptyDay(date, Math.round(data.steps?.[date] ?? 0), data.sleep?.[date] ?? null);
+function dayFromHealth(date: string, data: HealthData, stepGoal: number): DayLog {
+  const day = emptyDay(date, Math.round(data.steps?.[date] ?? 0), data.sleep?.[date] ?? null, stepGoal);
   const w = data.workouts?.[date];
   return w ? { ...day, syncedWorkoutMinutes: Math.round(w.minutes), syncedStretches: w.stretches } : day;
 }
@@ -486,10 +486,10 @@ export function rollover(dino: DinoState, todayKey: string, data: HealthData = {
   // Safety cap – after two months away the dino has seen enough misery.
   for (let i = 0; i < MAX_HISTORY_DAYS && next.today.date < todayKey; i++) {
     const settled = settleDay(next);
-    next = { ...settled, today: dayFromHealth(addDays(next.today.date, 1), data) };
+    next = { ...settled, today: dayFromHealth(addDays(next.today.date, 1), data, next.today.stepGoal) };
   }
   if (next.today.date < todayKey) {
-    next = { ...next, today: dayFromHealth(todayKey, data) };
+    next = { ...next, today: dayFromHealth(todayKey, data, next.today.stepGoal) };
   }
   return next;
 }
@@ -528,7 +528,7 @@ export function freeze(dino: DinoState): DinoState {
     settledSteps: dino.settledSteps + creditedSteps(day),
     pendingCoins: dino.pendingCoins + dayCoins(day),
     health: clamp(dino.health + dayHabitHealth(day)),
-    today: emptyDay(day.date),
+    today: emptyDay(day.date, 0, null, day.stepGoal),
     restDate: null,
     expedition,
   };

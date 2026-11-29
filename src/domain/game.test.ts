@@ -13,7 +13,7 @@ const morning = new Date(2026, 10, 9, 8, 0);
 const withPremium = (app: AppData, premium = true): AppData => ({ ...app, settings: { ...app.settings, premium } });
 
 function adultApp(premium = true): AppData {
-  const dino = { ...createDino('trex', 'Rexi', DAY, 'rexi'), settledSteps: 20_000, xp: 2_000 };
+  const dino = { ...createDino('trex', 'Rexi', DAY, 'rexi'), settledSteps: 40_000, xp: 2_000 };
   return withPremium({ ...defaultAppData(), dino, profile: { ...defaultAppData().profile, freeSpecies: 'trex' } }, premium);
 }
 
@@ -62,10 +62,20 @@ describe('rest day (evaluateDinoHealth)', () => {
     expect(Game.canActivateRestDay(app, new Date(2026, 10, 16, 9)).ok).toBe(true);
   });
 
+  it('the rest-day milestone follows the personal goal (1.5 ×)', () => {
+    let app: AppData = { ...defaultAppData(), dino: createDino('trex', 'Rexi', DAY) };
+    app = { ...app, settings: { ...app.settings, stepGoal: 10_000 }, dino: addSimulatedSteps(app.dino!, 12_000) };
+    app = Game.syncDay(app, DAY);
+    expect(app.dino!.today.stepGoal).toBe(10_000);
+    expect(app.profile.relaxTokens).toBe(0); // needs 15,000 now
+    app = Game.syncDay({ ...app, dino: addSimulatedSteps(app.dino!, 3_000) }, DAY);
+    expect(app.profile.relaxTokens).toBe(1);
+  });
+
   it('earns a token on a step milestone day, max 2 per week', () => {
     let app: AppData = { ...defaultAppData(), dino: createDino('trex', 'Rexi', DAY) };
     for (let i = 0; i < 3; i++) {
-      app = { ...app, dino: addSimulatedSteps(app.dino!, RELAX.milestoneSteps) };
+      app = { ...app, dino: addSimulatedSteps(app.dino!, 12_000) };
       app = Game.syncDay(app, DAY);
       app = Game.syncDay(app, `2026-11-${10 + i}`);
     }
@@ -89,7 +99,7 @@ describe('coins & shop', () => {
     if (!rich.ok) return;
     expect(rich.data.profile.coins).toBe(380);
     expect(Game.toggleEquip(rich.data, 'acc-sunglasses').dino!.equipped.face).toBe('acc-sunglasses');
-    const baby = { ...rich.data, dino: { ...rich.data.dino!, xp: 0 } };
+    const baby = { ...rich.data, dino: { ...rich.data.dino!, settledSteps: 10_000 } };
     expect(Game.toggleEquip(baby, 'acc-sunglasses').dino!.equipped.face).toBeUndefined();
   });
 

@@ -25,7 +25,7 @@ import {
   type Price,
   type ShopItem,
 } from './catalog/shop';
-import { EXPEDITION, LUCKY_EGG, MASTER_BONUS, MINIGAME, MYSTERY, RELAX } from './rules';
+import { clampStepGoal, EXPEDITION, LUCKY_EGG, MASTER_BONUS, MINIGAME, MYSTERY, RELAX } from './rules';
 import * as Dino from './dino';
 import { SECRET_SPECIES, SPECIES, speciesInfo } from './species';
 import type { AppData, DinoState, Profile, Settings, Species } from './types';
@@ -327,8 +327,12 @@ export function syncDay(data: AppData, todayKey: string, health?: Dino.HealthDat
   const week = Dino.weekOf(dino.today.date);
   if (profile.restWeek.week !== week) profile = { ...profile, restWeek: { week, earned: 0, used: 0 } };
 
-  // Step milestone on an active day → one rest-day token (max 2 per week).
-  if (!dino.today.restTokenEarned && Dino.daySteps(dino.today) >= RELAX.milestoneSteps && profile.restWeek.earned < RELAX.maxEarnedPerWeek) {
+  // Today follows the personal step goal from the settings.
+  const goal = clampStepGoal(data.settings.stepGoal);
+  if (dino.today.stepGoal !== goal) dino = Dino.withToday(dino, { stepGoal: goal });
+
+  // Step milestone (1.5 × your goal) → one rest-day token (max 2 per week).
+  if (!dino.today.restTokenEarned && Dino.daySteps(dino.today) >= Dino.restMilestone(dino.today) && profile.restWeek.earned < RELAX.maxEarnedPerWeek) {
     dino = Dino.withToday(dino, { restTokenEarned: true });
     profile = { ...profile, relaxTokens: profile.relaxTokens + 1, restWeek: { ...profile.restWeek, earned: profile.restWeek.earned + 1 } };
   }

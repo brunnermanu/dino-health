@@ -25,9 +25,10 @@ import {
   rollover,
   setSimulatedSleep,
   stageOf,
+  stageProgress,
   totalXp,
 } from './dino';
-import { DAILY_LIMITS, FRUIT_GOAL, SLEEP, STAGE_STEPS, STAGE_XP, WORKOUT, XP } from './rules';
+import { DAILY_LIMITS, FRUIT_GOAL, SLEEP, STAGE_STEPS, STEP_GOAL, WORKOUT, XP } from './rules';
 import type { DinoState } from './types';
 
 const DAY = '2026-11-08';
@@ -44,13 +45,32 @@ describe('growth stages', () => {
     expect(stageOf(dino)).toBe('toddler');
   });
 
-  it('needs XP for teen and adult, but only after the toddler stage', () => {
-    let dino: DinoState = { ...createDino('brachio', 'Longi', DAY), xp: STAGE_XP.adult };
-    expect(stageOf(dino)).toBe('egg');
-    dino = addSimulatedSteps(dino, STAGE_STEPS.toddler);
-    expect(stageOf(dino)).toBe('adult');
-    dino = { ...dino, xp: STAGE_XP.teen };
-    expect(stageOf(dino)).toBe('teen');
+  it('grows only with steps: 1k cracks, 2k baby, 7k child, 17k teen, 32k adult – XP does not matter', () => {
+    const at = (steps: number) => stageOf({ ...createDino('brachio', 'Longi', DAY), settledSteps: steps, xp: 99_999 });
+    expect(at(999)).toBe('egg');
+    expect(at(1_000)).toBe('cracked');
+    expect(at(2_000)).toBe('hatchling');
+    expect(at(7_000)).toBe('toddler');
+    expect(at(16_999)).toBe('toddler');
+    expect(at(17_000)).toBe('teen');
+    expect(at(32_000)).toBe('adult');
+  });
+
+  it('shows how many steps are missing for the next stage', () => {
+    const dino: DinoState = { ...createDino('trex', 'Rexi', DAY), settledSteps: 12_800 };
+    expect(stageProgress(dino)).toMatchObject({ stage: 'toddler', next: 'teen', current: 5_800, target: 10_000, remaining: 4_200 });
+    expect(stageProgress({ ...dino, settledSteps: 40_000 }).next).toBeNull();
+  });
+});
+
+describe('personal step goal', () => {
+  it('the activity goal follows the day’s step goal', () => {
+    const dino = addSimulatedSteps(createDino('trex', 'Rexi', DAY), 6_000);
+    expect(dino.today.stepGoal).toBe(STEP_GOAL.default);
+    expect(goalReached(dino.today)).toBe(false);
+    expect(goalReached({ ...dino.today, stepGoal: 5_000 })).toBe(true);
+    // The goal is carried over to the next days.
+    expect(rollover(withToday(dino, { stepGoal: 12_000 }), '2026-11-10').today.stepGoal).toBe(12_000);
   });
 });
 

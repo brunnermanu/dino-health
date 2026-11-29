@@ -2,19 +2,28 @@
  * All game balancing values in one place.
  * Tweak these to change how fast the dino grows or how harsh neglect is.
  */
-export const DAILY_STEP_GOAL = 10_000;
-
-/** Lifetime steps needed for the early stages. */
-export const STAGE_STEPS = {
-  cracked: 2_000,
-  hatchling: 7_000,
-  toddler: 12_000,
+/** Personal daily step goal – chosen in the settings (5,000–20,000 in steps of 500). */
+export const STEP_GOAL = {
+  default: 8_000,
+  min: 5_000,
+  max: 20_000,
+  step: 500,
 } as const;
 
-/** Total XP needed for the later stages (toddler must be reached first). */
-export const STAGE_XP = {
-  teen: 600,
-  adult: 1_800,
+/** Keeps a step goal inside the allowed range and on the 500 grid. */
+export const clampStepGoal = (goal: number) =>
+  Math.min(STEP_GOAL.max, Math.max(STEP_GOAL.min, Math.round(goal / STEP_GOAL.step) * STEP_GOAL.step));
+
+/**
+ * Growth is based only on the steps collected by this dino (transparent, no XP):
+ * cracks from 1,000, hatches at 2,000, child at 7,000, teen at 17,000, adult at 32,000.
+ */
+export const STAGE_STEPS = {
+  cracked: 1_000,
+  hatchling: 2_000,
+  toddler: 7_000,
+  teen: 17_000,
+  adult: 32_000,
 } as const;
 
 export const XP = {
@@ -30,7 +39,7 @@ export const XP = {
   /** Every portion beyond the goal */
   extraFruit: 2,
   stretch: 5,
-  /** One level per 100 XP – shown as "strength". */
+  /** One level per 100 XP – shown as "strength" (XP no longer affects growth). */
   perLevel: 100,
 } as const;
 
@@ -157,8 +166,8 @@ export const RELAX = {
   maxEarnedPerWeek: 2,
   /** … and at most this many rest days can be taken per week. */
   maxUsedPerWeek: 2,
-  /** Step milestone on an active day that earns a rest-day token. */
-  milestoneSteps: 12_000,
+  /** Step milestone that earns a rest-day token: 1.5 × your personal step goal (8,000 → 12,000). */
+  milestoneFactor: 1.5,
 } as const;
 
 /** The 5,000-steps lucky egg. */

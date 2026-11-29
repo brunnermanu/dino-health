@@ -65,11 +65,21 @@ export const speciesInfo = (id: Species) => SPECIES.find((s) => s.id === id)!;
 
 export const STAGE_LABELS: Record<Stage, string> = {
   egg: 'Ei',
-  cracked: 'Ei mit Riss',
-  hatchling: 'Frisch geschlüpft',
-  toddler: 'Kleinkind',
+  cracked: 'Ei mit Rissen',
+  hatchling: 'Baby',
+  toddler: 'Kind',
   teen: 'Teenager',
   adult: 'Ausgewachsen',
+};
+
+/** "Noch 4.200 Schritte …" – what happens when the next stage is reached. */
+export const NEXT_STAGE_TEXT: Record<Stage, string> = {
+  egg: 'bis zum Ei',
+  cracked: 'bis das Ei Risse bekommt',
+  hatchling: 'bis zum Schlüpfen',
+  toddler: 'bis zum Kind',
+  teen: 'bis zum Teenager',
+  adult: 'bis zum Erwachsenen',
 };
 
 export const MOOD_LABELS: Record<Mood, string> = {

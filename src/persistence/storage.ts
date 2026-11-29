@@ -1,7 +1,7 @@
 import { toDayKey } from '../domain/date';
 import { createDino, emptyDay, emptyStats, noCredit } from '../domain/dino';
 import { emptyProfile } from '../domain/game';
-import { STAGE_STEPS, STAGE_XP } from '../domain/rules';
+import { clampStepGoal, STAGE_STEPS, STEP_GOAL } from '../domain/rules';
 import { SPECIES } from '../domain/species';
 import {
   STAGE_ORDER,
@@ -37,6 +37,7 @@ export const defaultSettings = (): Settings => ({
   devTimeOfDay: 'auto',
   remindersEnabled: false,
   officeReminders: true,
+  stepGoal: STEP_GOAL.default,
   premium: false,
   devPremium: null,
 });
@@ -107,8 +108,8 @@ function ancestorToDino(a: Ancestor, date: string): DinoState | null {
   if (!isSpecies(a.species)) return null;
   return {
     ...createDino(a.species, a.name, date, `ancestor-${a.retiredAt}`),
-    settledSteps: STAGE_STEPS.toddler,
-    xp: STAGE_XP.adult,
+    settledSteps: STAGE_STEPS.adult,
+    xp: 1_800,
     lastSeenStage: 'adult',
     equipped: a.equipped ?? {},
     generation: a.generation,
@@ -147,6 +148,7 @@ export function parseAppData(raw: unknown): AppData {
     freeSpecies: rawProfile.freeSpecies ?? dino?.species ?? roster[0]?.species ?? null,
   };
   const settings: Settings = { ...defaults.settings, ...parsed.settings };
+  settings.stepGoal = clampStepGoal(settings.stepGoal);
   // Dev-only switches never survive in a production build.
   if (!import.meta.env.DEV) settings.devPremium = null;
   return { version: 2, dino, settings, profile };
@@ -168,7 +170,9 @@ export function loadAppData(profile: StorageProfile = activeStorageProfile()): A
     if (!raw) return defaultAppData();
     const data = parseAppData(JSON.parse(raw));
     // Time jumps only exist in the dev profile – the main profile always runs on the real date.
-    if (profile === 'main') data.settings = { ...data.settings, devDayOffset: 0, devTimeOfDay: 'auto' };
+    // Time travel and the premium override only exist in the dev profile – the main
+    // profile always runs on the real date (clean Health Connect sync) and the real purchase.
+    if (profile === 'main') data.settings = { ...data.settings, devDayOffset: 0, devTimeOfDay: 'auto', devPremium: null };
     return data;
   } catch (error) {
     console.warn('Could not read saved data, starting fresh', error);

@@ -14,8 +14,8 @@ import { formatDayShort } from '../domain/date';
 import * as Dino from '../domain/dino';
 import * as Game from '../domain/game';
 import { isSkin, shopItemById } from '../domain/catalog/shop';
-import { DAILY_STEP_GOAL, FRUIT_GOAL, LUCKY_EGG, MINIGAME, WORKOUT } from '../domain/rules';
-import { MOOD_LABELS, STAGE_LABELS, speciesInfo } from '../domain/species';
+import { FRUIT_GOAL, LUCKY_EGG, MINIGAME, WORKOUT } from '../domain/rules';
+import { MOOD_LABELS, NEXT_STAGE_TEXT, STAGE_LABELS, speciesInfo } from '../domain/species';
 import type { ReminderKind, Settings, WorkoutTier } from '../domain/types';
 import { activeReminder, reminderText } from '../reminders/reminderService';
 import type { BubbleContent } from '../components/SpeechBubble';
@@ -166,12 +166,11 @@ export function Dashboard({ store, onToast, onNavigate, now, reveal }: Dashboard
       }
     : null;
 
+  const stepGoal = dino.today.stepGoal;
   const stageHint =
     progress.next === null
       ? 'Voll ausgewachsen – ein echtes Kraftpaket!'
-      : progress.unit === 'steps'
-        ? `Noch ${fmt(progress.target - progress.current)} Schritte bis: ${STAGE_LABELS[progress.next]}`
-        : `Noch ${fmt(progress.target - progress.current)} XP bis: ${STAGE_LABELS[progress.next]}`;
+      : `Noch ${fmt(progress.remaining)} Schritte ${NEXT_STAGE_TEXT[progress.next]}`;
 
   const moodText = night
     ? egg
@@ -216,7 +215,7 @@ export function Dashboard({ store, onToast, onNavigate, now, reveal }: Dashboard
           stage={stage}
           mood={mood}
           night={night}
-          hatchProgress={progress.unit === 'steps' ? progress.ratio : 1}
+          hatchProgress={progress.ratio}
           trigger={trigger}
           buff={buff}
           title={`${dino.name}: ${moodText}`}
@@ -242,7 +241,7 @@ export function Dashboard({ store, onToast, onNavigate, now, reveal }: Dashboard
           </button>
         )}
         {!adult && !egg && <p className="bar__note">🔒 Gadgets & Expeditionen gibt’s, sobald {dino.name} ausgewachsen ist.</p>}
-        <ProgressBar tone="steps" icon="👣" label="Schritte heute" value={steps} max={DAILY_STEP_GOAL} />
+        <ProgressBar tone="steps" icon="👣" label="Schritte heute" value={steps} max={stepGoal} />
         {!dino.today.luckyEggOpened && steps < LUCKY_EGG.steps && (
           <p className="bar__note">🎁 Noch {fmt(LUCKY_EGG.steps - steps)} Schritte bis zum Glücks-Ei</p>
         )}
@@ -255,18 +254,23 @@ export function Dashboard({ store, onToast, onNavigate, now, reveal }: Dashboard
           </p>
         </div>
         <ProgressBar tone="health" icon="❤️" label="Gesundheit" value={health} max={100} valueLabel={`${health}%`} />
-        <ProgressBar
-          tone="xp"
-          icon="⭐"
-          label={progress.next ? `Bis ${STAGE_LABELS[progress.next]}` : 'XP gesamt'}
-          value={progress.current}
-          max={progress.target}
-          valueLabel={
-            progress.next
-              ? `${fmt(progress.current)} / ${fmt(progress.target)} ${progress.unit === 'steps' ? 'Schritte' : 'XP'}`
-              : `${fmt(Dino.totalXp(dino))} XP`
-          }
-        />
+        {progress.next ? (
+          <div>
+            <ProgressBar
+              tone="xp"
+              icon="🌱"
+              label={`Wachstum: ${STAGE_LABELS[stage]} → ${STAGE_LABELS[progress.next]}`}
+              value={progress.current}
+              max={progress.target}
+              valueLabel={`${fmt(progress.current)} / ${fmt(progress.target)}`}
+            />
+            <p className="bar__note">
+              🐾 Noch <strong>{fmt(progress.remaining)}</strong> Schritte {NEXT_STAGE_TEXT[progress.next]} · {fmt(Dino.lifetimeSteps(dino))} Schritte gesammelt
+            </p>
+          </div>
+        ) : (
+          <p className="bar__note">🌳 {dino.name} ist ausgewachsen – {fmt(Dino.lifetimeSteps(dino))} Schritte gesammelt.</p>
+        )}
       </section>
 
       <section className="card goals">
@@ -386,7 +390,7 @@ export function Dashboard({ store, onToast, onNavigate, now, reveal }: Dashboard
                   <div className="history__bar">
                     <div
                       className={`history__fill ${done ? 'history__fill--done' : ''}`}
-                      style={{ height: `${Math.min(100, (s / DAILY_STEP_GOAL) * 100)}%` }}
+                      style={{ height: `${Math.min(100, (s / stepGoal) * 100)}%` }}
                     />
                   </div>
                   <span>{day ? formatDayShort(day.date) : 'Heute'}</span>

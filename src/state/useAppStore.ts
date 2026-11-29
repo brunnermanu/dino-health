@@ -7,6 +7,7 @@ import * as Dino from '../domain/dino';
 import * as Game from '../domain/game';
 import type { AppData, DinoState, ReminderKind, Settings, Species, TimeOfDayOverride, WorkoutTier } from '../domain/types';
 import { healthService } from '../health/healthService';
+import { clampStepGoal, STAGE_STEPS } from '../domain/rules';
 import { exportBackup, parseBackup } from '../persistence/backup';
 import {
   activeStorageProfile,
@@ -40,6 +41,8 @@ export function useAppStore() {
   const [data, setData] = useState<AppData>(() => loadAppData(storageProfile));
   const [syncStatus, setSyncStatus] = useState<SyncStatus>({ state: 'idle' });
   const dataRef = useRef(data);
+  /** Profile the state currently belongs to – async results from another profile are dropped. */
+  const profileRef = useRef(storageProfile);
   /** Dev tools & cheats: only in dev builds AND only in the dev profile – never in production. */
   const devTools = import.meta.env.DEV && storageProfile === 'dev';
   const premium = Game.isPremium(data.settings);
@@ -87,6 +90,7 @@ export function useAppStore() {
       updateDino((d) => d);
       return;
     }
+    const startedIn = profileRef.current;
     const offset = settings.devDayOffset;
     const realFrom = addDays(dino.today.date, -offset);
     setSyncStatus({ state: 'syncing' });
@@ -103,6 +107,8 @@ export function useAppStore() {
       const sleep = await optional(settings.healthSleep, () => healthService.getNightlySleep(realFrom), 'Sleep');
       const workouts = await optional(settings.healthWorkouts, () => healthService.getDailyWorkouts(realFrom), 'Workout');
       const health: Dino.HealthData = { steps: shiftKeys(steps, offset), sleep: shiftKeys(sleep, offset), workouts: shiftKeys(workouts, offset) };
+      // Profile switched while loading → these (possibly day-shifted) values must not reach the other profile.
+      if (profileRef.current !== startedIn) return;
       setData((d) => {
         const synced = Game.syncDay(d, todayKey(d.settings), health);
         return synced.dino ? { ...synced, dino: Dino.trackActivity(synced.dino) } : synced;
@@ -145,6 +151,13 @@ export function useAppStore() {
 
   useReminderScheduler(data);
 
+  /** Cheats only ever touch the dev profile (and only exist in dev builds). */
+  const devOnly =
+    <A extends unknown[]>(fn: (...args: A) => void) =>
+    (...args: A) => {
+      if (import.meta.env.DEV && profileRef.current === 'dev') fn(...args);
+    };
+
   const actions = useMemo(
     () => ({
       /** First dino (onboarding) or a new egg from the roster. */
@@ -155,7 +168,8 @@ export function useAppStore() {
 
       /** "App zurücksetzen": deletes every local data of this app (profile). */
       resetApp: async () => {
-        clearAppData(storageProfile);
+        // Only the active profile – resetting the dev dino never touches the real one.
+        clearAppData(profileRef.current);
         await notificationService.cancelAll().catch(() => undefined);
         // The Google Play purchase stays valid and is restored on the next check.
         setData({ ...defaultAppData(), settings: { ...defaultAppData().settings, premium: dataRef.current.settings.premium } });
@@ -290,42 +304,48 @@ export function useAppStore() {
 
       setOfficeReminders: (officeReminders: boolean) => updateSettings({ officeReminders }),
 
+      /** Personal daily step goal (5,000–20,000 in steps of 500). Applies to today right away. */
+      setStepGoal: (goal: number) => updateGame((d) => Game.syncDay({ ...d, settings: { ...d.settings, stepGoal: clampStepGoal(goal) } }, todayKey(d.settings))),
+
       /** Dev builds: switch between the main profile (real data) and the dev profile. */
       switchStorageProfile: (next: StorageProfile) => {
         if (!import.meta.env.DEV) return;
-        saveAppData(dataRef.current, storageProfile);
+        if (next === profileRef.current) return;
+        saveAppData(dataRef.current, profileRef.current);
         setActiveStorageProfile(next);
         const loaded = loadAppData(next);
+        profileRef.current = next;
         dataRef.current = loaded;
+        setSyncStatus({ state: 'idle' });
         setStorageProfile(next);
         setData(loaded);
       },
 
       // ---- Dev tools (dev profile only) ----
-      simulateSteps: (steps: number) => updateDino((d) => Dino.addSimulatedSteps(d, steps)),
-      addBonusXp: (xp: number) => updateDino((d) => Dino.addBonusXp(d, xp)),
-      skipDay: () => updateSettings({ devDayOffset: dataRef.current.settings.devDayOffset + 1 }),
-      resetDayOffset: () => updateSettings({ devDayOffset: 0 }),
+      simulateSteps: devOnly((steps: number) => updateDino((d) => Dino.addSimulatedSteps(d, steps))),
+      addBonusXp: devOnly((xp: number) => updateDino((d) => Dino.addBonusXp(d, xp))),
+      skipDay: devOnly(() => updateSettings({ devDayOffset: dataRef.current.settings.devDayOffset + 1 })),
+      resetDayOffset: devOnly(() => updateSettings({ devDayOffset: 0 })),
       /** null = use real sleep data again */
-      simulateSleep: (minutes: number | null) => updateDino((d) => Dino.setSimulatedSleep(d, minutes)),
-      setTimeOfDay: (devTimeOfDay: TimeOfDayOverride) => updateSettings({ devTimeOfDay }),
+      simulateSleep: devOnly((minutes: number | null) => updateDino((d) => Dino.setSimulatedSleep(d, minutes))),
+      setTimeOfDay: devOnly((devTimeOfDay: TimeOfDayOverride) => updateSettings({ devTimeOfDay })),
       /** null = use the real Google Play purchase */
-      setDevPremium: (devPremium: boolean | null) => updateSettings({ devPremium }),
-      setInactiveFor: (minutes: number) => setData((d) => (d.dino ? { ...d, dino: Dino.setInactiveFor(d.dino, minutes) } : d)),
-      devAddCoins: (coins: number) => updateGame((d) => Game.dev.addCoins(d, coins)),
-      devAddGems: (gems: number) => updateGame((d) => Game.dev.addGems(d, gems)),
-      devAddRelaxToken: () => updateGame(Game.dev.addRelaxToken),
-      devAddMysteryEgg: () => updateGame(Game.dev.addMysteryEgg),
-      devResetLuckyEgg: () => updateGame(Game.dev.resetLuckyEgg),
-      devEndRestDay: () => updateGame(Game.dev.endRestDay),
-      devUnlockMinigame: () => updateGame(Game.dev.unlockMinigame),
-      devFindTreasure: () => updateGame((d) => Game.dev.findTreasure(d)),
-      devCollectAll: () => updateGame(Game.dev.collectAll),
-      devCompleteQuests: () => updateGame(Game.dev.completeQuests),
-      devFinishExpedition: () => updateGame(Game.dev.finishExpedition),
-      devResetExpedition: () => updateGame(Game.dev.resetExpeditionDay),
+      setDevPremium: devOnly((devPremium: boolean | null) => updateSettings({ devPremium })),
+      setInactiveFor: devOnly((minutes: number) => setData((d) => (d.dino ? { ...d, dino: Dino.setInactiveFor(d.dino, minutes) } : d))),
+      devAddCoins: devOnly((coins: number) => updateGame((d) => Game.dev.addCoins(d, coins))),
+      devAddGems: devOnly((gems: number) => updateGame((d) => Game.dev.addGems(d, gems))),
+      devAddRelaxToken: devOnly(() => updateGame(Game.dev.addRelaxToken)),
+      devAddMysteryEgg: devOnly(() => updateGame(Game.dev.addMysteryEgg)),
+      devResetLuckyEgg: devOnly(() => updateGame(Game.dev.resetLuckyEgg)),
+      devEndRestDay: devOnly(() => updateGame(Game.dev.endRestDay)),
+      devUnlockMinigame: devOnly(() => updateGame(Game.dev.unlockMinigame)),
+      devFindTreasure: devOnly(() => updateGame((d) => Game.dev.findTreasure(d))),
+      devCollectAll: devOnly(() => updateGame(Game.dev.collectAll)),
+      devCompleteQuests: devOnly(() => updateGame(Game.dev.completeQuests)),
+      devFinishExpedition: devOnly(() => updateGame(Game.dev.finishExpedition)),
+      devResetExpedition: devOnly(() => updateGame(Game.dev.resetExpeditionDay)),
       /** Jumps straight to an adult dino. */
-      devMakeAdult: () => updateDino((d) => ({ ...d, settledSteps: Math.max(d.settledSteps, 12_000), xp: Math.max(d.xp, 1_800) })),
+      devMakeAdult: devOnly(() => updateDino((d) => ({ ...d, settledSteps: Math.max(d.settledSteps, STAGE_STEPS.adult) }))),
 
       refresh,
     }),

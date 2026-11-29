@@ -34,6 +34,8 @@ export type WorkoutTier = 0 | 30 | 45 | 60;
 export interface DayLog {
   /** Local date key, format YYYY-MM-DD */
   date: string;
+  /** Your personal step goal on this day (from the settings). */
+  stepGoal: number;
   /** Steps reported by Health Connect (absolute value for the day). */
   healthSteps: number;
   /** Steps added manually via dev mode. */
@@ -248,6 +250,8 @@ export interface Settings {
   remindersEnabled: boolean;
   /** Desk/inactivity reminders during work hours (bubble + notification). */
   officeReminders: boolean;
+  /** Personal daily step goal (5,000–20,000, default 8,000). */
+  stepGoal: number;
   /** Lifetime unlock bought via Google Play (cached, re-checked on start). */
   premium: boolean;
   /** Dev builds only: overrides `premium` (null = use the real purchase). */
