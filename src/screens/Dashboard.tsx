@@ -454,7 +454,7 @@ export function Dashboard({ store, onToast, onNavigate, now, reveal }: Dashboard
 
 /** Secondary progress bar for the running expedition (steps of all days add up). */
 function ExpeditionBar({ view, onAbandon }: { view: Game.ExpeditionView; onAbandon: () => void }) {
-  const { expedition, steps, status, treasureId, startDate } = view;
+  const { expedition, steps, status, treasureIds, startDate } = view;
   const [dark, light] = expedition.theme;
   const remaining = Math.max(0, expedition.steps - steps);
   const abandon = () => {
@@ -478,7 +478,16 @@ function ExpeditionBar({ view, onAbandon }: { view: Game.ExpeditionView; onAband
           </button>
         </p>
       )}
-      {status === 'claimed' && treasureId && <p className="bar__note">{t('dashboard.exp.brought', { treasure: treasureById(treasureId)?.name ?? '' })}</p>}
+      {status === 'claimed' && treasureIds.length > 0 && (
+        <p className="bar__note">
+          {t('dashboard.exp.brought', {
+            treasure: treasureIds
+              .map((id) => treasureById(id)?.name)
+              .filter(Boolean)
+              .join(' & '),
+          })}
+        </p>
+      )}
     </div>
   );
 }

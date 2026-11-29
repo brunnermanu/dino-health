@@ -118,5 +118,65 @@
   "ankylo-explore": {
     "title": "Canyon-Kenner",
     "description": "Schliesse 5 Expeditionen erfolgreich ab."
+  },
+  "spino-river": {
+    "title": "Flussläufer",
+    "description": "Sammle mit diesem Dino insgesamt 180.000 Schritte."
+  },
+  "spino-power": {
+    "title": "Segel-Sprint",
+    "description": "Gehe an einem einzigen Tag 15.000 Schritte."
+  },
+  "spino-fish": {
+    "title": "Ufer-Buffet",
+    "description": "Logge insgesamt 30 Portionen Obst oder Gemüse."
+  },
+  "spino-sleep": {
+    "title": "Sumpf-Schläfer",
+    "description": "Schlafe 6 Nächte lang gut."
+  },
+  "spino-explore": {
+    "title": "Flussforscher",
+    "description": "Schliesse 5 Expeditionen erfolgreich ab."
+  },
+  "pachy-streak": {
+    "title": "Dickkopf",
+    "description": "Erreiche dein Aktivitätsziel 6 Tage in Folge."
+  },
+  "pachy-goal": {
+    "title": "Kopf voran",
+    "description": "Erreiche an 12 Tagen dein Aktivitätsziel."
+  },
+  "pachy-fit": {
+    "title": "Nackenmuskeln",
+    "description": "Trainiere an 10 Tagen (Workouts, kein Stretching)."
+  },
+  "pachy-calm": {
+    "title": "Kopf freikriegen",
+    "description": "Gönn dir 2 Ruhetage."
+  },
+  "pachy-explore": {
+    "title": "Gipfelstürmer",
+    "description": "Schliesse 5 Expeditionen erfolgreich ab."
+  },
+  "raptor-sprint": {
+    "title": "Blitzschnell",
+    "description": "Gehe an einem einzigen Tag 18.000 Schritte."
+  },
+  "raptor-pack": {
+    "title": "Rudel-Rhythmus",
+    "description": "Erreiche dein Aktivitätsziel 5 Tage in Folge."
+  },
+  "raptor-fit": {
+    "title": "Krallen-Training",
+    "description": "Mache 12 Workouts oder Stretching-Pausen."
+  },
+  "raptor-veggie": {
+    "title": "Flinker Gärtner",
+    "description": "Logge insgesamt 25 Portionen Obst oder Gemüse."
+  },
+  "raptor-explore": {
+    "title": "Spurenleser",
+    "description": "Schliesse 5 Expeditionen erfolgreich ab."
   }
 }

@@ -4,7 +4,8 @@ import { fmt, t } from '../i18n';
 import { TreasureIcon } from './TreasureIcon';
 
 interface TreasureRevealProps {
-  treasure: Treasure;
+  /** One or more treasures (grand expeditions bring several). */
+  treasures: Treasure[];
   coins: number;
   duplicate: boolean;
   expeditionName: string;
@@ -47,16 +48,22 @@ function Chest() {
  * Full-scene reward sequence when the expedition goal is reached:
  * chest drops in → shakes → lid opens → coins burst out → treasure rises → card.
  */
-export function TreasureReveal({ treasure, coins, duplicate, expeditionName, onClose, onMuseum }: TreasureRevealProps) {
+export function TreasureReveal({ treasures, coins, duplicate, expeditionName, onClose, onMuseum }: TreasureRevealProps) {
   return (
     <div className="reveal" role="dialog" aria-modal="false" aria-label={t('modals.reveal.aria')}>
       <div className="reveal__banner">{t('modals.reveal.banner', { expedition: expeditionName })}</div>
 
       <div className="reveal__stage">
         <div className="reveal__rays" aria-hidden />
-        <div className="reveal__treasure">
-          <TreasureIcon treasure={treasure} />
-        </div>
+        {treasures.map((tr, i) => (
+          <div
+            key={tr.id}
+            className={`reveal__treasure ${treasures.length > 1 ? `reveal__treasure--multi reveal__treasure--${i}` : ''}`}
+            style={treasures.length > 1 ? ({ '--slot': i - (treasures.length - 1) / 2 } as CSSProperties) : undefined}
+          >
+            <TreasureIcon treasure={tr} />
+          </div>
+        ))}
         <div className="reveal__chest">
           <Chest />
           {COINS.map(([dx, dy], i) => (
@@ -74,10 +81,15 @@ export function TreasureReveal({ treasure, coins, duplicate, expeditionName, onC
       </div>
 
       <div className="reveal__card">
-        <span className="reveal__kicker">{duplicate ? t('modals.reveal.duplicate') : t('modals.reveal.new')}</span>
-        <strong className="reveal__name">
-          {treasure.name} <span className={`rarity rarity--${treasure.rarity}`}>{RARITY_LABEL[treasure.rarity]}</span>
-        </strong>
+        <span className="reveal__kicker">
+          {treasures.length > 1 && `${t('modals.reveal.multi', { count: treasures.length })} · `}
+          {duplicate ? t('modals.reveal.duplicate') : t('modals.reveal.new')}
+        </span>
+        {treasures.map((tr) => (
+          <strong key={tr.id} className="reveal__name">
+            {tr.name} <span className={`rarity rarity--${tr.rarity}`}>{RARITY_LABEL[tr.rarity]}</span>
+          </strong>
+        ))}
         <div className="reveal__actions">
           <button type="button" className="btn btn--small btn--primary" onClick={onMuseum}>
             {t('modals.reveal.museum')}

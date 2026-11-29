@@ -47,6 +47,8 @@ export interface Expedition {
   scene: ExpeditionScene;
   emoji: string;
   treasures: Treasure[];
+  /** How many different treasures the chest holds at the end (default 1). */
+  treasureCount?: number;
 }
 
 export const RARITY_WEIGHT: Record<Rarity, number> = { common: 60, rare: 30, legendary: 10 };
@@ -88,6 +90,10 @@ const withTexts = (data: ExpeditionData): Expedition => ({
     return t(`expeditions.${data.id}.description`);
   },
 });
+
+/** Grand expedition (last of every species): a long journey with a big chest – 2 treasures at once. */
+const GRAND_STEPS = 30_000;
+const GRAND_COINS = 150;
 
 /**
  * Every species explores its own world, so a new generation with another
@@ -137,6 +143,20 @@ const EXPEDITION_DATA: ExpeditionData[] = [
       treasure('star-shard', 'star', ['#ffd34d', '#fff7c2'], 'legendary'),
     ],
   },
+  {
+    id: 'trex-titan',
+    scene: 'canyon',
+    species: 'trex',
+    steps: GRAND_STEPS,
+    coins: GRAND_COINS,
+    theme: ['#3a1a10', '#ffb347'],
+    emoji: '🦴',
+    treasureCount: 2,
+    treasures: [
+      treasure('tyrant-crown', 'star', ['#ffb000', '#fff3b0'], 'legendary'),
+      treasure('dragon-geode', 'geode', ['#c0392b', '#ffd1a1'], 'legendary'),
+    ],
+  },
 
   // ---------------- Triceratops: Wiesen & Seen ----------------
   {
@@ -179,6 +199,20 @@ const EXPEDITION_DATA: ExpeditionData[] = [
       treasure('iron-flower', 'geode', ['#9e6b4a', '#f5c99e'], 'common'),
       treasure('storm-feather', 'feather', ['#5a7bd6', '#d6e2ff'], 'rare'),
       treasure('lightning-crystal', 'crystal', ['#ffd000', '#fffbe0'], 'legendary'),
+    ],
+  },
+  {
+    id: 'tri-odyssey',
+    scene: 'glacier',
+    species: 'triceratops',
+    steps: GRAND_STEPS,
+    coins: GRAND_COINS,
+    theme: ['#24476b', '#cfeaff'],
+    emoji: '🏔️',
+    treasureCount: 2,
+    treasures: [
+      treasure('horn-crystal', 'crystal', ['#7fb8ff', '#ffffff'], 'legendary'),
+      treasure('glacier-heart', 'moonstone', ['#9fe3ff', '#ffffff'], 'legendary'),
     ],
   },
 
@@ -225,6 +259,20 @@ const EXPEDITION_DATA: ExpeditionData[] = [
       treasure('moon-dew', 'moonstone', ['#a8f0ff', '#ffffff'], 'legendary'),
     ],
   },
+  {
+    id: 'brachio-odyssey',
+    scene: 'lagoon',
+    species: 'brachio',
+    steps: GRAND_STEPS,
+    coins: GRAND_COINS,
+    theme: ['#0f4c6e', '#7fd8f0'],
+    emoji: '🌊',
+    treasureCount: 2,
+    treasures: [
+      treasure('whale-pearl', 'pearl', ['#d6f4ff', '#ffffff'], 'legendary'),
+      treasure('tide-shell', 'shell', ['#ff9f8a', '#fff0ea'], 'legendary'),
+    ],
+  },
 
   // ---------------- Stegosaurus (geheim): Eis & Feuer ----------------
   {
@@ -267,6 +315,20 @@ const EXPEDITION_DATA: ExpeditionData[] = [
       treasure('echo-shell', 'shell', ['#7fd0c9', '#e8fffb'], 'common'),
       treasure('night-crystal', 'crystal', ['#3e4a8c', '#b9c6ff'], 'rare'),
       treasure('spike-meteor', 'meteor', ['#5c5470', '#ffcf6b'], 'legendary'),
+    ],
+  },
+  {
+    id: 'stego-odyssey',
+    scene: 'jungle',
+    species: 'stego',
+    steps: GRAND_STEPS,
+    coins: GRAND_COINS,
+    theme: ['#1f4f2a', '#c6f07a'],
+    emoji: '🗺️',
+    treasureCount: 2,
+    treasures: [
+      treasure('wild-orchid', 'flower', ['#c45bd6', '#ffe0ff'], 'legendary'),
+      treasure('plate-amber', 'amber', ['#e8902a', '#d6ffb0'], 'legendary'),
     ],
   },
 
@@ -313,6 +375,20 @@ const EXPEDITION_DATA: ExpeditionData[] = [
       treasure('crest-resin', 'resin', ['#ffd34d', '#fff7d0'], 'legendary'),
     ],
   },
+  {
+    id: 'para-odyssey',
+    scene: 'canyon',
+    species: 'para',
+    steps: GRAND_STEPS,
+    coins: GRAND_COINS,
+    theme: ['#6b3a1c', '#ffd08a'],
+    emoji: '🎺',
+    treasureCount: 2,
+    treasures: [
+      treasure('echo-geode', 'geode', ['#b5713b', '#ffe6b0'], 'legendary'),
+      treasure('sun-horn', 'feather', ['#ffb000', '#fff7d0'], 'legendary'),
+    ],
+  },
 
   // ---------------- Ankylosaurus (geheim): Wüste & Glut ----------------
   {
@@ -357,6 +433,194 @@ const EXPEDITION_DATA: ExpeditionData[] = [
       treasure('mammoth-amber', 'amber', ['#e0a04a', '#e8f8ff'], 'legendary'),
     ],
   },
+  {
+    id: 'ankylo-odyssey',
+    scene: 'cave',
+    species: 'ankylo',
+    steps: GRAND_STEPS,
+    coins: GRAND_COINS,
+    theme: ['#1c2440', '#8fd8ff'],
+    emoji: '💠',
+    treasureCount: 2,
+    treasures: [
+      treasure('club-diamond', 'crystal', ['#bfe6ff', '#ffffff'], 'legendary'),
+      treasure('deep-meteor', 'meteor', ['#3b3447', '#ff8a3d'], 'legendary'),
+    ],
+  },
+
+  // ---------------- Spinosaurus (geheim): Flüsse & Sümpfe ----------------
+  {
+    id: 'spino-river',
+    scene: 'lagoon',
+    species: 'spino',
+    steps: 8_000,
+    coins: 25,
+    theme: ['#14607a', '#7fe0f0'],
+    emoji: '🏞️',
+    treasures: [
+      treasure('river-pebble', 'pearl', ['#9fc4cf', '#f2fbff'], 'common'),
+      treasure('fish-fossil', 'shell', ['#c9b48a', '#fff4dc'], 'rare'),
+      treasure('sail-amber', 'amber', ['#f2774e', '#ffe0b0'], 'legendary'),
+    ],
+  },
+  {
+    id: 'spino-swamp',
+    scene: 'mist',
+    species: 'spino',
+    steps: 10_000,
+    coins: 35,
+    theme: ['#2f4f3f', '#a8d8b0'],
+    emoji: '🐊',
+    treasures: [
+      treasure('swamp-lily', 'flower', ['#f0a8d0', '#fff0f8'], 'common'),
+      treasure('bog-crystal', 'crystal', ['#5fbf8a', '#e0ffe8'], 'rare'),
+      treasure('wisp-moonstone', 'moonstone', ['#c8ffe0', '#ffffff'], 'legendary'),
+    ],
+  },
+  {
+    id: 'spino-delta',
+    scene: 'jungle',
+    species: 'spino',
+    steps: 12_000,
+    coins: 45,
+    theme: ['#1f5a3a', '#9fe07a'],
+    emoji: '🌴',
+    treasures: [
+      treasure('delta-leaf', 'leaf', ['#4fae5a', '#d4ffb8'], 'common'),
+      treasure('river-geode', 'geode', ['#3f8fa8', '#c8f0ff'], 'rare'),
+      treasure('delta-star', 'star', ['#ffc94d', '#fff6c8'], 'legendary'),
+    ],
+  },
+  {
+    id: 'spino-odyssey',
+    scene: 'volcano',
+    species: 'spino',
+    steps: GRAND_STEPS,
+    coins: GRAND_COINS,
+    theme: ['#4a1a10', '#ff9a4d'],
+    emoji: '🔥',
+    treasureCount: 2,
+    treasures: [
+      treasure('sail-relic', 'resin', ['#ff6a3d', '#ffe0a0'], 'legendary'),
+      treasure('river-king-pearl', 'pearl', ['#7fe0f0', '#ffffff'], 'legendary'),
+    ],
+  },
+
+  // ---------------- Pachycephalosaurus (geheim): Berge & Höhlen ----------------
+  {
+    id: 'pachy-cliffs',
+    scene: 'canyon',
+    species: 'pachy',
+    steps: 8_000,
+    coins: 25,
+    theme: ['#7a4a2b', '#ffc98a'],
+    emoji: '🧗',
+    treasures: [
+      treasure('cliff-flower', 'flower', ['#ffb347', '#fff0d1'], 'common'),
+      treasure('dome-geode', 'geode', ['#c98a52', '#ffe6c4'], 'rare'),
+      treasure('eagle-feather', 'feather', ['#8a5a3b', '#fff4dc'], 'legendary'),
+    ],
+  },
+  {
+    id: 'pachy-peaks',
+    scene: 'glacier',
+    species: 'pachy',
+    steps: 10_000,
+    coins: 35,
+    theme: ['#2a4a6b', '#d6ecff'],
+    emoji: '🏔️',
+    treasures: [
+      treasure('peak-crystal', 'crystal', ['#9fd8ff', '#ffffff'], 'common'),
+      treasure('summit-star', 'star', ['#ffe066', '#ffffff'], 'rare'),
+      treasure('storm-moonstone', 'moonstone', ['#8fa8ff', '#ffffff'], 'legendary'),
+    ],
+  },
+  {
+    id: 'pachy-hollow',
+    scene: 'cave',
+    species: 'pachy',
+    steps: 12_000,
+    coins: 45,
+    theme: ['#3a2f5c', '#b8a8ff'],
+    emoji: '🕳️',
+    treasures: [
+      treasure('hollow-shell', 'shell', ['#c8b8e8', '#f8f4ff'], 'common'),
+      treasure('echo-amber', 'amber', ['#d98a2b', '#ffe8b0'], 'rare'),
+      treasure('bonk-meteor', 'meteor', ['#5c5470', '#ffb36b'], 'legendary'),
+    ],
+  },
+  {
+    id: 'pachy-odyssey',
+    scene: 'jungle',
+    species: 'pachy',
+    steps: GRAND_STEPS,
+    coins: GRAND_COINS,
+    theme: ['#2a5a24', '#c8f07a'],
+    emoji: '🥇',
+    treasureCount: 2,
+    treasures: [
+      treasure('mountain-heart', 'geode', ['#b5713b', '#ffd34d'], 'legendary'),
+      treasure('sky-resin', 'resin', ['#a8d8ff', '#ffffff'], 'legendary'),
+    ],
+  },
+
+  // ---------------- Velociraptor (geheim): Dünen & Wälder ----------------
+  {
+    id: 'raptor-dunes',
+    scene: 'canyon',
+    species: 'raptor',
+    steps: 8_000,
+    coins: 25,
+    theme: ['#8a4a1c', '#ffd08a'],
+    emoji: '🏜️',
+    treasures: [
+      treasure('sand-crystal', 'crystal', ['#f0c48a', '#fff6e0'], 'common'),
+      treasure('claw-fossil', 'shell', ['#e8d8b8', '#ffffff'], 'rare'),
+      treasure('mirage-pearl', 'pearl', ['#ffe0a8', '#c8f0ff'], 'legendary'),
+    ],
+  },
+  {
+    id: 'raptor-forest',
+    scene: 'jungle',
+    species: 'raptor',
+    steps: 10_000,
+    coins: 35,
+    theme: ['#1f4a2a', '#8fd07a'],
+    emoji: '🌲',
+    treasures: [
+      treasure('raptor-feather', 'feather', ['#3fb0a3', '#d8fff8'], 'common'),
+      treasure('moss-amber', 'amber', ['#c8902a', '#c8f0a8'], 'rare'),
+      treasure('shadow-leaf', 'leaf', ['#2f5a3a', '#9fe0b0'], 'legendary'),
+    ],
+  },
+  {
+    id: 'raptor-den',
+    scene: 'cave',
+    species: 'raptor',
+    steps: 12_000,
+    coins: 45,
+    theme: ['#2a2440', '#9f8cff'],
+    emoji: '🦴',
+    treasures: [
+      treasure('den-geode', 'geode', ['#6b5b8a', '#e0d8ff'], 'common'),
+      treasure('night-eye', 'moonstone', ['#ffd34d', '#fff8d0'], 'rare'),
+      treasure('sickle-meteor', 'meteor', ['#3b3447', '#9fe0ff'], 'legendary'),
+    ],
+  },
+  {
+    id: 'raptor-odyssey',
+    scene: 'glacier',
+    species: 'raptor',
+    steps: GRAND_STEPS,
+    coins: GRAND_COINS,
+    theme: ['#1f3a5c', '#dff4ff'],
+    emoji: '❄️',
+    treasureCount: 2,
+    treasures: [
+      treasure('pack-star', 'star', ['#3fb0a3', '#e0fffa'], 'legendary'),
+      treasure('frost-claw', 'crystal', ['#9fe3ff', '#ffffff'], 'legendary'),
+    ],
+  },
 ];
 
 export const EXPEDITIONS: Expedition[] = EXPEDITION_DATA.map(withTexts);
@@ -365,6 +629,8 @@ export const expeditionsFor = (species: Species) => EXPEDITIONS.filter((e) => e.
 
 /** Free tier: the first two expedition areas of every species. */
 export const isFreeExpedition = (exp: Expedition) => expeditionsFor(exp.species).indexOf(exp) < 2;
+/** Number of treasures the chest of this expedition holds. */
+export const treasureCountOf = (exp: Expedition) => Math.max(1, Math.min(exp.treasureCount ?? 1, exp.treasures.length));
 export const expeditionById = (id: string) => EXPEDITIONS.find((e) => e.id === id);
 export const treasuresFor = (species: Species) => expeditionsFor(species).flatMap((e) => e.treasures);
 export const ALL_TREASURES = EXPEDITIONS.flatMap((e) => e.treasures);

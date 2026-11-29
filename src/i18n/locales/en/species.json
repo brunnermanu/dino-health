@@ -35,6 +35,24 @@
     "description": "Armoured like a castle, with a club on its tail.",
     "suggestedName": "Anki"
   },
+  "spino": {
+    "label": "Spinosaurus",
+    "tagline": "The sailor",
+    "description": "At home by the river, with a giant sail on its back.",
+    "suggestedName": "Spini"
+  },
+  "pachy": {
+    "label": "Pachycephalosaurus",
+    "tagline": "The hardhead",
+    "description": "Has a skull like a helmet – and never gives up.",
+    "suggestedName": "Pachi"
+  },
+  "raptor": {
+    "label": "Velociraptor",
+    "tagline": "The sprinter",
+    "description": "Small, feathered and lightning fast – loves to run with the whole pack.",
+    "suggestedName": "Zippy"
+  },
   "stage": {
     "egg": "Egg",
     "cracked": "Cracked egg",

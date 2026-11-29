@@ -110,13 +110,16 @@ export function DinoScene({
         </span>
       )}
       <div className="scene__ground" aria-hidden />
-      {/* Seasonal meadow details: above the ground, behind all dinos and the bubble. */}
-      {!expedition && <SeasonalBackdrop season={sceneSeason} growth={sceneGrowth} night={night} />}
       {/* Background dinos stand ON the meadow: drawn after the ground, before the active dino. */}
       {expedition ? (
         <ExpeditionBackgroundDinos dinos={backgroundDinos} scene={expedition.scene} night={night} />
       ) : (
-        <HomeBackgroundDinos dinos={backgroundDinos} now={now} night={night} />
+        // Home meadow: seasonal details and background dinos sorted by depth inside their own
+        // stacking context (meadowDepth.ts) – all behind the active dino and the bubble.
+        <div className="scene__meadow">
+          <SeasonalBackdrop season={sceneSeason} growth={sceneGrowth} night={night} />
+          <HomeBackgroundDinos dinos={backgroundDinos} now={now} night={night} />
+        </div>
       )}
       <div
         ref={spriteRef}

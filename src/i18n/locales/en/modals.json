@@ -13,14 +13,16 @@
     "title": "Would you like to start an expedition?",
     "text": "Your steps count over several days until the goal is reached – then {name} brings back a prehistoric treasure.",
     "loot": "Possible treasures",
-    "skip": "No expedition today"
+    "skip": "No expedition today",
+    "multiLoot": "🎁 {count} treasures"
   },
   "reveal": {
     "aria": "Expedition complete",
     "banner": "🎉 {expedition} complete!",
     "duplicate": "Found it again!",
     "new": "New in the museum!",
-    "museum": "🏛️ To the museum"
+    "museum": "🏛️ To the museum",
+    "multi": "{count} treasures"
   },
   "lucky": {
     "open": "Open lucky egg",

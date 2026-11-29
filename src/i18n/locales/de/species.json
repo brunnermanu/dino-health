@@ -35,6 +35,24 @@
     "description": "Gepanzert wie eine Burg, mit einer Keule am Schwanz.",
     "suggestedName": "Anki"
   },
+  "spino": {
+    "label": "Spinosaurus",
+    "tagline": "Der Segler",
+    "description": "Fühlt sich am Fluss zu Hause und trägt ein riesiges Segel auf dem Rücken.",
+    "suggestedName": "Spini"
+  },
+  "pachy": {
+    "label": "Pachycephalosaurus",
+    "tagline": "Der Dickkopf",
+    "description": "Hat einen Schädel wie ein Helm – und gibt niemals auf.",
+    "suggestedName": "Pachi"
+  },
+  "raptor": {
+    "label": "Velociraptor",
+    "tagline": "Der Flitzer",
+    "description": "Klein, gefiedert und blitzschnell – am liebsten mit dem ganzen Rudel unterwegs.",
+    "suggestedName": "Flitzi"
+  },
   "stage": {
     "egg": "Ei",
     "cracked": "Ei mit Rissen",

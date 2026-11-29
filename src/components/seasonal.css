@@ -1,7 +1,9 @@
 /* =====================================================================
    Seasonal home meadow (SeasonalBackdrop.tsx)
-   Drawn after .scene__ground and before the dinos – no z-index, so the dinos
-   (later in the DOM) and the speech bubble (z-index 2) stay on top.
+   Drawn after .scene__ground inside .scene__meadow together with the
+   background dinos: the layers are depth-sorted via z-index (meadowDepth.ts)
+   in the meadow's own stacking context, so the active dino and the speech
+   bubble (later in the DOM) stay on top.
    Only transform/opacity animations; few elements.
    ===================================================================== */
 
@@ -53,6 +55,12 @@
 }
 
 /* ---------- Layer ---------- */
+.scene__meadow {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  pointer-events: none;
+}
 .sb,
 .sb-art,
 .sb-fx {

@@ -1,7 +1,7 @@
 import type { Lang } from '../i18n';
 
-/** Starter species (selectable from the start) + 3 secret species from mystery eggs. */
-export type Species = 'trex' | 'triceratops' | 'brachio' | 'stego' | 'para' | 'ankylo';
+/** Starter species (selectable from the start) + 6 secret species from mystery eggs. */
+export type Species = 'trex' | 'triceratops' | 'brachio' | 'stego' | 'para' | 'ankylo' | 'spino' | 'pachy' | 'raptor';
 
 /** Colours of a dino (default look or a shop skin). */
 export interface DinoPalette {
@@ -163,7 +163,10 @@ export interface DinoExpedition {
   healthSteps?: number | null;
   /** Day the treasure was found. */
   claimedDate?: string;
+  /** First (or only) treasure found. */
   treasureId?: string;
+  /** All treasures found (grand expeditions bring several). Missing in older saves → [treasureId]. */
+  treasureIds?: string[];
 }
 
 export interface DinoState {
@@ -222,8 +225,12 @@ export interface RestWeek {
 
 /** A treasure found while the user was not looking – shown on the next app start. */
 export interface PendingReveal {
+  /** First (or only) treasure found. */
   treasureId: string;
+  /** All treasures found (grand expeditions bring several). Missing in older saves → [treasureId]. */
+  treasureIds?: string[];
   coins: number;
+  /** True when every treasure found was already in the museum. */
   duplicate: boolean;
   expeditionName: string;
 }

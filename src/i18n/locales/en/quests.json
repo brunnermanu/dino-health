@@ -118,5 +118,65 @@
   "ankylo-explore": {
     "title": "Canyon expert",
     "description": "Successfully complete 5 expeditions."
+  },
+  "spino-river": {
+    "title": "River runner",
+    "description": "Collect 180,000 steps in total with this dino."
+  },
+  "spino-power": {
+    "title": "Sail sprint",
+    "description": "Walk 15,000 steps on a single day."
+  },
+  "spino-fish": {
+    "title": "Riverside buffet",
+    "description": "Log 30 portions of fruit or vegetables in total."
+  },
+  "spino-sleep": {
+    "title": "Swamp sleeper",
+    "description": "Sleep well for 6 nights."
+  },
+  "spino-explore": {
+    "title": "River explorer",
+    "description": "Successfully complete 5 expeditions."
+  },
+  "pachy-streak": {
+    "title": "Hard-headed",
+    "description": "Reach your activity goal 6 days in a row."
+  },
+  "pachy-goal": {
+    "title": "Head first",
+    "description": "Reach your activity goal on 12 days."
+  },
+  "pachy-fit": {
+    "title": "Neck muscles",
+    "description": "Train on 10 days (workouts, no stretching)."
+  },
+  "pachy-calm": {
+    "title": "Clear your head",
+    "description": "Treat yourself to 2 rest days."
+  },
+  "pachy-explore": {
+    "title": "Peak bagger",
+    "description": "Successfully complete 5 expeditions."
+  },
+  "raptor-sprint": {
+    "title": "Lightning fast",
+    "description": "Walk 18,000 steps on a single day."
+  },
+  "raptor-pack": {
+    "title": "Pack rhythm",
+    "description": "Reach your activity goal 5 days in a row."
+  },
+  "raptor-fit": {
+    "title": "Claw training",
+    "description": "Do 12 workouts or stretching breaks."
+  },
+  "raptor-veggie": {
+    "title": "Nimble gardener",
+    "description": "Log 25 portions of fruit or vegetables in total."
+  },
+  "raptor-explore": {
+    "title": "Tracker",
+    "description": "Successfully complete 5 expeditions."
   }
 }

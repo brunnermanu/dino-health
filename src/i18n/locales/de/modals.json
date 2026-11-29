@@ -13,14 +13,16 @@
     "title": "Möchtest du eine Expedition starten?",
     "text": "Deine Schritte zählen über mehrere Tage, bis das Ziel erreicht ist – dann bringt {name} einen Urzeit-Schatz mit.",
     "loot": "Mögliche Schätze",
-    "skip": "Heute ohne Expedition"
+    "skip": "Heute ohne Expedition",
+    "multiLoot": "🎁 {count} Schätze"
   },
   "reveal": {
     "aria": "Expedition geschafft",
     "banner": "🎉 {expedition} geschafft!",
     "duplicate": "Doppelt gefunden!",
     "new": "Neu im Museum!",
-    "museum": "🏛️ Ins Museum"
+    "museum": "🏛️ Ins Museum",
+    "multi": "{count} Schätze"
   },
   "lucky": {
     "open": "Glücks-Ei öffnen",

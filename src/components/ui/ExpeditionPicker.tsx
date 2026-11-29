@@ -1,4 +1,4 @@
-import { expeditionsFor } from '../../domain/catalog/expeditions';
+import { expeditionsFor, treasureCountOf } from '../../domain/catalog/expeditions';
 import * as Game from '../../domain/game';
 import type { AppData } from '../../domain/types';
 import { fmt, t } from '../../i18n';
@@ -48,6 +48,7 @@ export function ExpeditionPicker({ data, onStart, onSkip }: ExpeditionPickerProp
                   </strong>
                   <span>
                     👣 {fmt(exp.steps)} · 🪙 {fmt(exp.coins)}
+                    {treasureCountOf(exp) > 1 && ` · ${t('modals.picker.multiLoot', { count: treasureCountOf(exp) })}`}
                   </span>
                 </span>
                 <span className="picker__loot" aria-label={t('modals.picker.loot')}>

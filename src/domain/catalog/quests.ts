@@ -85,6 +85,21 @@ export const QUESTS: Quest[] = [
   q('ankylo-fit', 'ankylo', '💪', 10, 80, 'workouts'),
   q('ankylo-veggie', 'ankylo', '🥕', 25, 70, 'fruit'),
   q('ankylo-explore', 'ankylo', '🏜️', 5, 130, 'expeditions'),
+  q('spino-river', 'spino', '🌊', 180_000, 110, 'lifetimeSteps'),
+  q('spino-power', 'spino', '💥', 15_000, 90, 'bestSteps'),
+  q('spino-fish', 'spino', '🐟', 30, 80, 'fruit'),
+  q('spino-sleep', 'spino', '😴', 6, 80, 'goodSleepNights'),
+  q('spino-explore', 'spino', '🧭', 5, 130, 'expeditions'),
+  q('pachy-streak', 'pachy', '🔥', 6, 110, 'bestStreak'),
+  q('pachy-goal', 'pachy', '🎯', 12, 100, 'goalDays'),
+  q('pachy-fit', 'pachy', '💪', 10, 80, 'workoutDays'),
+  q('pachy-calm', 'pachy', '🌴', 2, 60, 'relaxDays'),
+  q('pachy-explore', 'pachy', '🧗', 5, 130, 'expeditions'),
+  q('raptor-sprint', 'raptor', '⚡', 18_000, 120, 'bestSteps'),
+  q('raptor-pack', 'raptor', '🐾', 5, 100, 'bestStreak'),
+  q('raptor-fit', 'raptor', '🏃', 12, 90, 'workouts'),
+  q('raptor-veggie', 'raptor', '🥕', 25, 70, 'fruit'),
+  q('raptor-explore', 'raptor', '🔭', 5, 130, 'expeditions'),
 ];
 
 export const questsFor = (species: Species) => QUESTS.filter((x) => x.species === species);

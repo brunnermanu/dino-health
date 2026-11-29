@@ -18,6 +18,9 @@ const TOP: Record<Species, number> = {
   stego: -120,
   para: -165,
   ankylo: -80,
+  spino: -175,
+  pachy: -170,
+  raptor: -160,
 };
 
 function vector(direction: SkinFx['direction'], species: Species) {

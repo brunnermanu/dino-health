@@ -6,9 +6,12 @@ import { Ankylo } from './Ankylo';
 import { Brachio } from './Brachio';
 import { BuffEffect, MoodEffects, type Buff, type EffectKind } from './Effects';
 import { Egg, ShellBack, ShellFront } from './Egg';
+import { Pachy } from './Pachy';
 import { Para } from './Para';
+import { Raptor } from './Raptor';
 import { artPalette, SkinGradients, SkinSparkles } from './SkinFx';
 import { INK, PALETTES, SPECIES_OFFSET_X, SPRITE_TOP, STAGE_SCALE } from './palette';
+import { Spino } from './Spino';
 import { Stego } from './Stego';
 import { Triceratops } from './Triceratops';
 import { TRex } from './TRex';
@@ -23,6 +26,9 @@ const ART: Record<Species, ComponentType<SpeciesArtProps>> = {
   stego: Stego,
   para: Para,
   ankylo: Ankylo,
+  spino: Spino,
+  pachy: Pachy,
+  raptor: Raptor,
 };
 
 const GROUND_Y = 186;
@@ -119,6 +125,9 @@ const HAMMOCK_FIT: Record<Species, { x: number; y: number }> = {
   triceratops: { x: -12, y: -12 },
   stego: { x: -12, y: -14 },
   ankylo: { x: -14, y: -22 },
+  spino: { x: 0, y: 0 },
+  pachy: { x: 0, y: 0 },
+  raptor: { x: 0, y: 0 },
 };
 
 /** How far the dino leans back in the hammock (degrees, negative = head up). */

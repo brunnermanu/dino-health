@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { treasuresFor } from './catalog/expeditions';
+import { expeditionsFor, treasureCountOf, treasuresFor } from './catalog/expeditions';
 import { questsFor } from './catalog/quests';
 import { addSimulatedSteps, createDino, daySteps, evaluateDinoHealth, lifetimeSteps, moodOf, rollover, stageOf, withToday } from './dino';
 import * as Game from './game';
 import { defaultAppData, parseAppData } from '../persistence/storage';
+import { SECRET_SPECIES } from './species';
 import { LUCKY_EGG, MASTER_BONUS, MYSTERY, RELAX } from './rules';
 import type { AppData } from './types';
 
@@ -160,6 +161,27 @@ describe('expeditions & museum', () => {
     expect(Game.canStartExpedition(result.data).ok).toBe(false);
   });
 
+  it('grand expedition: many steps, lots of coins and two different treasures at once', () => {
+    const grand = expeditionsFor('trex').at(-1)!;
+    expect(grand.steps).toBeGreaterThanOrEqual(2 * Math.max(...expeditionsFor('trex').slice(0, -1).map((e) => e.steps)));
+    expect(treasureCountOf(grand)).toBe(2);
+    expect(Game.startExpedition(adultApp(false), grand.id).dino!.expedition).toBeNull(); // full version only
+    const app = Game.dev.finishExpedition(Game.startExpedition(adultApp(), grand.id));
+    const coinsBefore = app.profile.coins;
+    const result = Game.claimExpedition(app, () => 0);
+    expect(result.treasures.map((x) => x.id).sort()).toEqual(grand.treasures.map((x) => x.id).sort());
+    expect(result.duplicate).toBe(false);
+    expect(result.data.profile.coins).toBe(coinsBefore + grand.coins);
+    for (const tr of grand.treasures) expect(result.data.profile.treasures[tr.id]).toBe(1);
+    expect(Game.foundTreasureIds(result.data.profile.pendingReveal!)).toHaveLength(2);
+    expect(Game.currentExpedition(result.data)!.treasureIds).toHaveLength(2);
+  });
+
+  it('older saves with a single treasureId still show their treasure', () => {
+    expect(Game.foundTreasureIds({ treasureId: 'glow-crystal' })).toEqual(['glow-crystal']);
+    expect(Game.foundTreasureIds({})).toEqual([]);
+  });
+
   it('continues over several days – workouts do not count, only steps', () => {
     let app = Game.startExpedition(adultApp(), 'trex-cave'); // 8,000 steps
     app = { ...app, dino: withToday(addSimulatedSteps(app.dino!, 1_000), { workoutMinutes: 60 }) };
@@ -273,7 +295,7 @@ describe('roster, master dinos & mystery eggs', () => {
     expect(Game.potentialReached(app)).toBe(false); // rewards not collected yet
     for (const q of questsFor('trex')) app = Game.claimQuest(app, q.id);
     expect(Game.potentialReached(app)).toBe(true);
-    expect(Game.collectionProgress(app, 'trex')).toEqual({ found: treasuresFor('trex').length, total: 9, complete: true });
+    expect(Game.collectionProgress(app, 'trex')).toEqual({ found: treasuresFor('trex').length, total: 11, complete: true });
     const coins = app.profile.coins;
     app = Game.claimMastery(app);
     expect(app.dino!.mastered).toBe(true);
@@ -317,8 +339,8 @@ describe('roster, master dinos & mystery eggs', () => {
     app = Game.syncDay(app, DAY);
     expect(app.profile.mysteryEggs).toBe(1);
 
-    // All three secret species are already in the enclosure.
-    const secrets = (['stego', 'para', 'ankylo'] as const).map((s, i) => ({ ...createDino(s, s, DAY, `s${i}`), settledSteps: 45_000 }));
+    // All secret species are already in the enclosure.
+    const secrets = SECRET_SPECIES.map((s, i) => ({ ...createDino(s.id, s.id, DAY, `s${i}`), settledSteps: 135_000 / SECRET_SPECIES.length }));
     app = { ...app, profile: { ...app.profile, roster: secrets } };
     app = Game.syncDay(app, DAY); // 240k+ total → second egg
     expect(app.profile.mysteryEggs).toBe(2);
@@ -327,6 +349,21 @@ describe('roster, master dinos & mystery eggs', () => {
     const hatched = Game.hatchDino(app, 'stego', 'Steggi 2', DAY, true);
     expect(hatched.dino!.species).toBe('stego');
     expect(Game.allDinos(hatched).filter((d) => d.species === 'stego')).toHaveLength(2);
+  });
+
+  it('the new secret species hatch once the first three are discovered', () => {
+    const old = (['stego', 'para', 'ankylo'] as const).map((s, i) => createDino(s, s, DAY, `o${i}`));
+    const app: AppData = { ...adultApp(), profile: { ...adultApp().profile, roster: old } };
+    const found = new Set([0, 0.34, 0.67, 0.99].map((r) => Game.revealMysterySpecies(app, () => r)));
+    expect([...found].sort()).toEqual(['pachy', 'raptor', 'spino']);
+  });
+
+  it('every species has its own expeditions, treasures and quests', () => {
+    for (const s of SECRET_SPECIES) {
+      expect(expeditionsFor(s.id)).toHaveLength(4);
+      expect(treasuresFor(s.id)).toHaveLength(11);
+      expect(questsFor(s.id)).toHaveLength(5);
+    }
   });
 
   it('master dinos can be restyled from the roster (full version)', () => {

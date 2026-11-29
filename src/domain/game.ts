@@ -9,6 +9,7 @@ import {
   expeditionsFor,
   isFreeExpedition,
   RARITY_WEIGHT,
+  treasureCountOf,
   treasuresFor,
   type Expedition,
   type Treasure,
@@ -116,7 +117,7 @@ function undiscoveredSecrets(data: AppData): Species[] {
 
 
 /**
- * Mystery eggs never run out: first they contain the 3 secret species, after
+ * Mystery eggs never run out: first they contain the secret species, after
  * that any species – then you simply have several dinos of the same kind.
  */
 export const mysteryEggPossible = (_data: AppData) => true;
@@ -171,10 +172,7 @@ function pay(data: AppData, price: Price): AppData {
 // Expeditions (multi-day: steps accumulate until the goal is reached)
 // ---------------------------------------------------------------------------
 
-function pickTreasure(expedition: Expedition, profile: Profile, rng: Rng): Treasure {
-  // New treasures first, so every successful expedition fills the museum.
-  const fresh = expedition.treasures.filter((t) => !profile.treasures[t.id]);
-  const pool = fresh.length ? fresh : expedition.treasures;
+function pickTreasure(pool: Treasure[], rng: Rng): Treasure {
   const total = pool.reduce((sum, t) => sum + RARITY_WEIGHT[t.rarity], 0);
   let roll = rng() * total;
   for (const t of pool) {
@@ -183,6 +181,21 @@ function pickTreasure(expedition: Expedition, profile: Profile, rng: Rng): Treas
   }
   return pool[pool.length - 1];
 }
+
+/** Picks the chest's treasures – all different, new ones first, so every successful expedition fills the museum. */
+function pickTreasures(expedition: Expedition, profile: Profile, rng: Rng): Treasure[] {
+  const picked: Treasure[] = [];
+  for (let i = 0; i < treasureCountOf(expedition); i++) {
+    const left = expedition.treasures.filter((t) => !picked.includes(t));
+    const fresh = left.filter((t) => !profile.treasures[t.id]);
+    picked.push(pickTreasure(fresh.length ? fresh : left, rng));
+  }
+  return picked;
+}
+
+/** All treasure ids of a claimed expedition or reveal (older saves only know `treasureId`). */
+export const foundTreasureIds = (x: { treasureId?: string; treasureIds?: string[] }): string[] =>
+  x.treasureIds?.length ? x.treasureIds : x.treasureId ? [x.treasureId] : [];
 
 /** Steps walked on the dino's current expedition since its start (all days together). */
 export function expeditionSteps(dino: DinoState): number {
@@ -208,6 +221,8 @@ export interface ExpeditionView {
   /** The game day (to tell "started today" apart). */
   today: string;
   treasureId?: string;
+  /** All treasures found (see `foundTreasureIds`). */
+  treasureIds: string[];
 }
 
 /** The active dino's running expedition, or the one finished today. */
@@ -227,6 +242,7 @@ export function currentExpedition({ dino }: AppData): ExpeditionView | null {
     startDate: exp.startDate,
     today: dino.today.date,
     treasureId: exp.treasureId,
+    treasureIds: foundTreasureIds(exp),
   };
 }
 
@@ -280,7 +296,11 @@ export function reopenExpeditionPrompt(data: AppData): AppData {
 
 export interface ClaimResult {
   data: AppData;
+  /** First (or only) treasure – null when nothing was claimed. */
   treasure: Treasure | null;
+  /** All treasures of the chest (grand expeditions: several). */
+  treasures: Treasure[];
+  /** True when every treasure was already in the museum. */
   duplicate: boolean;
   coins: number;
 }
@@ -293,25 +313,28 @@ export interface ClaimResult {
 export function claimExpedition(data: AppData, rng: Rng = Math.random): ClaimResult {
   const view = currentExpedition(data);
   const { dino, profile } = data;
-  if (!dino || !view || !view.done || view.status !== 'active') return { data, treasure: null, duplicate: false, coins: 0 };
+  if (!dino || !view || !view.done || view.status !== 'active') return { data, treasure: null, treasures: [], duplicate: false, coins: 0 };
   const { expedition } = view;
-  const treasure = pickTreasure(expedition, profile, rng);
-  const duplicate = !!profile.treasures[treasure.id];
+  const found = pickTreasures(expedition, profile, rng);
+  const ids = found.map((t) => t.id);
+  const duplicate = found.every((t) => !!profile.treasures[t.id]);
+  const treasures = { ...profile.treasures };
+  for (const id of ids) treasures[id] = (treasures[id] ?? 0) + 1;
   const next: AppData = {
     ...data,
     dino: {
       ...dino,
       stats: { ...dino.stats, expeditions: dino.stats.expeditions + 1 },
-      expedition: { ...dino.expedition!, status: 'claimed', claimedDate: dino.today.date, treasureId: treasure.id },
+      expedition: { ...dino.expedition!, status: 'claimed', claimedDate: dino.today.date, treasureId: ids[0], treasureIds: ids },
     },
     profile: {
       ...profile,
       coins: profile.coins + expedition.coins,
-      treasures: { ...profile.treasures, [treasure.id]: (profile.treasures[treasure.id] ?? 0) + 1 },
-      pendingReveal: { treasureId: treasure.id, coins: expedition.coins, duplicate, expeditionName: expedition.name },
+      treasures,
+      pendingReveal: { treasureId: ids[0], treasureIds: ids, coins: expedition.coins, duplicate, expeditionName: expedition.name },
     },
   };
-  return { data: next, treasure, duplicate, coins: expedition.coins };
+  return { data: next, treasure: found[0], treasures: found, duplicate, coins: expedition.coins };
 }
 
 export const dismissReveal = (data: AppData) => withProfile(data, { pendingReveal: null });

@@ -100,11 +100,11 @@ export default function App() {
   // No active dino (or the active one was just mastered) → choose the next one.
   const mustChoose = !dino || dino.mastered;
   const reveal = profile.pendingReveal;
-  const revealTreasure = reveal ? treasureById(reveal.treasureId) : undefined;
+  const revealTreasures = reveal ? Game.foundTreasureIds(reveal).flatMap((id) => treasureById(id) ?? []) : [];
   const revealNode =
-    reveal && revealTreasure ? (
+    reveal && revealTreasures.length ? (
       <TreasureReveal
-        treasure={revealTreasure}
+        treasures={revealTreasures}
         coins={reveal.coins}
         duplicate={reveal.duplicate}
         expeditionName={reveal.expeditionName}

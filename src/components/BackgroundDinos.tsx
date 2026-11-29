@@ -6,18 +6,14 @@ import { stageOf } from '../domain/dino';
 import type { DinoState } from '../domain/types';
 import { DinoSprite } from './dino/DinoSprite';
 import { PEEK_SPOT } from './ExpeditionBackdrop';
+import { MEADOW_ROWS, rowZ } from './meadowDepth';
 import './background-dinos.css';
 
 /**
- * Rows on the meadow (home scene, meadow = lower 44 %): feet height in % of the
- * scene and sprite width in % – far rows sit higher and are a bit smaller.
+ * Rows on the meadow (home scene, meadow = lower 44 %) – see meadowDepth.ts.
  * The sprite's feet are ~7 % of its box above the box bottom, hence the offset.
  */
-const ROWS = [
-  { feet: 27, width: 25 },
-  { feet: 32, width: 21.5 },
-  { feet: 36.5, width: 18 },
-];
+const ROWS = MEADOW_ROWS;
 const FEET_IN_BOX = 0.07;
 const SCENE_RATIO = 0.82; // height / width
 
@@ -127,7 +123,8 @@ function BackgroundDino({ dino, index, now, night }: { dino: DinoState; index: n
     bottom: `${row.feet - (row.width / SCENE_RATIO) * FEET_IN_BOX}%`,
     width: `${row.width}%`,
     transitionDuration: walker.activity === 'walk' ? `${walker.durationMs}ms` : '400ms',
-    zIndex: 0,
+    // Between the decoration layers: behind trees that stand nearer, in front of farther ones.
+    zIndex: rowZ(depth),
   } as CSSProperties;
   return (
     <div className={`bg-dino ${mode === 'play' && walker.activity === 'walk' ? 'bg-dino--hop' : ''}`} style={style}>

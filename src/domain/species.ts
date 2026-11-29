@@ -39,6 +39,9 @@ export const SPECIES: SpeciesInfo[] = [
   species('stego', true),
   species('para', true),
   species('ankylo', true),
+  species('spino', true),
+  species('pachy', true),
+  species('raptor', true),
 ];
 
 export const STARTER_SPECIES = SPECIES.filter((s) => !s.secret);

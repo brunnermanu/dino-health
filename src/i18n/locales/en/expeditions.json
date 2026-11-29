@@ -76,6 +76,78 @@
     "name": "Ice Age Tundra",
     "description": "Icy wind, endless snowfields and crunching ice underfoot."
   },
+  "trex-titan": {
+    "name": "Path of the Titans",
+    "description": "The T-Rex's longest journey: through red canyons to the throne of the ancient kings."
+  },
+  "tri-odyssey": {
+    "name": "Glacier Odyssey",
+    "description": "An endless trek across ice fields to the heart of the glacier."
+  },
+  "brachio-odyssey": {
+    "name": "Ocean of Giants",
+    "description": "All along the coast, where even the waves look small."
+  },
+  "stego-odyssey": {
+    "name": "Endless Wilds",
+    "description": "Days through dense jungle that no dino has ever fully crossed."
+  },
+  "para-odyssey": {
+    "name": "Echo Mountains",
+    "description": "High up into the rocks, where every call echoes a thousand times."
+  },
+  "ankylo-odyssey": {
+    "name": "Diamond Depths",
+    "description": "Down into the deepest caves, where the stones themselves glow."
+  },
+  "spino-river": {
+    "name": "Ancient River",
+    "description": "A wide river full of fish – paradise for every spinosaurus."
+  },
+  "spino-swamp": {
+    "name": "Misty Swamp",
+    "description": "Thick mist, warm water and bubbling mud pools."
+  },
+  "spino-delta": {
+    "name": "Jungle Delta",
+    "description": "Hundreds of river channels wind through the dense jungle."
+  },
+  "spino-odyssey": {
+    "name": "Spring in the Fire Mountain",
+    "description": "All the way up the river to the hot spring inside the volcano."
+  },
+  "pachy-cliffs": {
+    "name": "Steep Cliffs",
+    "description": "Rocks for climbing – and for headbutting."
+  },
+  "pachy-peaks": {
+    "name": "Snowy Peaks",
+    "description": "High above the clouds, where the wind whistles."
+  },
+  "pachy-hollow": {
+    "name": "Echo Cave",
+    "description": "Every headbutt echoes back ten times in here."
+  },
+  "pachy-odyssey": {
+    "name": "Great Headbutt Journey",
+    "description": "Over every mountain and through the jungle to the tournament of the toughest heads."
+  },
+  "raptor-dunes": {
+    "name": "Sprint Dunes",
+    "description": "Hot sand and endless space – perfect for a sprint."
+  },
+  "raptor-forest": {
+    "name": "Sneaky Forest",
+    "description": "Dense undergrowth, perfect for sneaking around."
+  },
+  "raptor-den": {
+    "name": "Raptor Den",
+    "description": "A maze of caves – the secret home of the pack."
+  },
+  "raptor-odyssey": {
+    "name": "Great Pack Run",
+    "description": "The whole pack races across the ice – the longest sprint in prehistory."
+  },
   "treasure": {
     "glow-crystal": {
       "name": "Ember Crystal",
@@ -292,6 +364,186 @@
     "mammoth-amber": {
       "name": "Ice Amber",
       "description": "Amber encased in ancient glacier ice."
+    },
+    "tyrant-crown": {
+      "name": "Tyrant Crown",
+      "description": "A golden star of rock – only the strongest walkers find it."
+    },
+    "dragon-geode": {
+      "name": "Dragon Geode",
+      "description": "Rough outside, glowing inside like a sleeping volcano."
+    },
+    "horn-crystal": {
+      "name": "Horn Crystal",
+      "description": "A crystal shaped like the horn of an ancient triceratops."
+    },
+    "glacier-heart": {
+      "name": "Glacier Heart",
+      "description": "A moonstone that grew inside the eternal ice."
+    },
+    "whale-pearl": {
+      "name": "Giant Pearl",
+      "description": "As big as a dino egg and shimmering like the sea."
+    },
+    "tide-shell": {
+      "name": "Tide Shell",
+      "description": "Hold it to your ear and you hear the tides."
+    },
+    "wild-orchid": {
+      "name": "Wild Orchid",
+      "description": "Only blooms where no dino has ever been."
+    },
+    "plate-amber": {
+      "name": "Plate Amber",
+      "description": "Amber shaped like a stegosaurus plate."
+    },
+    "echo-geode": {
+      "name": "Echo Geode",
+      "description": "Knock on it and it answers with a soft tone."
+    },
+    "sun-horn": {
+      "name": "Sun Crest",
+      "description": "A golden feather that shines like a parasaurolophus crest."
+    },
+    "club-diamond": {
+      "name": "Club Diamond",
+      "description": "Harder than any ankylosaurus tail."
+    },
+    "deep-meteor": {
+      "name": "Deep Meteorite",
+      "description": "Struck in ancient times and sank deep into the earth."
+    },
+    "river-pebble": {
+      "name": "River pebble",
+      "description": "Polished smooth by a thousand years of current."
+    },
+    "fish-fossil": {
+      "name": "Fish fossil",
+      "description": "An ancient fish, caught in stone forever."
+    },
+    "sail-amber": {
+      "name": "Sail amber",
+      "description": "Amber shaped like a tiny back sail."
+    },
+    "swamp-lily": {
+      "name": "Swamp lily",
+      "description": "Only blooms in the warm swamp mist."
+    },
+    "bog-crystal": {
+      "name": "Bog crystal",
+      "description": "A greenish shimmer, pulled from deep in the mud."
+    },
+    "wisp-moonstone": {
+      "name": "Wisp moonstone",
+      "description": "Glows at night like a little will-o’-the-wisp."
+    },
+    "delta-leaf": {
+      "name": "Delta leaf",
+      "description": "A giant leaf, big enough for a sunshade."
+    },
+    "river-geode": {
+      "name": "River geode",
+      "description": "Inside it sparkles blue like the water."
+    },
+    "delta-star": {
+      "name": "Delta star",
+      "description": "A star shard that landed in the river delta."
+    },
+    "sail-relic": {
+      "name": "Sail relic",
+      "description": "Ancient resin shaped like the biggest sail of all time."
+    },
+    "river-king-pearl": {
+      "name": "River king’s pearl",
+      "description": "Only those who walk the whole river to its source find it."
+    },
+    "cliff-flower": {
+      "name": "Cliff flower",
+      "description": "Grows defiantly in every rock crack."
+    },
+    "dome-geode": {
+      "name": "Dome geode",
+      "description": "Round and hard – almost like a pachy head."
+    },
+    "eagle-feather": {
+      "name": "Eagle feather",
+      "description": "From an ancient bird that circled above the cliffs."
+    },
+    "peak-crystal": {
+      "name": "Peak crystal",
+      "description": "Clear as the air way up high."
+    },
+    "summit-star": {
+      "name": "Summit star",
+      "description": "Sparkles at the very top of the mountain."
+    },
+    "storm-moonstone": {
+      "name": "Storm moonstone",
+      "description": "Crackles softly when a thunderstorm is coming."
+    },
+    "hollow-shell": {
+      "name": "Cave shell",
+      "description": "A shell far from the sea – how did it get here?"
+    },
+    "echo-amber": {
+      "name": "Echo amber",
+      "description": "Call into it and you hear a soft echo."
+    },
+    "bonk-meteor": {
+      "name": "Bonk meteorite",
+      "description": "It has a pachy-shaped dent. Suspicious!"
+    },
+    "mountain-heart": {
+      "name": "Heart of the mountain",
+      "description": "A glowing core, hidden deep in the rock."
+    },
+    "sky-resin": {
+      "name": "Sky resin",
+      "description": "Resin as bright as the sky after the rain."
+    },
+    "sand-crystal": {
+      "name": "Sand crystal",
+      "description": "Forms when lightning strikes the dune."
+    },
+    "claw-fossil": {
+      "name": "Claw fossil",
+      "description": "A fossilised sickle claw – as sharp as ever."
+    },
+    "mirage-pearl": {
+      "name": "Mirage pearl",
+      "description": "You can see it from far away – but is it real?"
+    },
+    "raptor-feather": {
+      "name": "Raptor feather",
+      "description": "Soft, colourful and surprisingly fast in the wind."
+    },
+    "moss-amber": {
+      "name": "Moss amber",
+      "description": "A piece of forest, trapped in golden resin."
+    },
+    "shadow-leaf": {
+      "name": "Shadow leaf",
+      "description": "Whoever carries it sneaks through the forest without a sound."
+    },
+    "den-geode": {
+      "name": "Den geode",
+      "description": "Found among the bones in the raptor den."
+    },
+    "night-eye": {
+      "name": "Night eye",
+      "description": "A moonstone that glints like an eye in the dark."
+    },
+    "sickle-meteor": {
+      "name": "Sickle meteorite",
+      "description": "Shaped like the famous raptor claw."
+    },
+    "pack-star": {
+      "name": "Pack star",
+      "description": "Only shines when the whole pack is together."
+    },
+    "frost-claw": {
+      "name": "Frost claw",
+      "description": "A claw of eternal ice – never blunt, never melted."
     }
   }
 }

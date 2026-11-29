@@ -76,6 +76,78 @@
     "name": "Eiszeit-Tundra",
     "description": "Kalter Wind, endlose Schneefelder und knirschendes Eis unter den Füssen."
   },
+  "trex-titan": {
+    "name": "Pfad der Titanen",
+    "description": "Die längste Reise des T-Rex: durch rote Schluchten bis zum Thron der Urzeit-Könige."
+  },
+  "tri-odyssey": {
+    "name": "Gletscher-Odyssee",
+    "description": "Eine endlose Wanderung über Eisfelder bis zum Herz des Gletschers."
+  },
+  "brachio-odyssey": {
+    "name": "Ozean der Riesen",
+    "description": "Den ganzen Küstenstreifen entlang, wo selbst die Wellen klein wirken."
+  },
+  "stego-odyssey": {
+    "name": "Endlose Wildnis",
+    "description": "Tagelang durch dichten Urwald, den noch kein Dino ganz durchquert hat."
+  },
+  "para-odyssey": {
+    "name": "Echo-Gebirge",
+    "description": "Hoch hinauf in die Felsen, wo jeder Ruf tausendfach zurückhallt."
+  },
+  "ankylo-odyssey": {
+    "name": "Diamant-Tiefen",
+    "description": "Hinab in die tiefsten Höhlen, wo die Steine selbst leuchten."
+  },
+  "spino-river": {
+    "name": "Urzeit-Strom",
+    "description": "Ein breiter Fluss voller Fische – das Paradies für jeden Spinosaurus."
+  },
+  "spino-swamp": {
+    "name": "Nebelsumpf",
+    "description": "Dichter Nebel, warmes Wasser und blubbernde Schlammlöcher."
+  },
+  "spino-delta": {
+    "name": "Dschungel-Delta",
+    "description": "Hunderte Flussarme schlängeln sich durch den dichten Urwald."
+  },
+  "spino-odyssey": {
+    "name": "Quelle im Feuerberg",
+    "description": "Den ganzen Strom hinauf bis zur heissen Quelle im Vulkan."
+  },
+  "pachy-cliffs": {
+    "name": "Steile Klippen",
+    "description": "Felsen zum Klettern – und zum Dagegen-Köpfeln."
+  },
+  "pachy-peaks": {
+    "name": "Schneegipfel",
+    "description": "Hoch über den Wolken, wo der Wind pfeift."
+  },
+  "pachy-hollow": {
+    "name": "Echo-Höhle",
+    "description": "Jeder Kopfstoss hallt hier zehnmal zurück."
+  },
+  "pachy-odyssey": {
+    "name": "Grosse Kopfstoss-Reise",
+    "description": "Über alle Berge und durch den Urwald zum Turnier der stärksten Köpfe."
+  },
+  "raptor-dunes": {
+    "name": "Flitzer-Dünen",
+    "description": "Heisser Sand, endlose Weite – perfekt für einen Sprint."
+  },
+  "raptor-forest": {
+    "name": "Schleich-Wald",
+    "description": "Dichtes Unterholz, in dem man sich wunderbar anschleichen kann."
+  },
+  "raptor-den": {
+    "name": "Raptor-Bau",
+    "description": "Ein verwinkeltes Höhlensystem – das geheime Zuhause des Rudels."
+  },
+  "raptor-odyssey": {
+    "name": "Grosser Rudel-Lauf",
+    "description": "Das ganze Rudel rennt einmal quer über das Eis – der längste Sprint der Urzeit."
+  },
   "treasure": {
     "glow-crystal": {
       "name": "Glutkristall",
@@ -292,6 +364,186 @@
     "mammoth-amber": {
       "name": "Eis-Bernstein",
       "description": "Bernstein, umschlossen von uraltem Gletschereis."
+    },
+    "tyrant-crown": {
+      "name": "Tyrannen-Krone",
+      "description": "Ein goldener Stern aus Fels – nur die stärksten Läufer finden ihn."
+    },
+    "dragon-geode": {
+      "name": "Drachen-Geode",
+      "description": "Aussen rau, innen glüht sie wie ein schlafender Vulkan."
+    },
+    "horn-crystal": {
+      "name": "Horn-Kristall",
+      "description": "Ein Kristall, geformt wie das Horn eines uralten Triceratops."
+    },
+    "glacier-heart": {
+      "name": "Gletscher-Herz",
+      "description": "Ein Mondstein, der im ewigen Eis gewachsen ist."
+    },
+    "whale-pearl": {
+      "name": "Riesen-Perle",
+      "description": "So gross wie ein Dino-Ei und schimmernd wie das Meer."
+    },
+    "tide-shell": {
+      "name": "Gezeiten-Muschel",
+      "description": "Halt sie ans Ohr, und du hörst Ebbe und Flut."
+    },
+    "wild-orchid": {
+      "name": "Wildnis-Orchidee",
+      "description": "Blüht nur dort, wo noch nie ein Dino gewesen ist."
+    },
+    "plate-amber": {
+      "name": "Platten-Bernstein",
+      "description": "Bernstein in Form einer Stegosaurus-Platte."
+    },
+    "echo-geode": {
+      "name": "Echo-Geode",
+      "description": "Klopf darauf, und sie antwortet mit einem leisen Ton."
+    },
+    "sun-horn": {
+      "name": "Sonnen-Kamm",
+      "description": "Eine goldene Feder, die wie ein Parasaurolophus-Kamm glänzt."
+    },
+    "club-diamond": {
+      "name": "Keulen-Diamant",
+      "description": "Härter als jeder Ankylosaurus-Schwanz."
+    },
+    "deep-meteor": {
+      "name": "Tiefen-Meteorit",
+      "description": "Vor Urzeiten eingeschlagen und tief in der Erde versunken."
+    },
+    "river-pebble": {
+      "name": "Flusskiesel",
+      "description": "Glattgeschliffen von tausend Jahren Strömung."
+    },
+    "fish-fossil": {
+      "name": "Fisch-Fossil",
+      "description": "Ein urzeitlicher Fisch, für immer in Stein gebannt."
+    },
+    "sail-amber": {
+      "name": "Segel-Bernstein",
+      "description": "Bernstein, der wie ein kleines Rückensegel geformt ist."
+    },
+    "swamp-lily": {
+      "name": "Sumpflilie",
+      "description": "Blüht nur im warmen Nebel des Sumpfes."
+    },
+    "bog-crystal": {
+      "name": "Moor-Kristall",
+      "description": "Grünlich schimmernd, tief aus dem Schlamm gezogen."
+    },
+    "wisp-moonstone": {
+      "name": "Irrlicht-Mondstein",
+      "description": "Leuchtet nachts wie ein kleines Irrlicht."
+    },
+    "delta-leaf": {
+      "name": "Delta-Blatt",
+      "description": "Ein riesiges Blatt, gross genug als Sonnenschirm."
+    },
+    "river-geode": {
+      "name": "Fluss-Geode",
+      "description": "Innen glitzert sie blau wie das Wasser."
+    },
+    "delta-star": {
+      "name": "Delta-Stern",
+      "description": "Ein Sternsplitter, der im Flussdelta gelandet ist."
+    },
+    "sail-relic": {
+      "name": "Segel-Relikt",
+      "description": "Uraltes Harz in Form des grössten Segels aller Zeiten."
+    },
+    "river-king-pearl": {
+      "name": "Perle des Flusskönigs",
+      "description": "Nur wer den ganzen Strom bis zur Quelle wandert, findet sie."
+    },
+    "cliff-flower": {
+      "name": "Klippenblume",
+      "description": "Wächst trotzig in jeder Felsspalte."
+    },
+    "dome-geode": {
+      "name": "Kuppel-Geode",
+      "description": "Rund und hart – fast wie ein Pachy-Kopf."
+    },
+    "eagle-feather": {
+      "name": "Adlerfeder",
+      "description": "Von einem Urzeitvogel, der über den Klippen kreiste."
+    },
+    "peak-crystal": {
+      "name": "Gipfel-Kristall",
+      "description": "Klar wie die Luft ganz oben."
+    },
+    "summit-star": {
+      "name": "Gipfelstern",
+      "description": "Funkelt am höchsten Punkt des Berges."
+    },
+    "storm-moonstone": {
+      "name": "Sturm-Mondstein",
+      "description": "Knistert leise, wenn ein Gewitter naht."
+    },
+    "hollow-shell": {
+      "name": "Höhlen-Muschel",
+      "description": "Eine Muschel, weit weg vom Meer – wie kam sie hierher?"
+    },
+    "echo-amber": {
+      "name": "Echo-Bernstein",
+      "description": "Wer hineinruft, hört ein leises Echo."
+    },
+    "bonk-meteor": {
+      "name": "Kopfnuss-Meteorit",
+      "description": "Hat einen Pachy-förmigen Abdruck. Verdächtig!"
+    },
+    "mountain-heart": {
+      "name": "Herz des Berges",
+      "description": "Ein glühender Kern, tief im Fels verborgen."
+    },
+    "sky-resin": {
+      "name": "Himmels-Harz",
+      "description": "Harz so hell wie der Himmel nach dem Regen."
+    },
+    "sand-crystal": {
+      "name": "Sandkristall",
+      "description": "Entsteht, wenn der Blitz in die Düne schlägt."
+    },
+    "claw-fossil": {
+      "name": "Krallen-Fossil",
+      "description": "Eine versteinerte Sichelkralle – scharf wie früher."
+    },
+    "mirage-pearl": {
+      "name": "Fata-Morgana-Perle",
+      "description": "Man sieht sie schon von weitem – aber ist sie echt?"
+    },
+    "raptor-feather": {
+      "name": "Raptor-Feder",
+      "description": "Weich, bunt und erstaunlich schnell im Wind."
+    },
+    "moss-amber": {
+      "name": "Moos-Bernstein",
+      "description": "Ein Stück Wald, eingeschlossen in goldenem Harz."
+    },
+    "shadow-leaf": {
+      "name": "Schattenblatt",
+      "description": "Wer es trägt, schleicht lautlos durch den Wald."
+    },
+    "den-geode": {
+      "name": "Bau-Geode",
+      "description": "Lag zwischen den Knochen im Raptor-Bau."
+    },
+    "night-eye": {
+      "name": "Nachtauge",
+      "description": "Ein Mondstein, der im Dunkeln wie ein Auge funkelt."
+    },
+    "sickle-meteor": {
+      "name": "Sichel-Meteorit",
+      "description": "Geformt wie die berühmte Raptor-Kralle."
+    },
+    "pack-star": {
+      "name": "Rudel-Stern",
+      "description": "Leuchtet nur, wenn das ganze Rudel zusammen ist."
+    },
+    "frost-claw": {
+      "name": "Frost-Kralle",
+      "description": "Eine Kralle aus ewigem Eis – nie stumpf, nie geschmolzen."
     }
   }
 }
