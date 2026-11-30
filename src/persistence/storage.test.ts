@@ -36,11 +36,13 @@ describe('main and dev profile are strictly separated', () => {
   });
 
   it('the main profile always runs on the real date and the real purchase', () => {
-    saveAppData(app('Echt', { devDayOffset: 3, devTimeOfDay: 'night', devPremium: true }), 'main');
+    saveAppData(app('Echt', { devDayOffset: 3, devTimeOfDay: 'night', devPremium: true, devSeason: 'winter', devGrowth: 3 }), 'main');
     const main = loadAppData('main');
     expect(main.settings.devDayOffset).toBe(0);
     expect(main.settings.devTimeOfDay).toBe('auto');
     expect(main.settings.devPremium).toBeNull();
+    expect(main.settings.devSeason).toBeNull();
+    expect(main.settings.devGrowth).toBeNull();
   });
 
   it('resetting the dev profile never touches the real dino', () => {

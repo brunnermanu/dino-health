@@ -16,7 +16,9 @@
     "reminders": "Erinnerungen",
     "endgame": "Endgame",
     "premium": "Vollversion (isPremium)",
-    "timeOfDay": "Tageszeit"
+    "timeOfDay": "Tageszeit",
+    "season": "Jahreszeit (Wiese)",
+    "growth": "Wiesen-Wachstum"
   },
   "sleepAria": "Schlaf simulieren",
   "premiumAria": "Premium simulieren",
@@ -26,9 +28,21 @@
   "todayReal": "↩︎ Heute (echt)",
   "celebrate": "🎉 Jubel testen",
   "sleepReal": "echt",
-  "time": { "auto": "Auto", "day": "☀️ Tag", "night": "🌙 Nacht" },
-  "premiumOpt": { "free": "🆓 Free", "premium": "⭐ Premium", "real": "Echter Kauf" },
-  "reminder": { "fruit": "🍎 Snack", "desk": "🧘 Büro", "walk": "👟 Spaziergang" },
+  "time": {
+    "auto": "Auto",
+    "day": "☀️ Tag",
+    "night": "🌙 Nacht"
+  },
+  "premiumOpt": {
+    "free": "🆓 Free",
+    "premium": "⭐ Premium",
+    "real": "Echter Kauf"
+  },
+  "reminder": {
+    "fruit": "🍎 Snack",
+    "desk": "🧘 Büro",
+    "walk": "👟 Spaziergang"
+  },
   "sat": "🪑 2 h gesessen",
   "testPush": "🔔 Test-Push in 5 s",
   "makeAdult": "🦖 Sofort ausgewachsen",
@@ -43,5 +57,13 @@
   "addGems": "💎 +{gems} Edelsteine",
   "mysteryEgg": "🥚 Geheimnisvolles Ei",
   "resetLuckyEgg": "🎁 Glücks-Ei zurücksetzen",
-  "unlockMinigame": "🕹️ Minigame freischalten"
+  "unlockMinigame": "🕹️ Minigame freischalten",
+  "growthReal": "Echt",
+  "season": {
+    "real": "Echt",
+    "spring": "🌸 Frühling",
+    "summer": "☀️ Sommer",
+    "autumn": "🍂 Herbst",
+    "winter": "❄️ Winter"
+  }
 }

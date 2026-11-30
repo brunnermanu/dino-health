@@ -16,7 +16,9 @@
     "reminders": "Reminders",
     "endgame": "Endgame",
     "premium": "Full version (isPremium)",
-    "timeOfDay": "Time of day"
+    "timeOfDay": "Time of day",
+    "season": "Season (meadow)",
+    "growth": "Meadow growth"
   },
   "sleepAria": "Simulate sleep",
   "premiumAria": "Simulate premium",
@@ -26,9 +28,21 @@
   "todayReal": "↩︎ Today (real)",
   "celebrate": "🎉 Test celebration",
   "sleepReal": "real",
-  "time": { "auto": "Auto", "day": "☀️ Day", "night": "🌙 Night" },
-  "premiumOpt": { "free": "🆓 Free", "premium": "⭐ Premium", "real": "Real purchase" },
-  "reminder": { "fruit": "🍎 Snack", "desk": "🧘 Office", "walk": "👟 Walk" },
+  "time": {
+    "auto": "Auto",
+    "day": "☀️ Day",
+    "night": "🌙 Night"
+  },
+  "premiumOpt": {
+    "free": "🆓 Free",
+    "premium": "⭐ Premium",
+    "real": "Real purchase"
+  },
+  "reminder": {
+    "fruit": "🍎 Snack",
+    "desk": "🧘 Office",
+    "walk": "👟 Walk"
+  },
   "sat": "🪑 Sat for 2 h",
   "testPush": "🔔 Test push in 5 s",
   "makeAdult": "🦖 Grow up instantly",
@@ -43,5 +57,13 @@
   "addGems": "💎 +{gems} gems",
   "mysteryEgg": "🥚 Mystery egg",
   "resetLuckyEgg": "🎁 Reset lucky egg",
-  "unlockMinigame": "🕹️ Unlock minigame"
+  "unlockMinigame": "🕹️ Unlock minigame",
+  "growthReal": "Real",
+  "season": {
+    "real": "Real",
+    "spring": "🌸 Spring",
+    "summer": "☀️ Summer",
+    "autumn": "🍂 Autumn",
+    "winter": "❄️ Winter"
+  }
 }

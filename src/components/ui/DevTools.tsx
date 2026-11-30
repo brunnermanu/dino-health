@@ -1,4 +1,5 @@
 import type { ReminderKind, Settings, TimeOfDayOverride } from '../../domain/types';
+import { MAX_GROWTH, type Season } from '../../domain/season';
 import { notificationService } from '../../reminders/notificationService';
 import { reminderText } from '../../reminders/reminderService';
 import { fmt, t } from '../../i18n';
@@ -36,6 +37,16 @@ const PREMIUM_OPTIONS: { id: string; label: () => string; value: boolean | null 
   { id: 'premium', label: () => t('dev.premiumOpt.premium'), value: true },
   { id: 'real', label: () => t('dev.premiumOpt.real'), value: null },
 ];
+
+const SEASON_OPTIONS: { id: string; label: () => string; value: Season | null }[] = [
+  { id: 'real', label: () => t('dev.season.real'), value: null },
+  { id: 'spring', label: () => t('dev.season.spring'), value: 'spring' },
+  { id: 'summer', label: () => t('dev.season.summer'), value: 'summer' },
+  { id: 'autumn', label: () => t('dev.season.autumn'), value: 'autumn' },
+  { id: 'winter', label: () => t('dev.season.winter'), value: 'winter' },
+];
+
+const GROWTH_OPTIONS: (number | null)[] = [null, ...Array.from({ length: MAX_GROWTH + 1 }, (_, i) => i)];
 
 const REMINDER_OPTIONS: { label: () => string; kind: ReminderKind }[] = [
   { label: () => t('dev.reminder.fruit'), kind: 'fruit' },
@@ -125,6 +136,34 @@ export function DevTools({ actions, settings, sleepMinutes, onCelebrate, onShowR
             onClick={() => actions.setDevPremium(o.value)}
           >
             {o.label()}
+          </button>
+        ))}
+      </div>
+
+      <span className="devtools__label">{t('dev.label.season')}</span>
+      <div className="devtools__buttons" role="group" aria-label={t('dev.label.season')}>
+        {SEASON_OPTIONS.map((o) => (
+          <button
+            key={o.id}
+            type="button"
+            className={`chip ${(settings.devSeason ?? null) === o.value ? 'chip--active' : ''}`}
+            onClick={() => actions.setDevSeason(o.value)}
+          >
+            {o.label()}
+          </button>
+        ))}
+      </div>
+
+      <span className="devtools__label">{t('dev.label.growth')}</span>
+      <div className="devtools__buttons" role="group" aria-label={t('dev.label.growth')}>
+        {GROWTH_OPTIONS.map((g) => (
+          <button
+            key={String(g)}
+            type="button"
+            className={`chip ${(settings.devGrowth ?? null) === g ? 'chip--active' : ''}`}
+            onClick={() => actions.setDevGrowth(g)}
+          >
+            {g === null ? t('dev.growthReal') : fmt(g)}
           </button>
         ))}
       </div>

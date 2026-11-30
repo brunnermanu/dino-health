@@ -24,7 +24,7 @@ export function backupFileName(now = new Date()): string {
 
 export function serializeBackup(data: AppData, now = new Date()): string {
   // The purchase is bound to the Google account and restored via Google Play, not via the file.
-  const settings = { ...data.settings, premium: false, devPremium: null };
+  const settings = { ...data.settings, premium: false, devPremium: null, devSeason: null, devGrowth: null };
   const file: BackupFile = { kind: BACKUP_KIND, exportedAt: now.toISOString(), data: { ...data, settings } };
   return JSON.stringify(file, null, 2);
 }

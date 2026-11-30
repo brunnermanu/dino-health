@@ -6,6 +6,7 @@ import { addDays, currentDayKey } from '../domain/date';
 import * as Dino from '../domain/dino';
 import * as Game from '../domain/game';
 import type { AppData, DinoState, ReminderKind, Settings, Species, TimeOfDayOverride, WorkoutTier } from '../domain/types';
+import type { Season } from '../domain/season';
 import { healthService } from '../health/healthService';
 import { clampStepGoal, STAGE_STEPS } from '../domain/rules';
 import { setLang, t, type Lang } from '../i18n';
@@ -374,6 +375,9 @@ export function useAppStore() {
       setTimeOfDay: devOnly((devTimeOfDay: TimeOfDayOverride) => updateSettings({ devTimeOfDay })),
       /** null = use the real Google Play purchase */
       setDevPremium: devOnly((devPremium: boolean | null) => updateSettings({ devPremium })),
+      /** null = real season / real meadow growth again */
+      setDevSeason: devOnly((devSeason: Season | null) => updateSettings({ devSeason })),
+      setDevGrowth: devOnly((devGrowth: number | null) => updateSettings({ devGrowth })),
       setInactiveFor: devOnly((minutes: number) => setData((d) => (d.dino ? { ...d, dino: Dino.setInactiveFor(d.dino, minutes) } : d))),
       devAddCoins: devOnly((coins: number) => updateGame((d) => Game.dev.addCoins(d, coins))),
       devAddGems: devOnly((gems: number) => updateGame((d) => Game.dev.addGems(d, gems))),

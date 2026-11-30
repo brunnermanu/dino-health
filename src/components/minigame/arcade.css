@@ -1,6 +1,9 @@
-.arcade {
-  max-height: calc(100dvh - 2rem);
+/* `.modal.arcade` beats `.modal { overflow: hidden }` from index.css, which loads after this file. */
+.modal.arcade {
+  max-height: calc(100dvh - 2rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
   overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
   text-align: left;
   padding: 1.2rem 1rem 1rem;
 }

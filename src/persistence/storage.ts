@@ -197,7 +197,11 @@ export function parseAppData(raw: unknown): AppData {
   settings.stepGoal = clampStepGoal(settings.stepGoal);
   if (!isLang(settings.language)) settings.language = detectLang();
   // Dev-only switches never survive in a production build.
-  if (!import.meta.env.DEV) settings.devPremium = null;
+  if (!import.meta.env.DEV) {
+    settings.devPremium = null;
+    settings.devSeason = null;
+    settings.devGrowth = null;
+  }
   return { version: 2, schema: CURRENT_SCHEMA, dino, settings, profile };
 }
 
@@ -236,7 +240,7 @@ export function loadAppData(profile: StorageProfile = activeStorageProfile()): A
     // Time jumps only exist in the dev profile – the main profile always runs on the real date.
     // Time travel and the premium override only exist in the dev profile – the main
     // profile always runs on the real date (clean Health Connect sync) and the real purchase.
-    if (profile === 'main') data.settings = { ...data.settings, devDayOffset: 0, devTimeOfDay: 'auto', devPremium: null };
+    if (profile === 'main') data.settings = { ...data.settings, devDayOffset: 0, devTimeOfDay: 'auto', devPremium: null, devSeason: null, devGrowth: null };
     return data;
   } catch (error) {
     console.warn('Could not read saved data – keeping a rescue copy', error);

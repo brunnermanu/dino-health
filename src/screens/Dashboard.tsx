@@ -226,7 +226,8 @@ export function Dashboard({ store, onToast, onNavigate, now, reveal }: Dashboard
           equipped={adult ? dino.equipped : {}}
           backgroundDinos={Game.backgroundDinos(data)}
           now={now}
-          growth={growthLevel(progressDays(data))}
+          season={(devTools && settings.devSeason) || undefined}
+          growth={devTools && settings.devGrowth != null ? settings.devGrowth : growthLevel(progressDays(data))}
           expedition={landscape}
           overlay={reveal}
           decor={lucky && !night ? <LuckyEggButton onOpen={openLuckyEgg} /> : null}

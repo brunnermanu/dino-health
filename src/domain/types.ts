@@ -1,4 +1,5 @@
 import type { Lang } from '../i18n';
+import type { Season } from './season';
 
 /** Starter species (selectable from the start) + 6 secret species from mystery eggs. */
 export type Species = 'trex' | 'triceratops' | 'brachio' | 'stego' | 'para' | 'ankylo' | 'spino' | 'pachy' | 'raptor';
@@ -296,6 +297,10 @@ export interface Settings {
   premium: boolean;
   /** Dev builds only: overrides `premium` (null = use the real purchase). */
   devPremium: boolean | null;
+  /** Dev profile only: forces the season of the home meadow (missing/null = real season). */
+  devSeason?: Season | null;
+  /** Dev profile only: forces the meadow growth level 0..MAX_GROWTH (missing/null = real progress). */
+  devGrowth?: number | null;
 }
 
 /**
