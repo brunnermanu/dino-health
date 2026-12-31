@@ -7,7 +7,12 @@
     "show": "Vollversion ansehen",
     "restore": "Käufe wiederherstellen",
     "restored": "✅ Vollversion wiederhergestellt!",
-    "notFound": "Für dieses Google-Konto wurde kein Kauf gefunden."
+    "notFound": "Für dieses Google-Konto wurde kein Kauf gefunden.",
+    "redeem": "Code einlösen",
+    "codePlaceholder": "Code eingeben",
+    "codeButton": "Einlösen",
+    "codeOk": "✅ Code eingelöst – die Vollversion ist freigeschaltet!",
+    "codeInvalid": "Dieser Code ist ungültig oder abgelaufen."
   },
   "language": {
     "title": "🌐 Sprache"

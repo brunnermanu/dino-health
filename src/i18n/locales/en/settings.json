@@ -7,7 +7,12 @@
     "show": "See full version",
     "restore": "Restore purchases",
     "restored": "✅ Full version restored!",
-    "notFound": "No purchase was found for this Google account."
+    "notFound": "No purchase was found for this Google account.",
+    "redeem": "Redeem code",
+    "codePlaceholder": "Enter code",
+    "codeButton": "Redeem",
+    "codeOk": "✅ Code redeemed – the full version is unlocked!",
+    "codeInvalid": "This code is invalid or has expired."
   },
   "language": {
     "title": "🌐 Language"

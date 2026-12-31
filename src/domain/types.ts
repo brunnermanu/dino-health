@@ -299,6 +299,8 @@ export interface Settings {
   premium: boolean;
   /** Dev builds only: overrides `premium` (null = use the real purchase). */
   devPremium: boolean | null;
+  /** Full version unlocked with the reviewer / tester code (separate from the Play purchase). */
+  reviewUnlock?: boolean;
   /** Dev profile only: all minigames unlocked regardless of milestones. */
   devAllGames?: boolean | null;
   /** Dev profile only: forces the season of the home meadow (missing/null = real season). */

@@ -32,7 +32,7 @@ import { expeditionProgress, startSegment, withHealthSteps } from './expedition'
 import { clampStepGoal, EXPEDITION, LUCKY_EGG, MASTER_BONUS, MINIGAME, MYSTERY, RELAX } from './rules';
 import * as Dino from './dino';
 import { SECRET_SPECIES, SPECIES, speciesInfo } from './species';
-import type { AppData, DinoState, Profile, Settings, Species } from './types';
+import type { AppData, DinoState, Profile, Species } from './types';
 
 export const emptyProfile = (): Profile => ({
   coins: 0,
@@ -63,8 +63,9 @@ const withProfile = (data: AppData, patch: Partial<Profile>): AppData => ({ ...d
 // Premium (lifetime unlock) – feature gates
 // ---------------------------------------------------------------------------
 
-/** Lifetime unlock active (dev builds may override it for testing). */
-export const isPremium = (settings: Settings) => settings.devPremium ?? settings.premium;
+import { isPremium } from './premium';
+
+export { isPremium };
 
 export const canPlayExpedition = (data: AppData, exp: Expedition) => isPremium(data.settings) || isFreeExpedition(exp);
 

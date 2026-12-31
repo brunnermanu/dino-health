@@ -5,6 +5,7 @@ import { billingService, type PurchaseOutcome } from '../billing/billingService'
 import { addDays, currentDayKey } from '../domain/date';
 import * as Dino from '../domain/dino';
 import * as Game from '../domain/game';
+import { isValidReviewCode, normalizeCode } from '../domain/premium';
 import type { AppData, DinoState, ReminderKind, Settings, Species, TimeOfDayOverride, WorkoutTier } from '../domain/types';
 import type { Season } from '../domain/season';
 import { healthService } from '../health/healthService';
@@ -207,7 +208,7 @@ export function useAppStore() {
         await notificationService.cancelAll().catch(() => undefined);
         // The Google Play purchase stays valid and is restored on the next check.
         const keep = dataRef.current.settings;
-        setData({ ...defaultAppData(), settings: { ...defaultAppData().settings, premium: keep.premium, language: keep.language } });
+        setData({ ...defaultAppData(), settings: { ...defaultAppData().settings, premium: keep.premium, reviewUnlock: keep.reviewUnlock, language: keep.language } });
       },
 
       // ---- Backup ----
@@ -215,7 +216,8 @@ export function useAppStore() {
       /** Replaces the save game with the file's content. Throws a readable error. */
       importBackup: (text: string) => {
         const imported = parseBackup(text);
-        setData({ ...imported, settings: { ...imported.settings, premium: dataRef.current.settings.premium, language: dataRef.current.settings.language } });
+        const keep = dataRef.current.settings;
+        setData({ ...imported, settings: { ...imported.settings, premium: keep.premium, reviewUnlock: keep.reviewUnlock, language: keep.language } });
         return imported;
       },
 
@@ -224,6 +226,15 @@ export function useAppStore() {
         const outcome = await billingService.purchase();
         if (outcome === 'purchased') updateSettings({ premium: true });
         return outcome;
+      },
+      /** Reviewer / tester code: unlocks the full version on this device. Returns whether the code was valid. */
+      redeemCode: async (code: string): Promise<boolean> => {
+        const bytes = new TextEncoder().encode(normalizeCode(code));
+        const digest = await crypto.subtle.digest('SHA-256', bytes);
+        const hex = [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
+        if (!isValidReviewCode(hex, currentDayKey())) return false;
+        updateSettings({ reviewUnlock: true });
+        return true;
       },
       restorePurchases: async (): Promise<boolean> => {
         const owned = await billingService.restore();

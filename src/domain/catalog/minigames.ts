@@ -11,6 +11,7 @@
  */
 import { t } from '../../i18n';
 import * as Dino from '../dino';
+import { isPremium } from '../premium';
 import type { AppData } from '../types';
 
 export type MinigameId = 'runner' | 'meteor' | 'fossil' | 'hurdles' | 'lava';
@@ -65,7 +66,7 @@ export interface MinigameView {
 }
 
 export function minigameViews(data: AppData): MinigameView[] {
-  const premium = data.settings.devPremium ?? data.settings.premium;
+  const premium = isPremium(data.settings);
   const values = milestoneValues(data);
   return MINIGAMES.map((game) => {
     const current = values[game.requirement.kind];

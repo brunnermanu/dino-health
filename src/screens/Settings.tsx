@@ -94,6 +94,20 @@ export function Settings({ store, onToast }: SettingsProps) {
     }
   };
 
+  const [codeOpen, setCodeOpen] = useState(false);
+  const [code, setCode] = useState('');
+  const redeem = async () => {
+    if (!code.trim()) return;
+    setBusy(true);
+    try {
+      const ok = await actions.redeemCode(code);
+      onToast(ok ? t('settings.premium.codeOk') : t('settings.premium.codeInvalid'));
+      if (ok) { setCode(''); setCodeOpen(false); }
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const restore = async () => {
     setBusy(true);
     try {
@@ -123,6 +137,26 @@ export function Settings({ store, onToast }: SettingsProps) {
         <button type="button" className="link premium-card__restore" disabled={busy} onClick={() => void restore()}>
           {t('settings.premium.restore')}
         </button>
+        {!premium && !codeOpen && (
+          <button type="button" className="link premium-card__restore" onClick={() => setCodeOpen(true)}>
+            {t('settings.premium.redeem')}
+          </button>
+        )}
+        {!premium && codeOpen && (
+          <form className="row" onSubmit={(e) => { e.preventDefault(); void redeem(); }}>
+            <input
+              type="text"
+              value={code}
+              onChange={(e) => setCode(e.target.value)}
+              placeholder={t('settings.premium.codePlaceholder')}
+              aria-label={t('settings.premium.redeem')}
+              autoCapitalize="characters"
+              autoComplete="off"
+              spellCheck={false}
+            />
+            <button type="submit" className="btn" disabled={busy || !code.trim()}>{t('settings.premium.codeButton')}</button>
+          </form>
+        )}
       </section>
 
       <section className="card">

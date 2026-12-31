@@ -446,3 +446,18 @@ describe('level minigames', () => {
     expect(Game.minigameLevel(loaded, 'lava')).toBe(1);
   });
 });
+
+describe('reviewer code', () => {
+  it('unlocks premium separately from the Play purchase, only until the deadline', async () => {
+    const { isValidReviewCode, normalizeCode, REVIEW_CODE } = await import('./premium');
+    const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(normalizeCode('wrong-code')));
+    const wrong = [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
+    expect(isValidReviewCode(wrong, '2027-01-01')).toBe(false);
+    expect(isValidReviewCode(REVIEW_CODE.sha256, REVIEW_CODE.validUntil)).toBe(true);
+    expect(isValidReviewCode(REVIEW_CODE.sha256, '2027-07-01')).toBe(false);
+    expect(normalizeCode(' dino-review x ')).toBe('DINO-REVIEWX');
+    const settings = { ...defaultAppData().settings, premium: false, devPremium: null };
+    expect(Game.isPremium(settings)).toBe(false);
+    expect(Game.isPremium({ ...settings, reviewUnlock: true })).toBe(true);
+  });
+});
