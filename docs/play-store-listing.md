@@ -114,3 +114,8 @@ Zusatz für alle: *Read-only. The data is processed only on the device, never tr
 ## Datenschutzerklärung
 
 URL der öffentlich gehosteten `public/privacypolicy.html` eintragen (Kontakt: ManuLabs – Manuela Brunner, hello@manulabs.ch).
+
+## Nutzungsbedingungen
+
+`public/terms.html` (de/en), öffentlich unter https://brunnermanu.github.io/dino-health/public/terms.html
+(Store-Einstellungen → Nutzungsbedingungen). Datenschutzerklärung: https://brunnermanu.github.io/dino-health/public/privacypolicy.html
