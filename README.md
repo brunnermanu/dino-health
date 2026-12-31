@@ -127,7 +127,7 @@ Tabs lassen sich direkt per URL-Hash öffnen: `#museum`, `#shop`, `#settings`.
 - **Freemium:** `isPremium` = Google-Play-Einmalkauf `health_dino_lifetime` (`src/billing/billingService.ts`, @capgo/native-purchases). Er wird bei jedem Start geprüft, „Käufe wiederherstellen“ gibt es in den Einstellungen und auf der Paywall. Kostenlos sind der erste Starter-Dino, alle Trackings, die ersten 2 Landschaften je Art, die Basis-Artikel, die 2 normalen Skins je Art und das erste geheimnisvolle Ei (inkl. Skins/Gadgets dieses Dinos). Regenbogen- und Neon-Skins sowie weitere geheimnisvolle Eier nur in der Vollversion.
 - **Backup:** „Spielstand sichern“ (JSON über das Share-Sheet) und „Spielstand laden“ (File-Picker), siehe `persistence/backup.ts`. Die Android-Auto-Backup-Funktion ist deaktiviert. „App zurücksetzen“ löscht die lokalen Daten der jeweiligen App.
 - **Dev/Release:** Die Debug-Variante hat `applicationIdSuffix ".dev"` und heisst „Health Dino DEV“. Im Code gibt es zwei Speicher-Profile, `main` (echte Daten) und `dev` (Experimentier-Dino). Dev-Tools inklusive `isPremium`-Toggle gibt es nur bei `import.meta.env.DEV` im Dev-Profil, im Production-Bundle sind sie entfernt.
-- **App-Icon:** Dino mit Hantel als Adaptive Icon (Vektor + monochrom) mit PNG-Fallbacks. Quellen liegen in `assets/icon/`, dort auch das 512er-Play-Store-Icon.
+- **App-Icon:** Dino schlüpft aus dem Ei (Fussspuren führen hin) als Adaptive Icon (Vektor + monochrom) mit PNG-Fallbacks. Quellen liegen in `assets/icon/` (neu erzeugen: `ICON_TMP=/tmp python3 assets/icon/generate-icons.py`, PNGs danach aus den SVGs rendern), dort auch das 512er-Play-Store-Icon.
 
 ## Version 3 – Überblick (Update 2026-11)
 
