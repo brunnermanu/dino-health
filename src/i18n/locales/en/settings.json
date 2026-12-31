@@ -32,6 +32,7 @@
     "checking": "Checking availability …",
     "webOnly": "Health Connect is only available in the Android app.",
     "notInstalled": "Health Connect is not installed or not up to date on this device.",
+    "source": "👟 Health Dino doesn't count steps itself – it reads them from Health Connect. You need an app or watch that stores your steps there, e.g. Samsung Health, Google Fit, Fitbit or Garmin Connect. Many phones already come with such an app.",
     "playStore": "Open in Play Store",
     "on": "connected ✅",
     "off": "not connected",

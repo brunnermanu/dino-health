@@ -2,5 +2,6 @@
   "title": "Wähle deinen Dino",
   "intro": "Er wächst mit jedem Schritt, den du gehst. Vernachlässigst du ihn, wird er schlapp …",
   "speciesAria": "Dino-Art",
-  "note": "Dein erster Dino ist kostenlos. Weitere Arten – und die eine oder andere Überraschung – warten später im Gehege."
+  "note": "Dein erster Dino ist kostenlos. Weitere Arten – und die eine oder andere Überraschung – warten später im Gehege.",
+  "stepsSource": "👟 Wichtig: Health Dino liest deine Schritte aus Health Connect. Du brauchst also eine Schrittzähler-App oder Uhr, die dort Schritte speichert – z. B. Samsung Health, Google Fit, Fitbit oder Garmin Connect."
 }

@@ -2,5 +2,6 @@
   "title": "Choose your dino",
   "intro": "It grows with every step you take. Neglect it and it gets droopy …",
   "speciesAria": "Dino species",
-  "note": "Your first dino is free. More species – and the odd surprise – are waiting in the enclosure later on."
+  "note": "Your first dino is free. More species – and the odd surprise – are waiting in the enclosure later on.",
+  "stepsSource": "👟 Important: Health Dino reads your steps from Health Connect. So you need a step counter app or watch that stores steps there – e.g. Samsung Health, Google Fit, Fitbit or Garmin Connect."
 }

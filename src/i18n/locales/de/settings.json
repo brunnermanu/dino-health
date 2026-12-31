@@ -32,6 +32,7 @@
     "checking": "Prüfe Verfügbarkeit …",
     "webOnly": "Health Connect ist nur in der Android-App verfügbar.",
     "notInstalled": "Health Connect ist auf diesem Gerät nicht installiert oder nicht aktuell.",
+    "source": "👟 Health Dino zählt selbst keine Schritte, sondern liest sie aus Health Connect. Dafür brauchst du eine App oder Uhr, die deine Schritte dort speichert – z. B. Samsung Health, Google Fit, Fitbit oder Garmin Connect. Auf vielen Handys ist so eine App schon vorinstalliert.",
     "playStore": "Im Play Store öffnen",
     "on": "verbunden ✅",
     "off": "nicht verbunden",

@@ -60,6 +60,9 @@ export function Onboarding({ onHatch }: OnboardingProps) {
       <p className="muted onboarding__note">
         {t('onboarding.note')}
       </p>
+      <p className="muted onboarding__note">
+        {t('onboarding.stepsSource')}
+      </p>
     </main>
   );
 }

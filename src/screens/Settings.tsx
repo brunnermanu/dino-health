@@ -188,6 +188,7 @@ export function Settings({ store, onToast }: SettingsProps) {
 
       <section className="card">
         <h2>❤️ Google Health Connect</h2>
+        {availability !== 'web' && <p className="muted">{t('settings.health.source')}</p>}
         {availability === null && <p className="muted">{t('settings.health.checking')}</p>}
         {availability === 'web' && <p className="muted">{t('settings.health.webOnly')}</p>}
         {availability === 'not-installed' && (
