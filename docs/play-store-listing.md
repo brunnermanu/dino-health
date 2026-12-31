@@ -23,6 +23,9 @@ Lauf los – und schau zu, wie dein Dino wächst! 🦖
 
 Health Dino verwandelt deine Schritte in ein kleines Abenteuer. Aus einem Ei schlüpft dein eigener Dino, der mit deiner Bewegung grösser wird: vom wackelnden Ei über das tapsige Baby bis zum ausgewachsenen Urzeit-Riesen. Er spaziert über den Bildschirm, schnuppert, setzt sich, schläft nachts – und springt vor Freude, wenn du dein Tagesziel erreichst.
 
+✅ WICHTIG: DU BRAUCHST EINE SCHRITTZÄHLER-APP
+Health Dino zählt selbst keine Schritte. Die App liest deine Schritte, deinen Schlaf und deine Workouts aus Google Health Connect. Dort müssen die Daten von einer anderen App oder Uhr ankommen – zum Beispiel Samsung Health, Google Fit, Fitbit oder Garmin Connect. Auf vielen Handys ist so eine App schon vorinstalliert. Health Dino liest nur und schreibt nichts in Health Connect.
+
 👣 DEINE SCHRITTE, SEIN WACHSTUM
 • Jeder Schritt bringt deinen Dino weiter – das Tagesziel stellst du selbst ein
 • Workouts zählen anteilig mit, Obst und Gemüse halten ihn gesund
@@ -36,18 +39,20 @@ Health Dino verwandelt deine Schritte in ein kleines Abenteuer. Aus einem Ei sch
 🥚 SAMMELN & ENTDECKEN
 • Mehrere Dino-Arten mit eigenen Welten, Quests und Schätzen
 • Geheimnisvolle Eier mit geheimen Überraschungs-Dinos
-• Sidequests, Dino-Münzen, Shop mit Accessoires und Skins, Minispiele
+• Sidequests, Dino-Münzen und ein Shop mit Accessoires und Skins – bis hin zu knalligen Regenbogen- und Neon-Looks
 • Ruhetage in der Hängematte – auch Dinos brauchen mal Pause
+
+🕹️ DINO-SPIELHALLE
+• Dino-Sprint, Meteoritenschauer, Fossilien-Memory und Urzeit-Hürdenlauf
+• Neu: „Lava umfüllen“ – das Logikspiel, bei dem du bunte Lava sortierst, Level für Level kniffliger
+• Neue Spiele schaltest du mit deinen Schritten und Tageszielen frei
 
 ❤️ PRIVAT & OFFLINE
 • Kein Konto, kein Server, keine Werbung
 • Alle Daten bleiben auf deinem Handy
 
-✅ VORAUSSETZUNG: HEALTH CONNECT
-Health Dino liest deine Schritte, deinen Schlaf und deine Workouts aus Google Health Connect. Die Daten müssen dort von einer anderen App oder Uhr ankommen – zum Beispiel Google Fit, Samsung Health, Garmin Connect oder Fitbit. Health Dino liest nur und schreibt keine Daten in Health Connect.
-
 ⭐ KOSTENLOS STARTEN
-Dein erster Dino, das Schritt-, Workout- und Ernährungstracking, das Minispiel „Dino-Sprint“, die ersten Expeditionsgebiete und die Basis-Artikel sind dauerhaft kostenlos. Mit der Vollversion (einmalige Zahlung, kein Abo) schaltest du alle Dino-Arten, alle Expeditionen, Ruhetage, weitere Minispiele und die komplette Garderobe frei.
+Dein erster Dino, das Schritt-, Workout- und Ernährungstracking, das Minispiel „Dino-Sprint“, die ersten Expeditionsgebiete, die Basis-Artikel, 2 Skins pro Dino und das erste Überraschungsei sind dauerhaft kostenlos. Mit der Vollversion (einmalige Zahlung, kein Abo) schaltest du alle Dino-Arten, alle Expeditionen, Ruhetage, alle Minispiele, weitere Überraschungseier und die komplette Garderobe frei.
 
 ---
 
