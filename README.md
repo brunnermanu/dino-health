@@ -110,7 +110,7 @@ Tabs lassen sich direkt per URL-Hash öffnen: `#museum`, `#shop`, `#settings`.
 - Plugin: [`@capgo/capacitor-health`](https://www.npmjs.com/package/@capgo/capacitor-health). Es liefert Schritte (`queryAggregated`) und Schlafsessions mit Phasen (`readSamples`). `@capawesome/capacitor-health` ist nicht öffentlich auf npm, und `capacitor-health` kann keinen Schlaf lesen.
 - **Garmin:** In der Garmin-Connect-App unter Einstellungen → Health Connect die Synchronisation aktivieren. Schlaf wird dem Tag des Aufwachens zugeordnet, Wachphasen zählen nicht mit. Nickerchen, die nach 14 Uhr enden, werden ignoriert.
 - `minSdkVersion` = 26. Im Manifest werden nur `READ_STEPS` und `READ_SLEEP` angefragt, die übrigen ~45 Plugin-Berechtigungen werden per `tools:node="remove"` entfernt.
-- Datenschutz-Seite für den Health-Connect-Dialog: `public/privacypolicy.html` (Entwurf, vor einer Veröffentlichung prüfen).
+- Datenschutz-Seite für den Health-Connect-Dialog: `public/privacypolicy.html` (Kontakt: hello@manulabs.ch).
 - Für eine Veröffentlichung im Play Store verlangt Google zusätzlich eine Health-Connect-Deklaration.
 
 ## Version 2 – Überblick

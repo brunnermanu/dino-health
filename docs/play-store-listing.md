@@ -113,4 +113,4 @@ Zusatz für alle: *Read-only. The data is processed only on the device, never tr
 
 ## Datenschutzerklärung
 
-URL der öffentlich gehosteten `public/privacypolicy.html` eintragen (Platzhalter [NAME] / [E-MAIL] vorher ersetzen).
+URL der öffentlich gehosteten `public/privacypolicy.html` eintragen (Kontakt: ManuLabs – Manuela Brunner, hello@manulabs.ch).
