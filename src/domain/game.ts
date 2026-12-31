@@ -75,7 +75,14 @@ export function canHatchSpecies(data: AppData, species: Species): boolean {
   return free === null || free === species;
 }
 
-export const canUseItem = (data: AppData, item: ShopItem) => isPremium(data.settings) || (!item.premium && !(item.species && speciesInfo(item.species).secret));
+/** Free tier: non-premium items; items of a secret species only once such a dino lives in the roster (free mystery egg). */
+export const canUseItem = (data: AppData, item: ShopItem) =>
+  isPremium(data.settings) ||
+  (!item.premium && !(item.species && speciesInfo(item.species).secret && !allDinos(data).some((d) => d.species === item.species)));
+
+/** Free tier: the very first mystery egg can be hatched – as long as no secret dino lives in the roster yet. */
+export const canOpenMysteryEgg = (data: AppData) =>
+  isPremium(data.settings) || !allDinos(data).some((d) => speciesInfo(d.species).secret);
 
 export const canUseRestDays = (data: AppData) => isPremium(data.settings);
 
@@ -682,7 +689,7 @@ export type HatchCheck = StartCheck;
 
 export function canHatch(data: AppData, species: Species, mystery = false): HatchCheck {
   if (mystery) {
-    if (!isPremium(data.settings)) return { ok: false, reason: t('game.hatch.mysteryPremium') };
+    if (!canOpenMysteryEgg(data)) return { ok: false, reason: t('game.hatch.mysteryPremium') };
     if (data.profile.mysteryEggs < 1) return { ok: false, reason: t('game.hatch.noMystery') };
     return { ok: true };
   }

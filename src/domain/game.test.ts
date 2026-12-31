@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { expeditionsFor, treasureCountOf, treasuresFor } from './catalog/expeditions';
 import { questsFor } from './catalog/quests';
+import { shopItemById } from './catalog/shop';
 import { addSimulatedSteps, createDino, daySteps, evaluateDinoHealth, lifetimeSteps, moodOf, rollover, stageOf, withToday } from './dino';
 import * as Game from './game';
 import { defaultAppData, parseAppData } from '../persistence/storage';
@@ -122,6 +123,15 @@ describe('coins & shop', () => {
     expect(Game.buyItem(free, 'acc-wizard').ok).toBe(false);
     expect(Game.buyItem(withPremium(free), 'acc-wizard').ok).toBe(true);
     expect(Game.buyItem(withPremium(free), 'skin-tri-ice').ok).toBe(false); // no triceratops (master) yet
+  });
+
+  it('free tier: the 2 plain skins are buyable, rainbow & neon skins need the full version', () => {
+    const free = Game.dev.addCoins(adultApp(false), 2_000);
+    expect(Game.buyItem(free, 'skin-trex-fire').ok).toBe(true);
+    expect(Game.buyItem(free, 'skin-trex-night').ok).toBe(true);
+    expect(Game.buyItem(free, 'skin-trex-rainbow').ok).toBe(false);
+    expect(Game.buyItem(free, 'skin-trex-neon').ok).toBe(false);
+    expect(Game.buyItem(withPremium(free), 'skin-trex-neon').ok).toBe(true);
   });
 
   it('feeds snacks from the inventory', () => {
@@ -320,6 +330,25 @@ describe('roster, master dinos & mystery eggs', () => {
     const treasures = Object.fromEntries(treasuresFor('trex').slice(0, 6).map((t) => [t.id, 1]));
     app = { ...app, profile: { ...app.profile, treasures } };
     expect(Game.potentialReached(app)).toBe(true);
+  });
+
+  it('free tier: the first mystery egg hatches, further ones need the full version', () => {
+    let app: AppData = adultApp(false);
+    app = { ...app, dino: { ...app.dino!, settledSteps: MYSTERY.stepsPerEgg * 2 } };
+    app = Game.syncDay(app, DAY);
+    expect(app.profile.mysteryEggs).toBe(2);
+    expect(Game.canOpenMysteryEgg(app)).toBe(true);
+    expect(Game.canUseItem(app, shopItemById('skin-stego-frost')!)).toBe(false);
+    app = Game.hatchDino(app, 'stego', 'Steggi', DAY, true);
+    expect(app.dino!.species).toBe('stego');
+    expect(app.profile.mysteryEggs).toBe(1);
+    // The secret dino's plain skins are free now, its flashy ones are not.
+    expect(Game.canUseItem(app, shopItemById('skin-stego-frost')!)).toBe(true);
+    expect(Game.canUseItem(app, shopItemById('skin-stego-opal')!)).toBe(false);
+    // Second egg: full version only.
+    expect(Game.canOpenMysteryEgg(app)).toBe(false);
+    expect(Game.canHatch(app, 'para', true).ok).toBe(false);
+    expect(Game.canHatch(withPremium(app), 'para', true).ok).toBe(true);
   });
 
   it('a mystery egg appears every 120,000 total steps', () => {

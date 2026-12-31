@@ -43,7 +43,7 @@ export function Enclosure({ data, actions, onToast, onDone }: EnclosureProps) {
   };
 
   const openMystery = () => {
-    if (!premium) return paywall('mystery');
+    if (!Game.canOpenMysteryEgg(data)) return paywall('mystery');
     const species = actions.revealMysterySpecies();
     if (species) setHatching({ species, mystery: true });
   };
@@ -102,7 +102,7 @@ export function Enclosure({ data, actions, onToast, onDone }: EnclosureProps) {
             </div>
             <strong>{t('enclosure.mysteryEgg')}{profile.mysteryEggs > 1 ? ` ×${profile.mysteryEggs}` : ''}</strong>
             <span className="muted">{t('enclosure.mysteryHint')}</span>
-            {!premium && <Lock />}
+            {!Game.canOpenMysteryEgg(data) && <Lock />}
           </button>
         )}
 

@@ -59,12 +59,16 @@ export type PaletteSlot = keyof DinoPalette;
 export interface SkinFx {
   /** Gradient colour stops per palette slot (at least 2 colours). */
   gradient?: Partial<Record<PaletteSlot, string[]>>;
+  /** Optional stop positions (0–1) per slot, same length as its colours. Missing = evenly spaced. */
+  stops?: Partial<Record<PaletteSlot, number[]>>;
   /** Gradient direction across the whole dino (default: horizontal, tail → head). */
   direction?: 'horizontal' | 'vertical' | 'diagonal';
   /** Twinkling little stars around the dino (CSS only, off with reduced motion). */
   sparkle?: boolean;
   /** Neon glow colour around the dino + boosted saturation (CSS filter). */
   glow?: string;
+  /** Extra-loud neon: stronger saturation + double halo (needs `glow`). */
+  intense?: boolean;
 }
 
 export interface SkinItem extends BaseItem {
@@ -111,8 +115,9 @@ const accessory = (
 
 const loot = (id: string, color: string) => accessory(id, 'head', 'beanie', color, [], { lootOnly: true });
 
+/** Plain skins (solid colours) are free-tier; flashy rainbow / neon skins (with fx) need the full version. */
 const skin = (id: string, species: Species, prices: Price[], palette: DinoPalette, fx?: SkinFx) =>
-  withTexts<SkinItem>({ id, category: 'skin', species, prices, premium: true, palette, ...(fx ? { fx } : {}) });
+  withTexts<SkinItem>({ id, category: 'skin', species, prices, premium: !!fx, palette, ...(fx ? { fx } : {}) });
 
 const food = (id: string, emoji: string, energy: number, health: number, prices: Price[]) =>
   withTexts<FoodItem>({ id, category: 'food', emoji, energy, health, prices }, { energy, health });
@@ -171,15 +176,18 @@ export const SHOP_ITEMS: ShopItem[] = [
   skin('skin-raptor-midnight', 'raptor', [{ coins: 550 }], { body: '#34365c', belly: '#c8c8f0', dark: '#1c1d38', accent: '#ff5a8a', spot: '#2a2c4f' }),
 
   // Flashy skins – fully saturated rainbows & glowing neon (gradients + glow, see SkinFx.tsx)
-  skin('skin-trex-rainbow', 'trex', SHINY, { body: '#ff8000', belly: '#ffee00', dark: '#7a00ff', accent: '#ff0080', spot: '#00b3ff' }, {
-    gradient: { body: RAINBOW, belly: ['#ffee00', '#ff8000', '#ff0080'], accent: ['#00ffd5', '#7a00ff', '#ff00c8'], dark: ['#7a00ff', '#ff0040'], spot: ['#00b3ff', '#00e640'] },
+  // Same colours as the disco pachy.
+  skin('skin-trex-rainbow', 'trex', SHINY, { body: '#ff00c8', belly: '#ffee00', dark: '#7a00ff', accent: '#00e5ff', spot: '#ffee00' }, {
+    gradient: { body: [...RAINBOW], accent: ['#00e5ff', '#ffffff', '#ff00c8'], belly: ['#ffee00', '#ff8af0'], spot: ['#ffee00', '#00ffd5'] },
+    direction: 'diagonal',
     sparkle: true,
     glow: '#ff00c8',
   }),
-  skin('skin-trex-neon', 'trex', NEON, { body: '#39ff14', belly: '#ccff00', dark: '#007a5e', accent: '#ff00e6', spot: '#00ffd5' }, {
-    gradient: { body: ['#ccff00', '#39ff14', '#00ffd5'], belly: ['#ffff00', '#ccff00'], accent: ['#ff00e6', '#ff6a00'], spot: ['#00ffd5', '#00b3ff'] },
+  skin('skin-trex-neon', 'trex', NEON, { body: '#39ff14', belly: '#faff00', dark: '#00a37a', accent: '#ff00f0', spot: '#00fff0' }, {
+    gradient: { body: ['#eaff00', '#39ff14', '#00ffb3'], belly: ['#ffff00', '#d4ff00'], accent: ['#ff00f0', '#ff2a6d', '#ff7a00'], dark: ['#00ffb3', '#00a37a'], spot: ['#00fff0', '#00a8ff'] },
     direction: 'vertical',
     glow: '#39ff14',
+    intense: true,
   }),
   skin('skin-tri-galaxy', 'triceratops', SHINY, { body: '#7a00ff', belly: '#ff4dd2', dark: '#2b00a8', accent: '#ffee00', spot: '#00e5ff' }, {
     gradient: { body: ['#2b00ff', '#7a00ff', '#ff00c8', '#ff3d6e', '#00b3ff'], belly: ['#ff4dd2', '#00e5ff'], spot: ['#00ffd5', '#ffee00'], accent: ['#ffee00', '#ff8000'] },

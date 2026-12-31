@@ -57,7 +57,7 @@ export function SkinGradients({ fx, species, idPrefix }: { fx: SkinFx | undefine
       {slots.map(([slot, colors]) => (
         <linearGradient key={slot} id={gradientId(idPrefix, slot)} gradientUnits="userSpaceOnUse" {...v}>
           {colors.map((c, i) => (
-            <stop key={i} offset={i / (colors.length - 1)} stopColor={c} />
+            <stop key={i} offset={fx?.stops?.[slot]?.[i] ?? i / (colors.length - 1)} stopColor={c} />
           ))}
         </linearGradient>
       ))}

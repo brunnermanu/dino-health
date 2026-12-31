@@ -229,7 +229,7 @@ export function DinoSprite({
   return (
     <svg
       viewBox="0 0 200 200"
-      className={`dino-svg mood-${mood} stage-${stage} act-${activity} pose-${pose} ${glow ? 'skin-glow' : ''} ${className}`}
+      className={`dino-svg mood-${mood} stage-${stage} act-${activity} pose-${pose} ${glow ? 'skin-glow' : ''} ${glow && fx?.intense ? 'skin-glow--intense' : ''} ${className}`}
       style={style}
       role="img"
       aria-label={title}
