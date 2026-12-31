@@ -10,7 +10,7 @@
   "highScore": "Best: {score}",
   "progress": "{current} / {value}",
   "teaser": "{count} more games in the full version",
-  "teaserText": "Meteor Shower, Fossil Memory and Prehistoric Hurdles.",
+  "teaserText": "Meteor Shower, Fossil Memory, Prehistoric Hurdles and Lava Sort.",
   "teaserCta": "Show me",
   "shell": {
     "close": "Close",
@@ -25,7 +25,7 @@
     "over": "Ouch!"
   },
   "meteor": {
-    "howTo": "Tap or drag where your dino should run (← → on the keyboard). Dodge the meteors, berries give +{points}, coins count extra.",
+    "howTo": "Hold your finger left or right of the dino to walk that way, let go to stop. Or swipe anywhere – the dino follows your movement (← → on the keyboard). Dodge the meteors, berries give +{points}, coins count extra.",
     "over": "Hit!"
   },
   "fossil": {
@@ -41,5 +41,16 @@
     "good": "GOOD",
     "ok": "OK",
     "combo": "Combo ×{mult}"
+  },
+  "lava": {
+    "howTo": "Tap a tube, then the target tube. Lava may only go onto the same colour or into an empty tube – never onto a different colour. Sort every colour into its own tube. Undo and restart help when you're stuck.",
+    "level": "Level {level}",
+    "hud": "Level {level} · Moves {moves}",
+    "over": "All sorted!",
+    "detail": "Level {level} solved in {moves} moves",
+    "next": "On to level {level}",
+    "undo": "Undo",
+    "restart": "Restart",
+    "stuck": "No moves left – undo or restart."
   }
 }

@@ -291,6 +291,8 @@ export function useAppStore() {
         return result.coins;
       },
 
+      reachMinigameLevel: (gameId: string, level: number) => updateGame((d) => Game.reachMinigameLevel(d, gameId, level)),
+
       renameDino: (name: string) => updateDino((d) => ({ ...d, name: name.trim() || d.name })),
 
       // ---- Daily goals ----
@@ -385,7 +387,7 @@ export function useAppStore() {
       devAddMysteryEgg: devOnly(() => updateGame(Game.dev.addMysteryEgg)),
       devResetLuckyEgg: devOnly(() => updateGame(Game.dev.resetLuckyEgg)),
       devEndRestDay: devOnly(() => updateGame(Game.dev.endRestDay)),
-      devUnlockMinigame: devOnly(() => updateGame(Game.dev.unlockMinigame)),
+      devUnlockMinigame: devOnly(() => { updateGame(Game.dev.unlockMinigame); updateSettings({ devAllGames: true }); }),
       devFindTreasure: devOnly(() => updateGame((d) => Game.dev.findTreasure(d))),
       devCollectAll: devOnly(() => updateGame(Game.dev.collectAll)),
       devCompleteQuests: devOnly(() => updateGame(Game.dev.completeQuests)),

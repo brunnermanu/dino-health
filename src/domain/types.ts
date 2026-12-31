@@ -264,6 +264,8 @@ export interface Profile {
   minigameHighScore: number;
   /** Best score per minigame id. */
   minigameHighScores: Record<string, number>;
+  /** Level games (lava sort): next level to play per minigame id. Optional – older saves don't have it. */
+  minigameLevels?: Record<string, number>;
   /** Day (YYYY-MM-DD) on which the morning expedition question was answered. */
   expeditionPromptDate: string | null;
   pendingReveal: PendingReveal | null;
@@ -297,6 +299,8 @@ export interface Settings {
   premium: boolean;
   /** Dev builds only: overrides `premium` (null = use the real purchase). */
   devPremium: boolean | null;
+  /** Dev profile only: all minigames unlocked regardless of milestones. */
+  devAllGames?: boolean | null;
   /** Dev profile only: forces the season of the home meadow (missing/null = real season). */
   devSeason?: Season | null;
   /** Dev profile only: forces the meadow growth level 0..MAX_GROWTH (missing/null = real progress). */

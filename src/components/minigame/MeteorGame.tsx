@@ -9,22 +9,30 @@ import {
 const W = 300;
 const H = 400;
 const GROUND = 360;
-const KEY_SPEED = 230;
-const TAP_SPEED = 320;
+const KEY_SPEED = 210;
+/** Holding a finger left / right of the dino walks it that way – slow enough to stop precisely. */
+const HOLD_SPEED = 190;
+/** Dragging moves the dino relatively (like a trackpad), so the finger never covers it … */
+const DRAG_GAIN = 1.3;
+/** … capped so it can't teleport into a meteor. */
+const DRAG_SPEED = 460;
+/** Finger travel (logical px) that turns a hold into a drag. */
+const DRAG_THRESHOLD = 6;
+const DINO_HALF = 10; // hitbox half width (sprite ≈ 26 px, a little forgiving)
 const BERRY_POINTS = 20;
 
 interface Meteor { x: number; y: number; r: number; vy: number }
 interface Item { kind: 'berry' | 'coin'; x: number; y: number; vy: number }
 interface Spark { x: number; y: number; vx: number; vy: number; t: number }
 interface World {
-  x: number; dir: number; target: number | null; facing: 1 | -1; moving: boolean;
+  x: number; dir: number; hold: number; target: number | null; facing: 1 | -1; moving: boolean;
   t: number; berries: number; coins: number; shake: number; dead: boolean;
   meteors: Meteor[]; items: Item[]; sparks: Spark[]; popups: Popup[];
   nextMeteor: number; nextBerry: number; nextCoin: number;
 }
 
 const newWorld = (): World => ({
-  x: W / 2, dir: 0, target: null, facing: 1, moving: false,
+  x: W / 2, dir: 0, hold: 0, target: null, facing: 1, moving: false,
   t: 0, berries: 0, coins: 0, shake: 0, dead: false,
   meteors: [], items: [], sparks: [], popups: [],
   nextMeteor: 0.8, nextBerry: 1.2, nextCoin: 3,
@@ -75,15 +83,14 @@ export function MeteorGame({ color, accent, highScore, onGameOver, onClose }: Mi
 
   const update = (w: World, dt: number) => {
     w.t += dt;
-    // movement: keys win over tap target
+    // movement: keys, then drag target, then hold direction. Everything stops the moment you let go.
     const cx = w.x;
     if (w.dir !== 0) { w.x += w.dir * KEY_SPEED * dt; w.target = null; }
     else if (w.target !== null) {
       const d = w.target - w.x;
-      const step = TAP_SPEED * dt;
+      const step = DRAG_SPEED * dt;
       w.x = Math.abs(d) <= step ? w.target : w.x + Math.sign(d) * step;
-      if (w.x === w.target) w.target = null;
-    }
+    } else if (w.hold !== 0) w.x += w.hold * HOLD_SPEED * dt;
     w.x = clamp(w.x, 18, W - 18);
     w.moving = Math.abs(w.x - cx) > 0.01;
     if (w.moving) w.facing = w.x > cx ? 1 : -1;
@@ -101,12 +108,12 @@ export function MeteorGame({ color, accent, highScore, onGameOver, onClose }: Mi
     w.nextCoin -= dt;
     if (w.nextCoin <= 0) { w.items.push({ kind: 'coin', x: rand(14, W - 14), y: -12, vy: 120 + w.t * 1.5 }); w.nextCoin = rand(3, 5); }
 
-    const box = { l: w.x - 13, r: w.x + 13, top: GROUND - 34 };
+    const box = { l: w.x - DINO_HALF, r: w.x + DINO_HALF, top: GROUND - 32 };
     for (const m of w.meteors) {
       m.y += m.vy * dt;
       const nx = clamp(m.x, box.l, box.r);
       const ny = clamp(m.y, box.top, GROUND);
-      if ((m.x - nx) ** 2 + (m.y - ny) ** 2 < (m.r * 0.8) ** 2) { die(w); return; }
+      if ((m.x - nx) ** 2 + (m.y - ny) ** 2 < (m.r * 0.75) ** 2) { die(w); return; }
       if (m.y >= GROUND - 2) {
         for (let i = 0; i < 6; i++) w.sparks.push({ x: m.x, y: GROUND - 2, vx: rand(-90, 90), vy: rand(-160, -60), t: 0 });
       }
@@ -175,19 +182,39 @@ export function MeteorGame({ color, accent, highScore, onGameOver, onClose }: Mi
     return () => { window.removeEventListener('keydown', down); window.removeEventListener('keyup', up); };
   }, [phaseRef, start]);
 
-  // pointer: the dino walks to where you tap / follows your finger while dragging
-  const pressed = useRef(false);
-  const aim = (e: PointerEvent<HTMLCanvasElement>) => { world.current.target = clamp(toLogical(e.clientX, e.clientY).x, 18, W - 18); };
+  // pointer: hold left / right of the dino = walk that way; drag = move relatively (finger stays off the dino).
+  // Letting go stops the dino immediately – no running on into a meteor.
+  const gesture = useRef<{ startX: number; dinoX: number; dragging: boolean } | null>(null);
+  const logicalX = (e: PointerEvent<HTMLCanvasElement>) => toLogical(e.clientX, e.clientY).x;
   const onPointerDown = (e: PointerEvent<HTMLCanvasElement>) => {
     e.preventDefault();
     if (phaseRef.current === 'over') return;
     if (phaseRef.current === 'ready') start();
-    pressed.current = true;
     e.currentTarget.setPointerCapture?.(e.pointerId);
-    aim(e);
+    const w = world.current;
+    const x = logicalX(e);
+    gesture.current = { startX: x, dinoX: w.x, dragging: false };
+    w.target = null;
+    w.hold = Math.abs(x - w.x) < DINO_HALF ? 0 : Math.sign(x - w.x);
   };
-  const onPointerMove = (e: PointerEvent<HTMLCanvasElement>) => { if (pressed.current && phaseRef.current === 'running') aim(e); };
-  const release = () => { pressed.current = false; };
+  const onPointerMove = (e: PointerEvent<HTMLCanvasElement>) => {
+    const g = gesture.current;
+    if (!g || phaseRef.current !== 'running') return;
+    const w = world.current;
+    const dx = logicalX(e) - g.startX;
+    if (!g.dragging) {
+      if (Math.abs(dx) < DRAG_THRESHOLD) return;
+      // switch to drag: continue from where the dino is right now
+      g.dragging = true; g.startX += dx; g.dinoX = w.x; w.hold = 0;
+      return;
+    }
+    w.target = clamp(g.dinoX + dx * DRAG_GAIN, 18, W - 18);
+  };
+  const release = () => {
+    gesture.current = null;
+    const w = world.current;
+    w.hold = 0; w.target = null;
+  };
 
   return (
     <GameShell

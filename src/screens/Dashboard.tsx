@@ -443,6 +443,7 @@ export function Dashboard({ store, onToast, onNavigate, now, reveal }: Dashboard
           color={palette.body}
           accent={palette.accent}
           onRecord={(gameId, score, coins) => actions.recordMinigameRun(score, coins, gameId)}
+          onLevel={(gameId, level) => actions.reachMinigameLevel(gameId, level)}
           // The hub shows its own toast above the game overlay (the app toast would sit behind it).
           onToast={() => undefined}
           onPremium={() => paywall('minigame')}

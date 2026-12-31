@@ -5,6 +5,7 @@ import type { AppData } from '../../domain/types';
 import { fmt, t } from '../../i18n';
 import { FossilGame } from './FossilGame';
 import { HurdlesGame } from './HurdlesGame';
+import { LavaGame } from './LavaGame';
 import { MeteorGame } from './MeteorGame';
 import { RunnerGame } from './RunnerGame';
 import type { MinigameProps } from './shared';
@@ -16,6 +17,8 @@ export interface GameHubProps {
   accent: string;
   /** Books a finished run; returns the coins actually granted (daily cap). */
   onRecord: (gameId: string, score: number, coins: number) => number;
+  /** Level games: stores the level to continue with. */
+  onLevel: (gameId: string, level: number) => void;
   onToast: (msg: string) => void;
   onPremium: () => void;
   onClose: () => void;
@@ -26,10 +29,11 @@ const GAMES: Record<MinigameId, ComponentType<MinigameProps>> = {
   meteor: MeteorGame,
   fossil: FossilGame,
   hurdles: HurdlesGame,
+  lava: LavaGame,
 };
 
 /** "Dino-Spielhalle": lists the minigames, their unlock progress and today's coin budget. */
-export function GameHub({ data, color, accent, onRecord, onToast, onPremium, onClose }: GameHubProps): JSX.Element {
+export function GameHub({ data, color, accent, onRecord, onLevel, onToast, onPremium, onClose }: GameHubProps): JSX.Element {
   const [playing, setPlaying] = useState<MinigameId | null>(null);
   /** Own toast above the game overlay (the app toast sits below modals). */
   const [notice, setNotice] = useState<string | null>(null);
@@ -61,6 +65,8 @@ export function GameHub({ data, color, accent, onRecord, onToast, onPremium, onC
           accent={accent}
           highScore={active.highScore}
           onGameOver={(score, coins) => handleGameOver(active.game.id, score, coins)}
+          level={data.profile.minigameLevels?.[active.game.id] ?? 1}
+          onLevel={(next) => onLevel(active.game.id, next)}
           onClose={() => { setPlaying(null); setNotice(null); }}
         />
         {notice && <div className="arcade-toast" role="status">{notice}</div>}

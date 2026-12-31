@@ -136,6 +136,6 @@ Tabs lassen sich direkt per URL-Hash öffnen: `#museum`, `#shop`, `#settings`.
 - **Sidequests:** Tages-Meilensteine (z. B. 15.000 Schritte an *einem* Tag) zeigen 0 % bis zum Erreichen. „Brüllend fit“ zählt nur echte Workouts.
 - **Schrittziel** gilt ab dem nächsten Tag, jeder Tag speichert sein eigenes Ziel (Historie bleibt unverändert).
 - **Deutsch/Englisch** (Mehr → Sprache), Übersetzungen in `src/i18n/locales`.
-- **Minispiele:** Dino-Sprint gratis (ab 15.000 Schritten oder früher übers Glücks-Ei); Vollversion: Meteoritenschauer, Fossilien-Memory, Urzeit-Hürdenlauf – nacheinander über Meilensteine freigeschaltet (`catalog/minigames.ts`).
+- **Minispiele:** Dino-Sprint gratis (ab 15.000 Schritten oder früher übers Glücks-Ei); Vollversion: Meteoritenschauer, Fossilien-Memory, Urzeit-Hürdenlauf, Lava umfüllen (Logik-Sortierspiel mit endlosen, stetig schwereren Levels, `domain/lavaSort.ts`; Level-Fortschritt in `profile.minigameLevels`) – nacheinander über Meilensteine freigeschaltet (`catalog/minigames.ts`).
 - **Neue Skins** mit Verläufen/Regenbogen, **jahreszeitlicher Hintergrund**, der mit deinem Fortschritt wächst.
 - **Datensicherheit:** Schema-Migrationen mit Kopie vor dem ersten Umbau, unlesbare Spielstände werden nie überschrieben, Datei-Spiegel auf Android.

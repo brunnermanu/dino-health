@@ -49,6 +49,7 @@ export const emptyProfile = (): Profile => ({
   minigameUnlocked: false,
   minigameHighScore: 0,
   minigameHighScores: {},
+  minigameLevels: {},
   expeditionPromptDate: null,
   pendingReveal: null,
 });
@@ -623,6 +624,15 @@ export function recordMinigameRun(
       },
     },
   };
+}
+
+/** Level of a level-based minigame (lava sort) the player continues with – starts at 1. */
+export const minigameLevel = (data: AppData, gameId: string) => Math.max(1, data.profile.minigameLevels?.[gameId] ?? 1);
+
+/** Stores the next level after a solved one (never goes back). */
+export function reachMinigameLevel(data: AppData, gameId: string, level: number): AppData {
+  if (level <= minigameLevel(data, gameId)) return data;
+  return withProfile(data, { minigameLevels: { ...data.profile.minigameLevels, [gameId]: Math.floor(level) } });
 }
 
 // ---------------------------------------------------------------------------

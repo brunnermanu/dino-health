@@ -3,7 +3,7 @@
  *
  * - `runner` (Dino-Sprint) is part of the FREE version – it unlocks through
  *   your steps (or early through the lucky egg).
- * - The other three are exclusive to the full version AND are unlocked one
+ * - The other games are exclusive to the full version AND are unlocked one
  *   after another by step / goal-day milestones (not all at once after buying).
  *
  * Milestones count all dinos together (steps of the whole roster, goal days of
@@ -13,7 +13,7 @@ import { t } from '../../i18n';
 import * as Dino from '../dino';
 import type { AppData } from '../types';
 
-export type MinigameId = 'runner' | 'meteor' | 'fossil' | 'hurdles';
+export type MinigameId = 'runner' | 'meteor' | 'fossil' | 'hurdles' | 'lava';
 
 export type Requirement = { kind: 'steps'; value: number } | { kind: 'goalDays'; value: number };
 
@@ -31,6 +31,7 @@ export const MINIGAMES: Minigame[] = [
   { id: 'meteor', emoji: '☄️', premium: true, requirement: { kind: 'steps', value: 40_000 }, pointsPerCoin: 150 },
   { id: 'fossil', emoji: '🦴', premium: true, requirement: { kind: 'goalDays', value: 7 }, pointsPerCoin: 100 },
   { id: 'hurdles', emoji: '🪵', premium: true, requirement: { kind: 'steps', value: 100_000 }, pointsPerCoin: 150 },
+  { id: 'lava', emoji: '🧪', premium: true, requirement: { kind: 'goalDays', value: 14 }, pointsPerCoin: 100 },
 ];
 
 export const minigameName = (id: MinigameId) => t(`minigames.${id}.name`);
@@ -68,7 +69,7 @@ export function minigameViews(data: AppData): MinigameView[] {
   const values = milestoneValues(data);
   return MINIGAMES.map((game) => {
     const current = values[game.requirement.kind];
-    const early = game.id === 'runner' && data.profile.minigameUnlocked;
+    const early = !!data.settings.devAllGames || (game.id === 'runner' && data.profile.minigameUnlocked);
     const unlocked = early || current >= game.requirement.value;
     const visible = premium || !game.premium;
     const legacyHigh = game.id === 'runner' ? data.profile.minigameHighScore : 0;

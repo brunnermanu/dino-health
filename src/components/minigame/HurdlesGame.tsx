@@ -13,6 +13,8 @@ const PX = 60; // player x (body spans PX-8 … PX+30)
 const PCX = PX + 11; // player centre
 const GRAVITY = 1500;
 const JUMP_V = -410; // ≈ 0.55 s airtime, apex ≈ 56 px
+/** A jump tap this long before landing is kept and fires on touchdown. */
+const JUMP_BUFFER = 0.15;
 const DUCK_TIME = 0.55;
 const LEAD = 0.26; // ideal seconds between action and obstacle centre reaching the dino
 const PERFECT = 0.07;
@@ -27,14 +29,14 @@ type Judgement = keyof typeof POINTS;
 interface Obstacle { kind: Kind; x: number; y: number; w: number; h: number; judged: Judgement | null; hit: boolean; passed: boolean }
 interface Coin { x: number; y: number; taken: boolean }
 interface World {
-  y: number; vy: number; onGround: boolean; duckT: number; duckHeld: boolean;
+  y: number; vy: number; onGround: boolean; duckT: number; duckHeld: boolean; buffer: number;
   t: number; speed: number; beatT: number; beat: number; queue: string[];
   obstacles: Obstacle[]; coinList: Coin[]; ticks: number[]; popups: Popup[];
   lives: number; invuln: number; combo: number; score: number; coins: number; shake: number; dead: boolean;
 }
 
 const newWorld = (): World => ({
-  y: GROUND, vy: 0, onGround: true, duckT: 0, duckHeld: false,
+  y: GROUND, vy: 0, onGround: true, duckT: 0, duckHeld: false, buffer: 0,
   t: 0, speed: 200, beatT: 1, beat: 0, queue: ['.', '.'],
   obstacles: [], coinList: [], ticks: [], popups: [],
   lives: LIVES, invuln: 0, combo: 0, score: 0, coins: 0, shake: 0, dead: false,
@@ -107,7 +109,7 @@ export function HurdlesGame({ color, accent, highScore, onGameOver, onClose }: M
     if (phaseRef.current !== 'running') return;
     const w = world.current;
     if (action === 'jump') {
-      if (!w.onGround) return;
+      if (!w.onGround) { w.buffer = JUMP_BUFFER; return; }
       w.vy = JUMP_V; w.onGround = false; w.duckT = 0;
       judge(w, true);
     } else {
@@ -136,6 +138,10 @@ export function HurdlesGame({ color, accent, highScore, onGameOver, onClose }: M
       w.vy += GRAVITY * (w.duckT > 0 ? 2.5 : 1) * dt;
       w.y += w.vy * dt;
       if (w.y >= GROUND) { w.y = GROUND; w.vy = 0; w.onGround = true; }
+    }
+    if (w.buffer > 0) {
+      w.buffer -= dt;
+      if (w.onGround) { w.buffer = 0; w.vy = JUMP_V; w.onGround = false; w.duckT = 0; judge(w, true); }
     }
     w.invuln = Math.max(0, w.invuln - dt);
     for (const o of w.obstacles) o.x -= dx;

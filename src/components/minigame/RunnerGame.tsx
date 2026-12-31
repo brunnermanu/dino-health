@@ -13,6 +13,8 @@ const GRAVITY = 2100;
 const JUMP_V = -600;
 const HOLD_GRAVITY = 0.45; // gravity factor while jump is held (rising)
 const MAX_HOLD = 0.2;
+/** A tap this long before landing still jumps (feels less “eaten”). */
+const JUMP_BUFFER = 0.15;
 const START_SPEED = 250;
 const MAX_SPEED = 620;
 type ObstacleKind = 'rock' | 'fern' | 'ferns' | 'bug' | 'smoke';
@@ -22,7 +24,7 @@ interface Cloud { x: number; y: number; s: number }
 interface Pebble { x: number; y: number; w: number }
 
 interface World {
-  y: number; vy: number; onGround: boolean; holding: boolean; holdT: number; ducking: boolean;
+  y: number; vy: number; onGround: boolean; holding: boolean; holdT: number; ducking: boolean; buffer: number;
   speed: number; dist: number; coins: number; runT: number;
   obstacles: Obstacle[]; coinList: Coin[]; clouds: Cloud[]; pebbles: Pebble[];
   nextObstacle: number; nextCoin: number;
@@ -30,7 +32,7 @@ interface World {
 
 function newWorld(): World {
   return {
-    y: GROUND, vy: 0, onGround: true, holding: false, holdT: 0, ducking: false,
+    y: GROUND, vy: 0, onGround: true, holding: false, holdT: 0, ducking: false, buffer: 0,
     speed: START_SPEED, dist: 0, coins: 0, runT: 0,
     obstacles: [], coinList: [],
     clouds: Array.from({ length: 4 }, (_, i) => ({ x: i * 130 + rand(0, 60), y: rand(18, 70), s: rand(0.7, 1.2) })),
@@ -133,6 +135,7 @@ export function RunnerGame({ color, accent, highScore, onGameOver, onClose }: Ru
     const w = world.current;
     w.holding = true;
     if (w.onGround) { w.vy = JUMP_V; w.onGround = false; w.holdT = 0; w.ducking = false; }
+    else w.buffer = JUMP_BUFFER;
   }, [start]);
   const jumpUp = useCallback(() => { world.current.holding = false; }, []);
 
@@ -191,6 +194,10 @@ export function RunnerGame({ color, accent, highScore, onGameOver, onClose }: Ru
         w.vy += g * dt;
         w.y += w.vy * dt;
         if (w.y >= GROUND) { w.y = GROUND; w.vy = 0; w.onGround = true; }
+      }
+      if (w.buffer > 0) {
+        w.buffer -= dt;
+        if (w.onGround) { w.buffer = 0; w.vy = JUMP_V; w.onGround = false; w.holdT = 0; w.ducking = false; }
       }
 
       // spawning

@@ -429,3 +429,20 @@ describe('save game migration', () => {
     expect(() => parseAppData({ foo: 1 })).toThrow();
   });
 });
+
+describe('level minigames', () => {
+  it('stores the next lava level and never goes back', () => {
+    let app = defaultAppData();
+    expect(Game.minigameLevel(app, 'lava')).toBe(1);
+    app = Game.reachMinigameLevel(app, 'lava', 4);
+    expect(Game.minigameLevel(app, 'lava')).toBe(4);
+    expect(Game.reachMinigameLevel(app, 'lava', 2)).toBe(app);
+  });
+
+  it('old saves without minigameLevels start at level 1', () => {
+    const { minigameLevels: _drop, ...oldProfile } = defaultAppData().profile;
+    const loaded = parseAppData(JSON.parse(JSON.stringify({ ...defaultAppData(), profile: oldProfile })));
+    expect(loaded.profile.minigameLevels).toEqual({});
+    expect(Game.minigameLevel(loaded, 'lava')).toBe(1);
+  });
+});

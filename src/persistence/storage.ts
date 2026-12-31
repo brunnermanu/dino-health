@@ -199,6 +199,7 @@ export function parseAppData(raw: unknown): AppData {
   // Dev-only switches never survive in a production build.
   if (!import.meta.env.DEV) {
     settings.devPremium = null;
+    settings.devAllGames = null;
     settings.devSeason = null;
     settings.devGrowth = null;
   }

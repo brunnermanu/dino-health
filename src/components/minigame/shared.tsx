@@ -16,6 +16,10 @@ export interface MinigameProps {
   /** Called once when a run / round ends. */
   onGameOver: (score: number, coins: number) => void;
   onClose: () => void;
+  /** Level games only: level to continue with (starts at 1). */
+  level?: number;
+  /** Level games only: a level was solved – `next` is the level to continue with. */
+  onLevel?: (next: number) => void;
 }
 
 export type Phase = 'ready' | 'running' | 'over';
@@ -113,13 +117,17 @@ interface ShellProps {
   result: RunResult;
   /** Show the collected-coins line on the game-over screen. */
   showCoins?: boolean;
+  /** Label of the "again" button (e.g. "Next level"). */
+  againLabel?: string;
+  /** Extra line on the ready screen (e.g. "Level 5"). */
+  readyTitle?: string;
   onStart: () => void;
   onClose: () => void;
   stageRef: RefObject<HTMLDivElement | null>;
   children: ReactNode;
 }
 
-export function GameShell({ title, phase, howTo, overTitle, result, showCoins = true, onStart, onClose, stageRef, children }: ShellProps): JSX.Element {
+export function GameShell({ title, phase, howTo, overTitle, result, showCoins = true, againLabel, readyTitle, onStart, onClose, stageRef, children }: ShellProps): JSX.Element {
   const latest = useLatest({ phase, onStart, onClose });
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
@@ -141,6 +149,7 @@ export function GameShell({ title, phase, howTo, overTitle, result, showCoins = 
           {children}
           {phase === 'ready' && (
             <div className="runner-screen runner-screen--ready" aria-live="polite">
+              {readyTitle && <p className="runner-big">{readyTitle}</p>}
               <p className="runner-big">{t('arcade.shell.tapToStart')}</p>
               <p className="runner-hint">{howTo}</p>
             </div>
@@ -152,7 +161,7 @@ export function GameShell({ title, phase, howTo, overTitle, result, showCoins = 
               {showCoins && <p>{t('arcade.shell.coins')}: <strong>{fmt(result.coins)}</strong></p>}
               {result.detail && <p className="runner-hint">{result.detail}</p>}
               <div className="runner-buttons">
-                <button type="button" className="runner-again" onClick={onStart} autoFocus>{t('arcade.shell.again')}</button>
+                <button type="button" className="runner-again" onClick={onStart} autoFocus>{againLabel ?? t('arcade.shell.again')}</button>
                 <button type="button" className="runner-again runner-again--close" onClick={onClose}>{t('arcade.shell.close')}</button>
               </div>
             </div>

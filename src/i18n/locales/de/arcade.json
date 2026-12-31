@@ -10,7 +10,7 @@
   "highScore": "Rekord: {score}",
   "progress": "{current} / {value}",
   "teaser": "{count} weitere Spiele in der Vollversion",
-  "teaserText": "Meteoritenschauer, Fossilien-Memory und Urzeit-Hürdenlauf.",
+  "teaserText": "Meteoritenschauer, Fossilien-Memory, Urzeit-Hürdenlauf und Lava umfüllen.",
   "teaserCta": "Ansehen",
   "shell": {
     "close": "Schliessen",
@@ -25,7 +25,7 @@
     "over": "Autsch!"
   },
   "meteor": {
-    "howTo": "Tippe oder ziehe, wohin dein Dino laufen soll (← → auf der Tastatur). Weiche den Meteoriten aus, Beeren geben +{points}, Münzen zählen extra.",
+    "howTo": "Finger links oder rechts vom Dino halten = in diese Richtung laufen, loslassen = stehen bleiben. Oder irgendwo wischen – der Dino folgt deiner Bewegung (← → auf der Tastatur). Weiche den Meteoriten aus, Beeren geben +{points}, Münzen zählen extra.",
     "over": "Getroffen!"
   },
   "fossil": {
@@ -41,5 +41,16 @@
     "good": "GUT",
     "ok": "OK",
     "combo": "Kombo ×{mult}"
+  },
+  "lava": {
+    "howTo": "Tippe ein Glas an und dann das Ziel-Glas. Lava darf nur auf die gleiche Farbe oder in ein leeres Glas – nie auf eine andere Farbe. Sortiere jede Farbe in ein eigenes Glas. Rückgängig und Neustart helfen, wenn du feststeckst.",
+    "level": "Level {level}",
+    "hud": "Level {level} · Züge {moves}",
+    "over": "Alles sortiert!",
+    "detail": "Level {level} in {moves} Zügen geschafft",
+    "next": "Weiter zu Level {level}",
+    "undo": "Zurück",
+    "restart": "Neustart",
+    "stuck": "Keine Züge mehr – geh zurück oder starte neu."
   }
 }

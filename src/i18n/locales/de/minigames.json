@@ -18,5 +18,9 @@
   "req": {
     "steps": "Ab {value} Schritten (alle Dinos)",
     "goalDays": "Ab {value} erreichten Tageszielen (alle Dinos)"
+  },
+  "lava": {
+    "name": "Lava umfüllen",
+    "description": "Logikspiel: Fülle die bunte Lava um, bis jede Farbe in einem eigenen Glas ist – Level für Level kniffliger."
   }
 }

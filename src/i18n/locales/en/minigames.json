@@ -18,5 +18,9 @@
   "req": {
     "steps": "From {value} steps (all dinos)",
     "goalDays": "From {value} daily goals reached (all dinos)"
+  },
+  "lava": {
+    "name": "Lava Sort",
+    "description": "Logic game: pour the colourful lava until every colour sits in its own tube – trickier level by level."
   }
 }
